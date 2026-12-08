@@ -32,7 +32,7 @@
       background-color: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding: 20px 16px 40px;
+      padding: 16px 16px 40px;
       display: flex;
       justify-content: center;
       align-items: flex-start;
@@ -41,6 +41,37 @@
     .app {
       width: 100%;
       max-width: 520px;
+    }
+
+    /* 語系切換列 */
+    .lang-bar {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .lang-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .lang-btn:hover {
+      color: var(--text);
+      border-color: #4b5563;
+    }
+
+    .lang-btn.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
     }
 
     .screen {
@@ -183,31 +214,16 @@
       transform: scale(0.98);
     }
 
-    .btn-primary {
-      background: var(--accent);
-    }
-
-    .btn-primary:hover {
-      background: var(--accent-hover);
-    }
-
-    .btn-blue {
-      background: var(--blue);
-    }
-
-    .btn-blue:hover {
-      background: var(--blue-hover);
-    }
-
+    .btn-primary { background: var(--accent); }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-blue { background: var(--blue); }
+    .btn-blue:hover { background: var(--blue-hover); }
     .btn-ghost {
       background: var(--card-light);
       border: 1px solid var(--border);
       color: #d1d5db;
     }
-
-    .btn-green {
-      background: var(--green);
-    }
+    .btn-green { background: var(--green); }
 
     /* Quiz Screen */
     .top-bar {
@@ -245,7 +261,7 @@
     }
 
     .question-hint {
-      font-size: 0.82rem;
+      font-size: 0.85rem;
       color: var(--muted);
       margin-bottom: 8px;
     }
@@ -291,20 +307,15 @@
       border: 1px solid var(--border);
     }
 
-    .feedback.show {
-      display: block;
-    }
-
+    .feedback.show { display: block; }
     .feedback.correct {
       background: var(--green-soft);
       border-color: rgba(16, 185, 129, 0.45);
     }
-
     .feedback.wrong {
       background: var(--red-soft);
       border-color: rgba(239, 68, 68, 0.45);
     }
-
     .feedback.neutral {
       background: var(--card-light);
       border-color: var(--border);
@@ -355,9 +366,7 @@
       margin-bottom: 14px;
     }
 
-    .speak-btn:hover {
-      background: #374151;
-    }
+    .speak-btn:hover { background: #374151; }
 
     /* Result Screen */
     .score-circle {
@@ -489,53 +498,60 @@
 <body>
   <div class="app">
 
+    <!-- 語系切換列 -->
+    <div class="lang-bar" role="group" aria-label="Language switcher">
+      <button type="button" class="lang-btn" data-lang="zh">中文</button>
+      <button type="button" class="lang-btn" data-lang="en">EN</button>
+      <button type="button" class="lang-btn" data-lang="ko">한국어</button>
+    </div>
+
     <!-- 1. 設定開始畫面 -->
     <div id="startScreen" class="screen active">
       <div class="panel">
-        <h1>韓文 40 音單題測驗</h1>
-        <p class="subtitle">一次一題・隱藏拼音・測驗完自動分析錯題</p>
+        <h1 id="tTitle"></h1>
+        <p class="subtitle" id="tSubtitle"></p>
 
         <div class="form-group">
-          <label for="poolSelect">出題範圍</label>
+          <label for="poolSelect" id="tPoolLabel"></label>
           <select id="poolSelect">
-            <option value="all">全部母音（基本 + 複合，399 字）</option>
-            <option value="basic">僅基本母音（ㅏ ㅑ ㅓ ㅕ ㅗ ㅛ ㅜ ㅠ ㅡ ㅣ）</option>
-            <option value="compound">僅複合母音（ㅐ ㅒ ㅔ ㅖ ㅘ ㅙ ㅚ ㅝ ㅞ ㅟ ㅢ）</option>
+            <option value="all" id="tPoolAll"></option>
+            <option value="basic" id="tPoolBasic"></option>
+            <option value="compound" id="tPoolCompound"></option>
           </select>
         </div>
 
         <div class="form-group">
-          <label for="countInput">測驗題數（預設 8 題，可填 1～50）</label>
+          <label for="countInput" id="tCountLabel"></label>
           <input type="number" id="countInput" min="1" max="50" value="8" />
           <div class="quick-counts">
-            <button type="button" class="chip" data-count="5">5 題</button>
-            <button type="button" class="chip selected" data-count="8">8 題</button>
-            <button type="button" class="chip" data-count="10">10 題</button>
-            <button type="button" class="chip" data-count="15">15 題</button>
-            <button type="button" class="chip" data-count="20">20 題</button>
+            <button type="button" class="chip" data-count="5">5</button>
+            <button type="button" class="chip selected" data-count="8">8</button>
+            <button type="button" class="chip" data-count="10">10</button>
+            <button type="button" class="chip" data-count="15">15</button>
+            <button type="button" class="chip" data-count="20">20</button>
           </div>
         </div>
 
         <div class="form-group">
-          <label>作答方式</label>
+          <label id="tModeLabel"></label>
           <div class="mode-grid">
             <button type="button" class="mode-btn selected" data-mode="typing">
-              ⌨️ 打字測驗
-              <small>輸入羅馬拼音自動改卷</small>
+              <span id="tModeTyping"></span>
+              <small id="tModeTypingSub"></small>
             </button>
             <button type="button" class="mode-btn" data-mode="self">
-              🧠 默背自評
-              <small>心裡默唸後翻答案自評</small>
+              <span id="tModeSelf"></span>
+              <small id="tModeSelfSub"></small>
             </button>
           </div>
         </div>
 
         <label class="checkbox-row">
           <input type="checkbox" id="autoSpeakCheck" checked />
-          顯示答案時自動唸出韓語發音
+          <span id="tAutoSpeak"></span>
         </label>
 
-        <button type="button" class="btn btn-primary" id="startBtn">開始測驗</button>
+        <button type="button" class="btn btn-primary" id="startBtn"></button>
       </div>
     </div>
 
@@ -543,16 +559,16 @@
     <div id="quizScreen" class="screen">
       <div class="panel">
         <div class="top-bar">
-          <span id="progressText">第 1 / 8 題</span>
-          <span id="liveScoreText">目前答對：0</span>
-          <button type="button" class="quit-link" id="quitBtn">回設定</button>
+          <span id="progressText"></span>
+          <span id="liveScoreText"></span>
+          <button type="button" class="quit-link" id="quitBtn"></button>
         </div>
         <div class="progress-track">
           <div class="progress-fill" id="progressFill"></div>
         </div>
 
         <div class="question-box">
-          <div class="question-hint">請問這兩個組合起來怎麼唸？</div>
+          <div class="question-hint" id="tQuestionHint"></div>
           <div class="question-chars">
             <span id="qConsonant">ㄱ</span>
             <span class="plus">+</span>
@@ -566,21 +582,20 @@
             type="text"
             id="answerInput"
             class="answer-input"
-            placeholder="輸入羅馬拼音（例如 ga）"
             autocomplete="off"
             autocorrect="off"
             autocapitalize="off"
             spellcheck="false"
           />
           <div class="btn-row">
-            <button type="button" class="btn btn-ghost" id="dontKnowBtn">不會 / 看答案</button>
-            <button type="button" class="btn btn-blue" id="submitBtn">送出答案</button>
+            <button type="button" class="btn btn-ghost" id="dontKnowBtn"></button>
+            <button type="button" class="btn btn-blue" id="submitBtn"></button>
           </div>
         </div>
 
         <!-- 默背自評模式操作區 -->
         <div id="selfRevealArea" style="display: none;">
-          <button type="button" class="btn btn-blue" id="selfRevealBtn">看答案與唸法</button>
+          <button type="button" class="btn btn-blue" id="selfRevealBtn"></button>
         </div>
 
         <!-- 答案回饋區 -->
@@ -590,16 +605,14 @@
           <div id="resultRom" class="result-rom"></div>
           <div id="userWrongNote" class="user-wrong-note" style="display: none;"></div>
           <div>
-            <button type="button" class="speak-btn" id="speakBtn">🔊 再聽一次發音</button>
+            <button type="button" class="speak-btn" id="speakBtn"></button>
           </div>
 
-          <!-- 打字模式：下一題 -->
-          <button type="button" class="btn btn-primary" id="nextBtn" style="display: none;">下一題 →</button>
+          <button type="button" class="btn btn-primary" id="nextBtn" style="display: none;"></button>
 
-          <!-- 默背模式：自評對錯 -->
           <div id="selfGradeBtns" class="btn-row" style="display: none;">
-            <button type="button" class="btn btn-primary" id="markWrongBtn">❌ 我記錯了</button>
-            <button type="button" class="btn btn-green" id="markCorrectBtn">⭕ 我答對了</button>
+            <button type="button" class="btn btn-primary" id="markWrongBtn"></button>
+            <button type="button" class="btn btn-green" id="markCorrectBtn"></button>
           </div>
         </div>
       </div>
@@ -608,24 +621,24 @@
     <!-- 3. 結算與錯題分析畫面 -->
     <div id="resultScreen" class="screen">
       <div class="panel">
-        <h1>測驗結束！</h1>
+        <h1 id="tResultTitle"></h1>
         <p class="subtitle" id="resultComment"></p>
 
         <div class="score-circle">
           <div class="score-big" id="finalScore">0 / 8</div>
-          <div class="score-sub" id="finalRate">正確率 0%</div>
+          <div class="score-sub" id="finalRate"></div>
         </div>
 
         <div id="analysisSection" class="analysis-box">
-          <h2>📊 錯題弱點分析</h2>
+          <h2 id="tAnalysisTitle"></h2>
           <div id="weakSummary"></div>
           <div id="wrongList" class="wrong-list"></div>
         </div>
 
         <div class="action-stack">
-          <button type="button" class="btn btn-blue" id="retryWrongBtn" style="display: none;">🔁 只考這次的錯題</button>
-          <button type="button" class="btn btn-primary" id="playAgainBtn">✨ 下次再來（再測一輪）</button>
-          <button type="button" class="btn btn-ghost" id="backHomeBtn">調整題數 / 範圍</button>
+          <button type="button" class="btn btn-blue" id="retryWrongBtn" style="display: none;"></button>
+          <button type="button" class="btn btn-primary" id="playAgainBtn"></button>
+          <button type="button" class="btn btn-ghost" id="backHomeBtn"></button>
         </div>
       </div>
     </div>
@@ -633,7 +646,169 @@
   </div>
 
   <script>
-    // 19 個子音（對照圖表與 Unicode 初聲順序）
+    // 多語系字典
+    const I18N = {
+      zh: {
+        htmlLang: 'zh-Hant',
+        title: '韓文 40 音單題測驗',
+        subtitle: '一次一題・隱藏拼音・測驗完自動分析錯題',
+        poolLabel: '出題範圍',
+        poolAll: '全部母音（基本 + 複合，399 字）',
+        poolBasic: '僅基本母音（ㅏ ㅑ ㅓ ㅕ ㅗ ㅛ ㅜ ㅠ ㅡ ㅣ）',
+        poolCompound: '僅複合母音（ㅐ ㅒ ㅔ ㅖ ㅘ ㅙ ㅚ ㅝ ㅞ ㅟ ㅢ）',
+        countLabel: '測驗題數（預設 8 題，可填 1～50）',
+        countUnit: (n) => `${n} 題`,
+        modeLabel: '作答方式',
+        modeTyping: '⌨️ 打字測驗',
+        modeTypingSub: '輸入羅馬拼音自動改卷',
+        modeSelf: '🧠 默背自評',
+        modeSelfSub: '心裡默唸後翻答案自評',
+        autoSpeak: '顯示答案時自動唸出韓語發音',
+        startBtn: '開始測驗',
+        progress: (cur, total) => `第 ${cur} / ${total} 題`,
+        liveScore: (n) => `目前答對：${n}`,
+        quitBtn: '回設定',
+        questionHint: '請問這兩個組合起來怎麼唸？',
+        inputPlaceholder: '輸入羅馬拼音（例如 ga）',
+        dontKnowBtn: '不會 / 看答案',
+        submitBtn: '送出答案',
+        selfRevealBtn: '看答案與唸法',
+        statusCorrect: '⭕ 答對了！',
+        statusWrong: '❌ 答錯了',
+        statusSkipped: '💡 正確答案如下',
+        statusSelf: '核對一下，你剛才唸對了嗎？',
+        yourAnswer: (ans) => `你的作答：${ans}`,
+        noAnswer: '未作答',
+        selfWrong: '自評記錯',
+        speakBtn: '🔊 再聽一次發音',
+        miniSpeak: '🔊 唸法',
+        nextBtn: '下一題 →',
+        finishBtn: '查看分數與錯題分析 →',
+        markWrongBtn: '❌ 我記錯了',
+        markCorrectBtn: '⭕ 我答對了',
+        resultTitle: '測驗結束！',
+        rate: (r) => `正確率 ${r}%`,
+        comment100: '太強了！全部答對，這組已經完全掌握 🎉',
+        comment80: '很不錯！只差一點點就滿分了 👏',
+        comment60: '有基礎囉，針對下面的錯題加強一下！',
+        commentLow: '繼續練習，多唸幾次就會記起來！',
+        analysisTitle: '📊 錯題弱點分析',
+        noWrongMsg: '本輪沒有錯題，非常穩！',
+        weakC: '建議加強的子音：',
+        weakV: '建議加強的母音：',
+        silent: '無聲',
+        retryWrong: (n) => `🔁 只考這次的 ${n} 題錯題`,
+        playAgain: '✨ 下次再來（再測一輪）',
+        backHome: '調整題數 / 範圍'
+      },
+      en: {
+        htmlLang: 'en',
+        title: 'Hangul 40 Quiz',
+        subtitle: 'One by one · No romanization hint · Weak-point analysis',
+        poolLabel: 'Vowel Pool',
+        poolAll: 'All Vowels (Basic + Compound, 399 syllables)',
+        poolBasic: 'Basic Vowels Only (ㅏ ㅑ ㅓ ㅕ ㅗ ㅛ ㅜ ㅠ ㅡ ㅣ)',
+        poolCompound: 'Compound Vowels Only (ㅐ ㅒ ㅔ ㅖ ㅘ ㅙ ㅚ ㅝ ㅞ ㅟ ㅢ)',
+        countLabel: 'Number of Questions (Default 8, range 1–50)',
+        countUnit: (n) => `${n} Qs`,
+        modeLabel: 'Quiz Mode',
+        modeTyping: '⌨️ Typing',
+        modeTypingSub: 'Type romanization to auto-grade',
+        modeSelf: '🧠 Self-Check',
+        modeSelfSub: 'Recall & reveal to grade yourself',
+        autoSpeak: 'Auto-play Korean audio when answer appears',
+        startBtn: 'Start Quiz',
+        progress: (cur, total) => `Q ${cur} / ${total}`,
+        liveScore: (n) => `Score: ${n}`,
+        quitBtn: 'Settings',
+        questionHint: 'How do you pronounce this combination?',
+        inputPlaceholder: 'Type romanization (e.g. ga)',
+        dontKnowBtn: "Don't Know",
+        submitBtn: 'Submit',
+        selfRevealBtn: 'Show Answer & Audio',
+        statusCorrect: '⭕ Correct!',
+        statusWrong: '❌ Incorrect',
+        statusSkipped: '💡 Correct Answer',
+        statusSelf: 'Did you get it right?',
+        yourAnswer: (ans) => `Your answer: ${ans}`,
+        noAnswer: 'Skipped',
+        selfWrong: 'Marked wrong',
+        speakBtn: '🔊 Play Audio Again',
+        miniSpeak: '🔊 Play',
+        nextBtn: 'Next →',
+        finishBtn: 'See Results & Analysis →',
+        markWrongBtn: '❌ Missed It',
+        markCorrectBtn: '⭕ Got It',
+        resultTitle: 'Quiz Complete!',
+        rate: (r) => `Accuracy ${r}%`,
+        comment100: 'Perfect score! You nailed every single one 🎉',
+        comment80: 'Great job! Almost a perfect score 👏',
+        comment60: 'Good progress! Review the missed items below.',
+        commentLow: 'Keep practicing—listening & repeating helps a lot!',
+        analysisTitle: '📊 Mistake Analysis',
+        noWrongMsg: 'Zero mistakes this round. Solid work!',
+        weakC: 'Consonants to review:',
+        weakV: 'Vowels to review:',
+        silent: 'silent',
+        retryWrong: (n) => `🔁 Retry ${n} Missed Question${n > 1 ? 's' : ''}`,
+        playAgain: '✨ Play Again',
+        backHome: 'Change Settings'
+      },
+      ko: {
+        htmlLang: 'ko',
+        title: '한글 자모 조합 퀴즈',
+        subtitle: '한 문제씩 · 로마자 숨김 · 오답 약점 분석',
+        poolLabel: '출제 범위',
+        poolAll: '전체 모음 (기본 + 복합, 399자)',
+        poolBasic: '기본 모음만 (ㅏ ㅑ ㅓ ㅕ ㅗ ㅛ ㅜ ㅠ ㅡ ㅣ)',
+        poolCompound: '복합 모음만 (ㅐ ㅒ ㅔ ㅖ ㅘ ㅙ ㅚ ㅝ ㅞ ㅟ ㅢ)',
+        countLabel: '문제 수 (기본 8문제, 1~50 입력 가능)',
+        countUnit: (n) => `${n}문제`,
+        modeLabel: '풀이 방식',
+        modeTyping: '⌨️ 타이핑 채점',
+        modeTypingSub: '로마자 입력 후 자동 채점',
+        modeSelf: '🧠 암기 자가채점',
+        modeSelfSub: '속으로 읽고 정답 확인 후 채점',
+        autoSpeak: '정답 표시 시 한국어 발음 자동 재생',
+        startBtn: '퀴즈 시작',
+        progress: (cur, total) => `${cur} / ${total}번`,
+        liveScore: (n) => `정답: ${n}`,
+        quitBtn: '설정으로',
+        questionHint: '이 자음과 모음을 합치면 어떻게 읽을까요?',
+        inputPlaceholder: '로마자 입력 (예: ga)',
+        dontKnowBtn: '모르겠어요',
+        submitBtn: '제출하기',
+        selfRevealBtn: '정답 및 발음 보기',
+        statusCorrect: '⭕ 정답입니다!',
+        statusWrong: '❌ 오답입니다',
+        statusSkipped: '💡 정답 확인',
+        statusSelf: '방금 맞게 읽으셨나요?',
+        yourAnswer: (ans) => `내 답안: ${ans}`,
+        noAnswer: '미입력',
+        selfWrong: '오답 체크',
+        speakBtn: '🔊 발음 다시 듣기',
+        miniSpeak: '🔊 듣기',
+        nextBtn: '다음 문제 →',
+        finishBtn: '점수 및 오답 분석 보기 →',
+        markWrongBtn: '❌ 틀렸어요',
+        markCorrectBtn: '⭕ 맞았어요',
+        resultTitle: '퀴즈 완료!',
+        rate: (r) => `정답률 ${r}%`,
+        comment100: '완벽해요! 모든 문제를 맞혔습니다 🎉',
+        comment80: '아주 잘했어요! 만점까지 조금 남았어요 👏',
+        comment60: '기본기가 잡혔네요. 아래 오답을 복습해 보세요!',
+        commentLow: '계속 소리 내어 연습하면 금방 익숙해질 거예요!',
+        analysisTitle: '📊 오답 약점 분석',
+        noWrongMsg: '틀린 문제가 없어요! 아주 탄탄합니다.',
+        weakC: '복습이 필요한 자음:',
+        weakV: '복습이 필요한 모음:',
+        silent: '무음',
+        retryWrong: (n) => `🔁 틀린 ${n}문제만 다시 풀기`,
+        playAgain: '✨ 다시 도전하기',
+        backHome: '문제 수 / 범위 변경'
+      }
+    };
+
     const CONSONANTS = [
       { char: 'ㄱ', rom: 'g',  idx: 0 },
       { char: 'ㄲ', rom: 'kk', idx: 1 },
@@ -656,7 +831,6 @@
       { char: 'ㅎ', rom: 'h',  idx: 18 }
     ];
 
-    // 21 個母音（對照圖表與 Unicode 中聲順序）
     const VOWELS = [
       { char: 'ㅏ', rom: 'a',   idx: 0,  type: 'basic' },
       { char: 'ㅐ', rom: 'ae',  idx: 1,  type: 'compound' },
@@ -681,15 +855,17 @@
       { char: 'ㅣ', rom: 'i',   idx: 20, type: 'basic' }
     ];
 
-    // 狀態變數
-    let quizMode = 'typing'; // 'typing' | 'self'
+    let currentLang = localStorage.getItem('hangul_quiz_lang') || 'zh';
+    if (!I18N[currentLang]) currentLang = 'zh';
+
+    let quizMode = 'typing';
     let questions = [];
     let currentIndex = 0;
     let correctCount = 0;
     let wrongRecords = [];
     let isAnswered = false;
+    let lastFeedbackState = null; // { type: 'correct'|'wrong'|'skipped'|'self', userAns: '' }
 
-    // DOM 元件
     const startScreen = document.getElementById('startScreen');
     const quizScreen = document.getElementById('quizScreen');
     const resultScreen = document.getElementById('resultScreen');
@@ -721,7 +897,80 @@
     const nextBtn = document.getElementById('nextBtn');
     const selfGradeBtns = document.getElementById('selfGradeBtns');
 
-    // 工具函式
+    function t() {
+      return I18N[currentLang];
+    }
+
+    function applyLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem('hangul_quiz_lang', lang);
+      const dict = t();
+
+      document.documentElement.lang = dict.htmlLang;
+      document.title = dict.title;
+
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.lang === lang);
+      });
+
+      // Start screen
+      document.getElementById('tTitle').textContent = dict.title;
+      document.getElementById('tSubtitle').textContent = dict.subtitle;
+      document.getElementById('tPoolLabel').textContent = dict.poolLabel;
+      document.getElementById('tPoolAll').textContent = dict.poolAll;
+      document.getElementById('tPoolBasic').textContent = dict.poolBasic;
+      document.getElementById('tPoolCompound').textContent = dict.poolCompound;
+      document.getElementById('tCountLabel').textContent = dict.countLabel;
+      document.querySelectorAll('.chip').forEach(c => {
+        c.textContent = dict.countUnit(c.dataset.count);
+      });
+      document.getElementById('tModeLabel').textContent = dict.modeLabel;
+      document.getElementById('tModeTyping').textContent = dict.modeTyping;
+      document.getElementById('tModeTypingSub').textContent = dict.modeTypingSub;
+      document.getElementById('tModeSelf').textContent = dict.modeSelf;
+      document.getElementById('tModeSelfSub').textContent = dict.modeSelfSub;
+      document.getElementById('tAutoSpeak').textContent = dict.autoSpeak;
+      document.getElementById('startBtn').textContent = dict.startBtn;
+
+      // Quiz screen
+      document.getElementById('quitBtn').textContent = dict.quitBtn;
+      document.getElementById('tQuestionHint').textContent = dict.questionHint;
+      answerInput.placeholder = dict.inputPlaceholder;
+      dontKnowBtn.textContent = dict.dontKnowBtn;
+      submitBtn.textContent = dict.submitBtn;
+      selfRevealBtn.textContent = dict.selfRevealBtn;
+      speakBtn.textContent = dict.speakBtn;
+      document.getElementById('markWrongBtn').textContent = dict.markWrongBtn;
+      document.getElementById('markCorrectBtn').textContent = dict.markCorrectBtn;
+
+      // Result screen static labels
+      document.getElementById('tResultTitle').textContent = dict.resultTitle;
+      document.getElementById('tAnalysisTitle').textContent = dict.analysisTitle;
+      document.getElementById('playAgainBtn').textContent = dict.playAgain;
+      document.getElementById('backHomeBtn').textContent = dict.backHome;
+
+      // 若正在測驗或結算畫面，同步更新動態文字
+      if (quizScreen.classList.contains('active') && questions.length > 0) {
+        progressText.textContent = dict.progress(currentIndex + 1, questions.length);
+        liveScoreText.textContent = dict.liveScore(correctCount);
+        nextBtn.textContent = currentIndex === questions.length - 1 ? dict.finishBtn : dict.nextBtn;
+        if (lastFeedbackState) {
+          if (lastFeedbackState.type === 'correct') statusTag.textContent = dict.statusCorrect;
+          else if (lastFeedbackState.type === 'wrong') {
+            statusTag.textContent = dict.statusWrong;
+            userWrongNote.textContent = dict.yourAnswer(lastFeedbackState.userAns || dict.noAnswer);
+          } else if (lastFeedbackState.type === 'skipped') {
+            statusTag.textContent = dict.statusSkipped;
+            userWrongNote.textContent = dict.yourAnswer(dict.noAnswer);
+          } else if (lastFeedbackState.type === 'self') {
+            statusTag.textContent = dict.statusSelf;
+          }
+        }
+      } else if (resultScreen.classList.contains('active') && questions.length > 0) {
+        renderResultContent();
+      }
+    }
+
     function combineHangul(choIdx, jungIdx) {
       return String.fromCharCode(0xAC00 + (choIdx * 21 + jungIdx) * 28);
     }
@@ -749,6 +998,11 @@
       return copy;
     }
 
+    // 語系按鈕事件
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
+    });
+
     // 快速題數按鈕
     document.querySelectorAll('.chip').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -773,7 +1027,6 @@
       });
     });
 
-    // 建立題庫並開始
     function startQuiz(customList = null) {
       if (customList && customList.length > 0) {
         questions = shuffle(customList);
@@ -811,10 +1064,12 @@
 
     function renderQuestion() {
       isAnswered = false;
+      lastFeedbackState = null;
+      const dict = t();
       const q = questions[currentIndex];
 
-      progressText.textContent = `第 ${currentIndex + 1} / ${questions.length} 題`;
-      liveScoreText.textContent = `目前答對：${correctCount}`;
+      progressText.textContent = dict.progress(currentIndex + 1, questions.length);
+      liveScoreText.textContent = dict.liveScore(correctCount);
       progressFill.style.width = `${(currentIndex / questions.length) * 100}%`;
 
       qConsonant.textContent = q.consonant.char;
@@ -843,6 +1098,7 @@
       if (isAnswered) return;
       isAnswered = true;
 
+      const dict = t();
       const q = questions[currentIndex];
       const userAns = answerInput.value.trim().toLowerCase();
       const isCorrect = !skipped && userAns === q.romanization.toLowerCase();
@@ -856,21 +1112,24 @@
 
       if (isCorrect) {
         correctCount++;
+        lastFeedbackState = { type: 'correct', userAns };
         feedbackBox.className = 'feedback show correct';
-        statusTag.textContent = '⭕ 答對了！';
+        statusTag.textContent = dict.statusCorrect;
       } else {
         wrongRecords.push({
           ...q,
-          userAnswer: skipped || !userAns ? '（未作答）' : userAns
+          userAnswerType: skipped || !userAns ? 'noAnswer' : 'typed',
+          userAnswerRaw: userAns
         });
+        lastFeedbackState = { type: skipped ? 'skipped' : 'wrong', userAns };
         feedbackBox.className = 'feedback show wrong';
-        statusTag.textContent = skipped ? '💡 正確答案如下' : '❌ 答錯了';
-        userWrongNote.textContent = `你的作答：${skipped || !userAns ? '未作答' : userAns}`;
+        statusTag.textContent = skipped ? dict.statusSkipped : dict.statusWrong;
+        userWrongNote.textContent = dict.yourAnswer(skipped || !userAns ? dict.noAnswer : userAns);
         userWrongNote.style.display = 'block';
       }
 
-      liveScoreText.textContent = `目前答對：${correctCount}`;
-      nextBtn.textContent = currentIndex === questions.length - 1 ? '查看分數與錯題分析 →' : '下一題 →';
+      liveScoreText.textContent = dict.liveScore(correctCount);
+      nextBtn.textContent = currentIndex === questions.length - 1 ? dict.finishBtn : dict.nextBtn;
       nextBtn.style.display = 'block';
 
       if (autoSpeakCheck.checked) {
@@ -879,11 +1138,13 @@
     }
 
     function revealSelfAnswer() {
+      const dict = t();
       const q = questions[currentIndex];
+      lastFeedbackState = { type: 'self' };
       selfRevealArea.style.display = 'none';
       resultChar.textContent = q.combined;
       resultRom.textContent = q.romanization;
-      statusTag.textContent = '核對一下，你剛才唸對了嗎？';
+      statusTag.textContent = dict.statusSelf;
       feedbackBox.className = 'feedback show neutral';
       selfGradeBtns.style.display = 'grid';
 
@@ -897,7 +1158,7 @@
       if (isCorrect) {
         correctCount++;
       } else {
-        wrongRecords.push({ ...q, userAnswer: '自評記錯' });
+        wrongRecords.push({ ...q, userAnswerType: 'selfWrong', userAnswerRaw: '' });
       }
       goNext();
     }
@@ -907,24 +1168,24 @@
       if (currentIndex < questions.length) {
         renderQuestion();
       } else {
-        showResults();
+        progressFill.style.width = '100%';
+        showScreen(resultScreen);
+        renderResultContent();
       }
     }
 
-    function showResults() {
-      progressFill.style.width = '100%';
-      showScreen(resultScreen);
-
+    function renderResultContent() {
+      const dict = t();
       const total = questions.length;
       const rate = Math.round((correctCount / total) * 100);
 
       document.getElementById('finalScore').textContent = `${correctCount} / ${total}`;
-      document.getElementById('finalRate').textContent = `正確率 ${rate}%`;
+      document.getElementById('finalRate').textContent = dict.rate(rate);
 
-      let comment = '繼續練習，多唸幾次就會記起來！';
-      if (rate === 100) comment = '太強了！全部答對，這組已經完全掌握 🎉';
-      else if (rate >= 80) comment = '很不錯！只差一點點就滿分了 👏';
-      else if (rate >= 60) comment = '有基礎囉，針對下面的錯題加強一下！';
+      let comment = dict.commentLow;
+      if (rate === 100) comment = dict.comment100;
+      else if (rate >= 80) comment = dict.comment80;
+      else if (rate >= 60) comment = dict.comment60;
       document.getElementById('resultComment').textContent = comment;
 
       const weakSummary = document.getElementById('weakSummary');
@@ -934,16 +1195,15 @@
       wrongList.innerHTML = '';
 
       if (wrongRecords.length === 0) {
-        weakSummary.innerHTML = '<p style="color:#34d399; font-size:0.95rem;">本輪沒有錯題，非常穩！</p>';
+        weakSummary.innerHTML = `<p style="color:#34d399; font-size:0.95rem;">${dict.noWrongMsg}</p>`;
         retryWrongBtn.style.display = 'none';
         return;
       }
 
-      // 統計常錯的子音與母音
       const cMap = {};
       const vMap = {};
       wrongRecords.forEach(item => {
-        const cKey = `${item.consonant.char} (${item.consonant.rom || '無聲'})`;
+        const cKey = `${item.consonant.char} (${item.consonant.rom || dict.silent})`;
         const vKey = `${item.vowel.char} (${item.vowel.rom})`;
         cMap[cKey] = (cMap[cKey] || 0) + 1;
         vMap[vKey] = (vMap[vKey] || 0) + 1;
@@ -953,18 +1213,21 @@
       const topV = Object.entries(vMap).sort((a, b) => b[1] - a[1]).slice(0, 4);
 
       weakSummary.innerHTML = `
-        <div style="font-size:0.85rem; color:#9ca3af; margin-bottom:6px;">建議加強的子音：</div>
+        <div style="font-size:0.85rem; color:#9ca3af; margin-bottom:6px;">${dict.weakC}</div>
         <div class="weak-tags">
           ${topC.map(([k, n]) => `<span class="weak-tag">${k} ×${n}</span>`).join('')}
         </div>
-        <div style="font-size:0.85rem; color:#9ca3af; margin-bottom:6px;">建議加強的母音：</div>
+        <div style="font-size:0.85rem; color:#9ca3af; margin-bottom:6px;">${dict.weakV}</div>
         <div class="weak-tags">
           ${topV.map(([k, n]) => `<span class="weak-tag">${k} ×${n}</span>`).join('')}
         </div>
       `;
 
-      // 列出所有錯題
       wrongRecords.forEach(item => {
+        let ansLabel = item.userAnswerRaw;
+        if (item.userAnswerType === 'noAnswer') ansLabel = dict.noAnswer;
+        else if (item.userAnswerType === 'selfWrong') ansLabel = dict.selfWrong;
+
         const row = document.createElement('div');
         row.className = 'wrong-item';
         row.innerHTML = `
@@ -972,16 +1235,16 @@
             <div class="wrong-combined">${item.combined}</div>
             <div class="wrong-detail">
               <div>${item.consonant.char} + ${item.vowel.char} → <span class="ans">${item.romanization}</span></div>
-              <div class="yours">你的作答：${item.userAnswer}</div>
+              <div class="yours">${dict.yourAnswer(ansLabel)}</div>
             </div>
           </div>
-          <button type="button" class="mini-speak">🔊 唸法</button>
+          <button type="button" class="mini-speak">${dict.miniSpeak}</button>
         `;
         row.querySelector('.mini-speak').addEventListener('click', () => speakKorean(item.combined));
         wrongList.appendChild(row);
       });
 
-      retryWrongBtn.textContent = `🔁 只考這次的 ${wrongRecords.length} 題錯題`;
+      retryWrongBtn.textContent = dict.retryWrong(wrongRecords.length);
       retryWrongBtn.style.display = 'block';
     }
 
@@ -1010,17 +1273,16 @@
     document.getElementById('playAgainBtn').addEventListener('click', () => startQuiz());
     document.getElementById('backHomeBtn').addEventListener('click', () => showScreen(startScreen));
 
-    // 鍵盤 Enter 支援（打字模式可一路按 Enter 送出與換題）
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Enter') return;
       if (!quizScreen.classList.contains('active') || quizMode !== 'typing') return;
       e.preventDefault();
-      if (!isAnswered) {
-        checkTypingAnswer(false);
-      } else {
-        goNext();
-      }
+      if (!isAnswered) checkTypingAnswer(false);
+      else goNext();
     });
+
+    // 初始化語系
+    applyLanguage(currentLang);
   </script>
 </body>
 </html>
