@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>韓文 40 音單題測驗</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #1a1d24;
+      --card-light: #232732;
+      --border: #2e3440;
+      --accent: #ef4444;
+      --accent-hover: #dc2626;
+      --blue: #3b82f6;
+      --blue-hover: #2563eb;
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.15);
+      --red-soft: rgba(239, 68, 68, 0.15);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans KR", "Noto Sans TC", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 16px 40px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 520px;
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px 20px;
+    }
+
+    h1 {
+      font-size: 1.55rem;
+      text-align: center;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 24px;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.9rem;
+      color: #d1d5db;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    select, input[type="number"], input[type="text"] {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #111318;
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+    }
+
+    select:focus, input:focus {
+      border-color: var(--blue);
+    }
+
+    .quick-counts {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      flex: 1;
+      padding: 8px 0;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-light);
+      color: var(--text);
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .chip.selected {
+      background: var(--blue);
+      border-color: var(--blue);
+      font-weight: 700;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .mode-btn {
+      padding: 12px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-light);
+      color: var(--text);
+      cursor: pointer;
+      text-align: center;
+      font-size: 0.92rem;
+      line-height: 1.4;
+    }
+
+    .mode-btn small {
+      display: block;
+      color: var(--muted);
+      font-size: 0.76rem;
+      margin-top: 2px;
+    }
+
+    .mode-btn.selected {
+      border-color: var(--blue);
+      background: rgba(59, 130, 246, 0.18);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      color: #d1d5db;
+      margin-bottom: 22px;
+      cursor: pointer;
+    }
+
+    .checkbox-row input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--blue);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: none;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-blue {
+      background: var(--blue);
+    }
+
+    .btn-blue:hover {
+      background: var(--blue-hover);
+    }
+
+    .btn-ghost {
+      background: var(--card-light);
+      border: 1px solid var(--border);
+      color: #d1d5db;
+    }
+
+    .btn-green {
+      background: var(--green);
+    }
+
+    /* Quiz Screen */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #111318;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .question-box {
+      text-align: center;
+      padding: 26px 10px;
+      background: #111318;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 20px;
+    }
+
+    .question-hint {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .question-chars {
+      font-size: 3.2rem;
+      font-weight: 800;
+      letter-spacing: 6px;
+    }
+
+    .plus {
+      color: var(--accent);
+      font-size: 2.2rem;
+      margin: 0 4px;
+    }
+
+    .input-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .answer-input {
+      text-align: center;
+      font-size: 1.25rem !important;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* Feedback Box */
+    .feedback {
+      display: none;
+      margin-top: 18px;
+      padding: 18px 16px;
+      border-radius: 14px;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+
+    .feedback.show {
+      display: block;
+    }
+
+    .feedback.correct {
+      background: var(--green-soft);
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    .feedback.wrong {
+      background: var(--red-soft);
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+
+    .feedback.neutral {
+      background: var(--card-light);
+      border-color: var(--border);
+    }
+
+    .status-tag {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .feedback.correct .status-tag { color: #34d399; }
+    .feedback.wrong .status-tag { color: #f87171; }
+
+    .result-char {
+      font-size: 3.4rem;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 6px;
+    }
+
+    .result-rom {
+      display: inline-block;
+      font-size: 1.25rem;
+      font-weight: 700;
+      padding: 4px 16px;
+      border-radius: 999px;
+      background: #111318;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .user-wrong-note {
+      font-size: 0.85rem;
+      color: #fca5a5;
+      margin-bottom: 10px;
+    }
+
+    .speak-btn {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid #374151;
+      background: #1f2937;
+      color: #93c5fd;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 14px;
+    }
+
+    .speak-btn:hover {
+      background: #374151;
+    }
+
+    /* Result Screen */
+    .score-circle {
+      text-align: center;
+      padding: 20px 10px;
+      background: #111318;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .score-big {
+      font-size: 2.8rem;
+      font-weight: 800;
+      color: var(--green);
+    }
+
+    .score-sub {
+      font-size: 0.95rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .analysis-box {
+      background: #111318;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .analysis-box h2 {
+      font-size: 1rem;
+      margin-bottom: 10px;
+      color: #e5e7eb;
+    }
+
+    .weak-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .weak-tag {
+      background: var(--red-soft);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .wrong-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .wrong-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      gap: 10px;
+    }
+
+    .wrong-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .wrong-combined {
+      font-size: 1.9rem;
+      font-weight: 800;
+      color: var(--green);
+      min-width: 40px;
+      text-align: center;
+    }
+
+    .wrong-detail {
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+
+    .wrong-detail .ans {
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .wrong-detail .yours {
+      color: #f87171;
+      font-size: 0.82rem;
+    }
+
+    .mini-speak {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid #374151;
+      background: #1f2937;
+      color: #93c5fd;
+      cursor: pointer;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    .action-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .quit-link {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.85rem;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+
+    <!-- 1. 設定開始畫面 -->
+    <div id="startScreen" class="screen active">
+      <div class="panel">
+        <h1>韓文 40 音單題測驗</h1>
+        <p class="subtitle">一次一題・隱藏拼音・測驗完自動分析錯題</p>
+
+        <div class="form-group">
+          <label for="poolSelect">出題範圍</label>
+          <select id="poolSelect">
+            <option value="all">全部母音（基本 + 複合，399 字）</option>
+            <option value="basic">僅基本母音（ㅏ ㅑ ㅓ ㅕ ㅗ ㅛ ㅜ ㅠ ㅡ ㅣ）</option>
+            <option value="compound">僅複合母音（ㅐ ㅒ ㅔ ㅖ ㅘ ㅙ ㅚ ㅝ ㅞ ㅟ ㅢ）</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="countInput">測驗題數（預設 8 題，可填 1～50）</label>
+          <input type="number" id="countInput" min="1" max="50" value="8" />
+          <div class="quick-counts">
+            <button type="button" class="chip" data-count="5">5 題</button>
+            <button type="button" class="chip selected" data-count="8">8 題</button>
+            <button type="button" class="chip" data-count="10">10 題</button>
+            <button type="button" class="chip" data-count="15">15 題</button>
+            <button type="button" class="chip" data-count="20">20 題</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>作答方式</label>
+          <div class="mode-grid">
+            <button type="button" class="mode-btn selected" data-mode="typing">
+              ⌨️ 打字測驗
+              <small>輸入羅馬拼音自動改卷</small>
+            </button>
+            <button type="button" class="mode-btn" data-mode="self">
+              🧠 默背自評
+              <small>心裡默唸後翻答案自評</small>
+            </button>
+          </div>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="autoSpeakCheck" checked />
+          顯示答案時自動唸出韓語發音
+        </label>
+
+        <button type="button" class="btn btn-primary" id="startBtn">開始測驗</button>
+      </div>
+    </div>
+
+    <!-- 2. 作答畫面 -->
+    <div id="quizScreen" class="screen">
+      <div class="panel">
+        <div class="top-bar">
+          <span id="progressText">第 1 / 8 題</span>
+          <span id="liveScoreText">目前答對：0</span>
+          <button type="button" class="quit-link" id="quitBtn">回設定</button>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="question-box">
+          <div class="question-hint">請問這兩個組合起來怎麼唸？</div>
+          <div class="question-chars">
+            <span id="qConsonant">ㄱ</span>
+            <span class="plus">+</span>
+            <span id="qVowel">ㅏ</span>
+          </div>
+        </div>
+
+        <!-- 打字模式操作區 -->
+        <div id="typingArea" class="input-row">
+          <input
+            type="text"
+            id="answerInput"
+            class="answer-input"
+            placeholder="輸入羅馬拼音（例如 ga）"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+          />
+          <div class="btn-row">
+            <button type="button" class="btn btn-ghost" id="dontKnowBtn">不會 / 看答案</button>
+            <button type="button" class="btn btn-blue" id="submitBtn">送出答案</button>
+          </div>
+        </div>
+
+        <!-- 默背自評模式操作區 -->
+        <div id="selfRevealArea" style="display: none;">
+          <button type="button" class="btn btn-blue" id="selfRevealBtn">看答案與唸法</button>
+        </div>
+
+        <!-- 答案回饋區 -->
+        <div id="feedbackBox" class="feedback">
+          <div id="statusTag" class="status-tag"></div>
+          <div id="resultChar" class="result-char"></div>
+          <div id="resultRom" class="result-rom"></div>
+          <div id="userWrongNote" class="user-wrong-note" style="display: none;"></div>
+          <div>
+            <button type="button" class="speak-btn" id="speakBtn">🔊 再聽一次發音</button>
+          </div>
+
+          <!-- 打字模式：下一題 -->
+          <button type="button" class="btn btn-primary" id="nextBtn" style="display: none;">下一題 →</button>
+
+          <!-- 默背模式：自評對錯 -->
+          <div id="selfGradeBtns" class="btn-row" style="display: none;">
+            <button type="button" class="btn btn-primary" id="markWrongBtn">❌ 我記錯了</button>
+            <button type="button" class="btn btn-green" id="markCorrectBtn">⭕ 我答對了</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. 結算與錯題分析畫面 -->
+    <div id="resultScreen" class="screen">
+      <div class="panel">
+        <h1>測驗結束！</h1>
+        <p class="subtitle" id="resultComment"></p>
+
+        <div class="score-circle">
+          <div class="score-big" id="finalScore">0 / 8</div>
+          <div class="score-sub" id="finalRate">正確率 0%</div>
+        </div>
+
+        <div id="analysisSection" class="analysis-box">
+          <h2>📊 錯題弱點分析</h2>
+          <div id="weakSummary"></div>
+          <div id="wrongList" class="wrong-list"></div>
+        </div>
+
+        <div class="action-stack">
+          <button type="button" class="btn btn-blue" id="retryWrongBtn" style="display: none;">🔁 只考這次的錯題</button>
+          <button type="button" class="btn btn-primary" id="playAgainBtn">✨ 下次再來（再測一輪）</button>
+          <button type="button" class="btn btn-ghost" id="backHomeBtn">調整題數 / 範圍</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // 19 個子音（對照圖表與 Unicode 初聲順序）
+    const CONSONANTS = [
+      { char: 'ㄱ', rom: 'g',  idx: 0 },
+      { char: 'ㄲ', rom: 'kk', idx: 1 },
+      { char: 'ㄴ', rom: 'n',  idx: 2 },
+      { char: 'ㄷ', rom: 'd',  idx: 3 },
+      { char: 'ㄸ', rom: 'tt', idx: 4 },
+      { char: 'ㄹ', rom: 'l',  idx: 5 },
+      { char: 'ㅁ', rom: 'm',  idx: 6 },
+      { char: 'ㅂ', rom: 'b',  idx: 7 },
+      { char: 'ㅃ', rom: 'pp', idx: 8 },
+      { char: 'ㅅ', rom: 's',  idx: 9 },
+      { char: 'ㅆ', rom: 'ss', idx: 10 },
+      { char: 'ㅇ', rom: '',   idx: 11 },
+      { char: 'ㅈ', rom: 'j',  idx: 12 },
+      { char: 'ㅉ', rom: 'jj', idx: 13 },
+      { char: 'ㅊ', rom: 'ch', idx: 14 },
+      { char: 'ㅋ', rom: 'k',  idx: 15 },
+      { char: 'ㅌ', rom: 't',  idx: 16 },
+      { char: 'ㅍ', rom: 'p',  idx: 17 },
+      { char: 'ㅎ', rom: 'h',  idx: 18 }
+    ];
+
+    // 21 個母音（對照圖表與 Unicode 中聲順序）
+    const VOWELS = [
+      { char: 'ㅏ', rom: 'a',   idx: 0,  type: 'basic' },
+      { char: 'ㅐ', rom: 'ae',  idx: 1,  type: 'compound' },
+      { char: 'ㅑ', rom: 'ya',  idx: 2,  type: 'basic' },
+      { char: 'ㅒ', rom: 'yae', idx: 3,  type: 'compound' },
+      { char: 'ㅓ', rom: 'eo',  idx: 4,  type: 'basic' },
+      { char: 'ㅔ', rom: 'e',   idx: 5,  type: 'compound' },
+      { char: 'ㅕ', rom: 'yeo', idx: 6,  type: 'basic' },
+      { char: 'ㅖ', rom: 'ye',  idx: 7,  type: 'compound' },
+      { char: 'ㅗ', rom: 'o',   idx: 8,  type: 'basic' },
+      { char: 'ㅘ', rom: 'wa',  idx: 9,  type: 'compound' },
+      { char: 'ㅙ', rom: 'wae', idx: 10, type: 'compound' },
+      { char: 'ㅚ', rom: 'oe',  idx: 11, type: 'compound' },
+      { char: 'ㅛ', rom: 'yo',  idx: 12, type: 'basic' },
+      { char: 'ㅜ', rom: 'u',   idx: 13, type: 'basic' },
+      { char: 'ㅝ', rom: 'wo',  idx: 14, type: 'compound' },
+      { char: 'ㅞ', rom: 'we',  idx: 15, type: 'compound' },
+      { char: 'ㅟ', rom: 'wi',  idx: 16, type: 'compound' },
+      { char: 'ㅠ', rom: 'yu',  idx: 17, type: 'basic' },
+      { char: 'ㅡ', rom: 'eu',  idx: 18, type: 'basic' },
+      { char: 'ㅢ', rom: 'ui',  idx: 19, type: 'compound' },
+      { char: 'ㅣ', rom: 'i',   idx: 20, type: 'basic' }
+    ];
+
+    // 狀態變數
+    let quizMode = 'typing'; // 'typing' | 'self'
+    let questions = [];
+    let currentIndex = 0;
+    let correctCount = 0;
+    let wrongRecords = [];
+    let isAnswered = false;
+
+    // DOM 元件
+    const startScreen = document.getElementById('startScreen');
+    const quizScreen = document.getElementById('quizScreen');
+    const resultScreen = document.getElementById('resultScreen');
+
+    const poolSelect = document.getElementById('poolSelect');
+    const countInput = document.getElementById('countInput');
+    const autoSpeakCheck = document.getElementById('autoSpeakCheck');
+
+    const progressText = document.getElementById('progressText');
+    const liveScoreText = document.getElementById('liveScoreText');
+    const progressFill = document.getElementById('progressFill');
+    const qConsonant = document.getElementById('qConsonant');
+    const qVowel = document.getElementById('qVowel');
+
+    const typingArea = document.getElementById('typingArea');
+    const answerInput = document.getElementById('answerInput');
+    const submitBtn = document.getElementById('submitBtn');
+    const dontKnowBtn = document.getElementById('dontKnowBtn');
+
+    const selfRevealArea = document.getElementById('selfRevealArea');
+    const selfRevealBtn = document.getElementById('selfRevealBtn');
+
+    const feedbackBox = document.getElementById('feedbackBox');
+    const statusTag = document.getElementById('statusTag');
+    const resultChar = document.getElementById('resultChar');
+    const resultRom = document.getElementById('resultRom');
+    const userWrongNote = document.getElementById('userWrongNote');
+    const speakBtn = document.getElementById('speakBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const selfGradeBtns = document.getElementById('selfGradeBtns');
+
+    // 工具函式
+    function combineHangul(choIdx, jungIdx) {
+      return String.fromCharCode(0xAC00 + (choIdx * 21 + jungIdx) * 28);
+    }
+
+    function speakKorean(text) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'ko-KR';
+      utter.rate = 0.85;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function showScreen(screenEl) {
+      [startScreen, quizScreen, resultScreen].forEach(s => s.classList.remove('active'));
+      screenEl.classList.add('active');
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // 快速題數按鈕
+    document.querySelectorAll('.chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        countInput.value = btn.dataset.count;
+        document.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+        btn.classList.add('selected');
+      });
+    });
+
+    countInput.addEventListener('input', () => {
+      document.querySelectorAll('.chip').forEach(c => {
+        c.classList.toggle('selected', c.dataset.count === countInput.value);
+      });
+    });
+
+    // 模式切換
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        quizMode = btn.dataset.mode;
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+      });
+    });
+
+    // 建立題庫並開始
+    function startQuiz(customList = null) {
+      if (customList && customList.length > 0) {
+        questions = shuffle(customList);
+      } else {
+        const poolType = poolSelect.value;
+        let count = parseInt(countInput.value, 10);
+        if (isNaN(count) || count < 1) count = 8;
+        if (count > 50) count = 50;
+        countInput.value = count;
+
+        const filteredVowels = poolType === 'all'
+          ? VOWELS
+          : VOWELS.filter(v => v.type === poolType);
+
+        const all = [];
+        for (const c of CONSONANTS) {
+          for (const v of filteredVowels) {
+            all.push({
+              consonant: c,
+              vowel: v,
+              combined: combineHangul(c.idx, v.idx),
+              romanization: c.rom + v.rom
+            });
+          }
+        }
+        questions = shuffle(all).slice(0, count);
+      }
+
+      currentIndex = 0;
+      correctCount = 0;
+      wrongRecords = [];
+      showScreen(quizScreen);
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      isAnswered = false;
+      const q = questions[currentIndex];
+
+      progressText.textContent = `第 ${currentIndex + 1} / ${questions.length} 題`;
+      liveScoreText.textContent = `目前答對：${correctCount}`;
+      progressFill.style.width = `${(currentIndex / questions.length) * 100}%`;
+
+      qConsonant.textContent = q.consonant.char;
+      qVowel.textContent = q.vowel.char;
+
+      feedbackBox.className = 'feedback';
+      userWrongNote.style.display = 'none';
+      nextBtn.style.display = 'none';
+      selfGradeBtns.style.display = 'none';
+
+      if (quizMode === 'typing') {
+        typingArea.style.display = 'flex';
+        selfRevealArea.style.display = 'none';
+        answerInput.value = '';
+        answerInput.disabled = false;
+        submitBtn.disabled = false;
+        dontKnowBtn.disabled = false;
+        setTimeout(() => answerInput.focus(), 50);
+      } else {
+        typingArea.style.display = 'none';
+        selfRevealArea.style.display = 'block';
+      }
+    }
+
+    function checkTypingAnswer(skipped = false) {
+      if (isAnswered) return;
+      isAnswered = true;
+
+      const q = questions[currentIndex];
+      const userAns = answerInput.value.trim().toLowerCase();
+      const isCorrect = !skipped && userAns === q.romanization.toLowerCase();
+
+      answerInput.disabled = true;
+      submitBtn.disabled = true;
+      dontKnowBtn.disabled = true;
+
+      resultChar.textContent = q.combined;
+      resultRom.textContent = q.romanization;
+
+      if (isCorrect) {
+        correctCount++;
+        feedbackBox.className = 'feedback show correct';
+        statusTag.textContent = '⭕ 答對了！';
+      } else {
+        wrongRecords.push({
+          ...q,
+          userAnswer: skipped || !userAns ? '（未作答）' : userAns
+        });
+        feedbackBox.className = 'feedback show wrong';
+        statusTag.textContent = skipped ? '💡 正確答案如下' : '❌ 答錯了';
+        userWrongNote.textContent = `你的作答：${skipped || !userAns ? '未作答' : userAns}`;
+        userWrongNote.style.display = 'block';
+      }
+
+      liveScoreText.textContent = `目前答對：${correctCount}`;
+      nextBtn.textContent = currentIndex === questions.length - 1 ? '查看分數與錯題分析 →' : '下一題 →';
+      nextBtn.style.display = 'block';
+
+      if (autoSpeakCheck.checked) {
+        speakKorean(q.combined);
+      }
+    }
+
+    function revealSelfAnswer() {
+      const q = questions[currentIndex];
+      selfRevealArea.style.display = 'none';
+      resultChar.textContent = q.combined;
+      resultRom.textContent = q.romanization;
+      statusTag.textContent = '核對一下，你剛才唸對了嗎？';
+      feedbackBox.className = 'feedback show neutral';
+      selfGradeBtns.style.display = 'grid';
+
+      if (autoSpeakCheck.checked) {
+        speakKorean(q.combined);
+      }
+    }
+
+    function gradeSelf(isCorrect) {
+      const q = questions[currentIndex];
+      if (isCorrect) {
+        correctCount++;
+      } else {
+        wrongRecords.push({ ...q, userAnswer: '自評記錯' });
+      }
+      goNext();
+    }
+
+    function goNext() {
+      currentIndex++;
+      if (currentIndex < questions.length) {
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    function showResults() {
+      progressFill.style.width = '100%';
+      showScreen(resultScreen);
+
+      const total = questions.length;
+      const rate = Math.round((correctCount / total) * 100);
+
+      document.getElementById('finalScore').textContent = `${correctCount} / ${total}`;
+      document.getElementById('finalRate').textContent = `正確率 ${rate}%`;
+
+      let comment = '繼續練習，多唸幾次就會記起來！';
+      if (rate === 100) comment = '太強了！全部答對，這組已經完全掌握 🎉';
+      else if (rate >= 80) comment = '很不錯！只差一點點就滿分了 👏';
+      else if (rate >= 60) comment = '有基礎囉，針對下面的錯題加強一下！';
+      document.getElementById('resultComment').textContent = comment;
+
+      const weakSummary = document.getElementById('weakSummary');
+      const wrongList = document.getElementById('wrongList');
+      const retryWrongBtn = document.getElementById('retryWrongBtn');
+
+      wrongList.innerHTML = '';
+
+      if (wrongRecords.length === 0) {
+        weakSummary.innerHTML = '<p style="color:#34d399; font-size:0.95rem;">本輪沒有錯題，非常穩！</p>';
+        retryWrongBtn.style.display = 'none';
+        return;
+      }
+
+      // 統計常錯的子音與母音
+      const cMap = {};
+      const vMap = {};
+      wrongRecords.forEach(item => {
+        const cKey = `${item.consonant.char} (${item.consonant.rom || '無聲'})`;
+        const vKey = `${item.vowel.char} (${item.vowel.rom})`;
+        cMap[cKey] = (cMap[cKey] || 0) + 1;
+        vMap[vKey] = (vMap[vKey] || 0) + 1;
+      });
+
+      const topC = Object.entries(cMap).sort((a, b) => b[1] - a[1]).slice(0, 4);
+      const topV = Object.entries(vMap).sort((a, b) => b[1] - a[1]).slice(0, 4);
+
+      weakSummary.innerHTML = `
+        <div style="font-size:0.85rem; color:#9ca3af; margin-bottom:6px;">建議加強的子音：</div>
+        <div class="weak-tags">
+          ${topC.map(([k, n]) => `<span class="weak-tag">${k} ×${n}</span>`).join('')}
+        </div>
+        <div style="font-size:0.85rem; color:#9ca3af; margin-bottom:6px;">建議加強的母音：</div>
+        <div class="weak-tags">
+          ${topV.map(([k, n]) => `<span class="weak-tag">${k} ×${n}</span>`).join('')}
+        </div>
+      `;
+
+      // 列出所有錯題
+      wrongRecords.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'wrong-item';
+        row.innerHTML = `
+          <div class="wrong-left">
+            <div class="wrong-combined">${item.combined}</div>
+            <div class="wrong-detail">
+              <div>${item.consonant.char} + ${item.vowel.char} → <span class="ans">${item.romanization}</span></div>
+              <div class="yours">你的作答：${item.userAnswer}</div>
+            </div>
+          </div>
+          <button type="button" class="mini-speak">🔊 唸法</button>
+        `;
+        row.querySelector('.mini-speak').addEventListener('click', () => speakKorean(item.combined));
+        wrongList.appendChild(row);
+      });
+
+      retryWrongBtn.textContent = `🔁 只考這次的 ${wrongRecords.length} 題錯題`;
+      retryWrongBtn.style.display = 'block';
+    }
+
+    // 事件綁定
+    document.getElementById('startBtn').addEventListener('click', () => startQuiz());
+    document.getElementById('quitBtn').addEventListener('click', () => showScreen(startScreen));
+    submitBtn.addEventListener('click', () => checkTypingAnswer(false));
+    dontKnowBtn.addEventListener('click', () => checkTypingAnswer(true));
+    selfRevealBtn.addEventListener('click', revealSelfAnswer);
+    document.getElementById('markCorrectBtn').addEventListener('click', () => gradeSelf(true));
+    document.getElementById('markWrongBtn').addEventListener('click', () => gradeSelf(false));
+    nextBtn.addEventListener('click', goNext);
+
+    speakBtn.addEventListener('click', () => {
+      const q = questions[currentIndex];
+      if (q) speakKorean(q.combined);
+    });
+
+    document.getElementById('retryWrongBtn').addEventListener('click', () => {
+      const retryPool = wrongRecords.map(({ consonant, vowel, combined, romanization }) => ({
+        consonant, vowel, combined, romanization
+      }));
+      startQuiz(retryPool);
+    });
+
+    document.getElementById('playAgainBtn').addEventListener('click', () => startQuiz());
+    document.getElementById('backHomeBtn').addEventListener('click', () => showScreen(startScreen));
+
+    // 鍵盤 Enter 支援（打字模式可一路按 Enter 送出與換題）
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return;
+      if (!quizScreen.classList.contains('active') || quizMode !== 'typing') return;
+      e.preventDefault();
+      if (!isAnswered) {
+        checkTypingAnswer(false);
+      } else {
+        goNext();
+      }
+    });
+  </script>
+</body>
+</html>
