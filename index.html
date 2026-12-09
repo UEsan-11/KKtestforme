@@ -810,47 +810,17 @@
 
   </div>
 
+  <!-- 先載入獨立單字檔 vocab.js，再執行主程式 -->
+  <script src="vocab.js"></script>
   <script>
-    // =====================================================
-    // 1. 單字背誦題庫（課本 1과：직업 職業 & 나라 國家）
-    // =====================================================
-    const VOCAB_CATEGORIES = [
-      { id: 'job',     zh: '직업 職業（11 個）', en: '직업 Occupations (11)', ko: '직업 (11개)' },
-      { id: 'country', zh: '나라 國家（13 個）', en: '나라 Countries (13)',   ko: '나라 (13개)' }
-    ];
-
-    const VOCAB_QUESTIONS = [
-      // 직업 (11)
-      { cat: 'job', word: '선생님', rom: 'seonsaengnim', meaning: { zh: '老師', en: 'Teacher', ko: '가르치는 사람 (老師)' } },
-      { cat: 'job', word: '학생',   rom: 'haksaeng',     meaning: { zh: '學生', en: 'Student', ko: '공부하는 사람 (學生)' } },
-      { cat: 'job', word: '회사원', rom: 'hoesawon',     meaning: { zh: '上班族、公司職員', en: 'Office worker', ko: '회사에서 일하는 사람 (上班族)' } },
-      { cat: 'job', word: '요리사', rom: 'yorisa',       meaning: { zh: '廚師', en: 'Chef / Cook', ko: '음식을 만드는 사람 (廚師)' } },
-      { cat: 'job', word: '의사',   rom: 'uisa',         meaning: { zh: '醫生', en: 'Doctor', ko: '병을 고치는 사람 (醫生)' } },
-      { cat: 'job', word: '간호사', rom: 'ganhosa',      meaning: { zh: '護理師、護士', en: 'Nurse', ko: '환자를 돌보는 사람 (護理師)' } },
-      { cat: 'job', word: '영화배우', rom: 'yeonghwabaeu', meaning: { zh: '電影演員', en: 'Movie actor / actress', ko: '영화에 나오는 배우 (電影演員)' } },
-      { cat: 'job', word: '경찰',   rom: 'gyeongchal',   meaning: { zh: '警察', en: 'Police officer', ko: '치안을 지키는 사람 (警察)' } },
-      { cat: 'job', word: '기자',   rom: 'gija',         meaning: { zh: '記者', en: 'Reporter / Journalist', ko: '뉴스를 취재하는 사람 (記者)' } },
-      { cat: 'job', word: '군인',   rom: 'gunin',        meaning: { zh: '軍人', en: 'Soldier', ko: '나라를 지키는 사람 (軍人)' } },
-      { cat: 'job', word: '가수',   rom: 'gasu',         meaning: { zh: '歌手', en: 'Singer', ko: '노래를 부르는 사람 (歌手)' } },
-
-      // 나라 (13)
-      { cat: 'country', word: '한국',     rom: 'hanguk',     meaning: { zh: '韓國', en: 'South Korea', ko: '대한민국 (韓國)' } },
-      { cat: 'country', word: '일본',     rom: 'ilbon',      meaning: { zh: '日本', en: 'Japan', ko: '일본 (日本)' } },
-      { cat: 'country', word: '중국',     rom: 'jungguk',    meaning: { zh: '中國', en: 'China', ko: '중국 (中國)' } },
-      { cat: 'country', word: '베트남',   rom: 'beteunam',   meaning: { zh: '越南', en: 'Vietnam', ko: '베트남 (越南)' } },
-      { cat: 'country', word: '인도',     rom: 'indo',       meaning: { zh: '印度', en: 'India', ko: '인도 (印度)' } },
-      { cat: 'country', word: '호주',     rom: 'hoju',       meaning: { zh: '澳洲', en: 'Australia', ko: '호주 (澳洲)' } },
-      { cat: 'country', word: '러시아',   rom: 'reosia',     meaning: { zh: '俄羅斯', en: 'Russia', ko: '러시아 (俄羅斯)' } },
-      { cat: 'country', word: '독일',     rom: 'dogil',      meaning: { zh: '德國', en: 'Germany', ko: '독일 (德國)' } },
-      { cat: 'country', word: '이탈리아', rom: 'itallia',    meaning: { zh: '義大利', en: 'Italy', ko: '이탈리아 (義大利)' } },
-      { cat: 'country', word: '프랑스',   rom: 'peurangseu', meaning: { zh: '法國', en: 'France', ko: '프랑스 (法國)' } },
-      { cat: 'country', word: '영국',     rom: 'yeongguk',   meaning: { zh: '英國', en: 'United Kingdom', ko: '영국 (英國)' } },
-      { cat: 'country', word: '미국',     rom: 'miguk',      meaning: { zh: '美國', en: 'United States', ko: '미국 (美國)' } },
-      { cat: 'country', word: '캐나다',   rom: 'kaenada',    meaning: { zh: '加拿大', en: 'Canada', ko: '캐나다 (加拿大)' } }
-    ];
+    // 防呆：若 vocab.js 尚未建立或載入失敗，避免影響其他功能
+    if (typeof VOCAB_CATEGORIES === 'undefined') {
+      window.VOCAB_CATEGORIES = [];
+      window.VOCAB_QUESTIONS = [];
+    }
 
     // =====================================================
-    // 2. 7 大發音規則定義 + 講義核心 5 大規則速查資料
+    // 1. 7 大發音規則定義 + 講義核心 5 大規則速查資料
     // =====================================================
     const RULE_CATEGORIES = [
       { id: 'liaison',        zh: '基本⓵ 連音規則',         en: 'Rule ① Liaison',                 ko: '기본⓵ 연음 법칙' },
@@ -1182,7 +1152,7 @@
     ];
 
     // =====================================================
-    // 3. 多語系介面字典
+    // 2. 多語系介面字典
     // =====================================================
     const I18N = {
       zh: {
@@ -1196,7 +1166,7 @@
         titleRules: '韓文發音規則測驗',
         subtitleRules: '含講義核心 5 大規則＋氣音＆ㅎ弱化',
         titleVocab: '韓文單字背誦測驗',
-        subtitleVocab: '1과 職業（직업）＆ 國家（나라）共 24 個單字',
+        subtitleVocab: '1과 職業（직업）＆ 國家（나라）等單字練習',
         guideToggle: '📖 講義核心 5 大發音規則速查表（點此展開）',
         guideToggleOpen: '📖 收合講義核心 5 大發音規則速查表',
         vocabGuideToggle: '📝 查看全部單字總表＋聽發音（點此展開）',
@@ -1208,7 +1178,7 @@
         ruleLabel: '選擇發音規則範圍',
         ruleAll: `全部 7 大規則（隨機混合，${RULE_QUESTIONS.length} 題）`,
         vocabLabel: '選擇單字主題',
-        vocabAll: `全部單字（職業 + 國家，${VOCAB_QUESTIONS.length} 個）`,
+        vocabAll: `全部單字（共 ${VOCAB_QUESTIONS.length} 個）`,
         countLabel: '測驗題數（預設 8 題，可填 1～50）',
         countUnit: (n) => `${n} 題`,
         modeLabel: '作答方式',
@@ -1290,7 +1260,7 @@
         titleRules: 'Korean Pronunciation Rules',
         subtitleRules: 'Core 5 worksheet rules + Aspiration & ㅎ Weakening',
         titleVocab: 'Korean Vocabulary Quiz',
-        subtitleVocab: 'Chapter 1: Occupations (직업) & Countries (나라) · 24 words',
+        subtitleVocab: 'Occupations (직업) & Countries (나라) vocabulary practice',
         guideToggle: '📖 Core 5 Pronunciation Rules Cheat Sheet (Tap to open)',
         guideToggleOpen: '📖 Hide Core 5 Pronunciation Rules Cheat Sheet',
         vocabGuideToggle: '📝 View All Vocabulary List + Audio (Tap to open)',
@@ -1302,7 +1272,7 @@
         ruleLabel: 'Select Pronunciation Rule',
         ruleAll: `All 7 Rules (Mixed, ${RULE_QUESTIONS.length} words)`,
         vocabLabel: 'Select Vocabulary Topic',
-        vocabAll: `All Vocabulary (Occupations + Countries, ${VOCAB_QUESTIONS.length} words)`,
+        vocabAll: `All Vocabulary (${VOCAB_QUESTIONS.length} words)`,
         countLabel: 'Number of Questions (Default 8, range 1–50)',
         countUnit: (n) => `${n} Qs`,
         modeLabel: 'Quiz Mode',
@@ -1384,7 +1354,7 @@
         titleRules: '한국어 발음 규칙 퀴즈',
         subtitleRules: '핵심 5대 발음 규칙 + 격음화 · ㅎ탈락',
         titleVocab: '한국어 단어 암기 퀴즈',
-        subtitleVocab: '1과 직업 & 나라 · 총 24단어',
+        subtitleVocab: '직업 & 나라 등 어휘 암기 연습',
         guideToggle: '📖 핵심 5대 발음 규칙 요약표 (눌러서 펼치기)',
         guideToggleOpen: '📖 핵심 5대 발음 규칙 요약표 접기',
         vocabGuideToggle: '📝 전체 단어장 + 발음 듣기 (눌러서 펼치기)',
@@ -1396,7 +1366,7 @@
         ruleLabel: '발음 규칙 선택',
         ruleAll: `전체 7가지 규칙 (무작위 혼합, ${RULE_QUESTIONS.length}단어)`,
         vocabLabel: '단어 주제 선택',
-        vocabAll: `전체 단어 (직업 + 나라, ${VOCAB_QUESTIONS.length}개)`,
+        vocabAll: `전체 단어 (총 ${VOCAB_QUESTIONS.length}개)`,
         countLabel: '문제 수 (기본 8문제, 1~50 입력 가능)',
         countUnit: (n) => `${n}문제`,
         modeLabel: '풀이 방식',
@@ -1517,7 +1487,7 @@
     ];
 
     // =====================================================
-    // 4. 韓文查拼音＆自動發音規則引擎
+    // 3. 韓文查拼音＆自動發音規則引擎
     // =====================================================
     const CHO_LIST  = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
     const JUNG_LIST = ['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅘ','ㅙ','ㅚ','ㅛ','ㅜ','ㅝ','ㅞ','ㅟ','ㅠ','ㅡ','ㅢ','ㅣ'];
@@ -1714,7 +1684,7 @@
     }
 
     // =====================================================
-    // 5. 應用程式狀態與手機安全版語音
+    // 4. 應用程式狀態與手機安全版語音
     // =====================================================
     let currentLang = localStorage.getItem('hangul_quiz_lang') || 'zh';
     if (!I18N[currentLang]) currentLang = 'zh';
@@ -2147,7 +2117,7 @@
     }
 
     // =====================================================
-    // 6. 測驗核心邏輯
+    // 5. 測驗核心邏輯
     // =====================================================
     function startQuiz(customList = null) {
       if (customList && customList.length > 0) {
@@ -2225,7 +2195,7 @@
       } else if (q.kind === 'vocab') {
         if (quizMode === 'type_ko') {
           hangulListenView.style.display = 'block';
-          qRomDisplay.style.display = 'none'; // 聽寫隱藏拼字
+          qRomDisplay.style.display = 'none';
           if (autoSpeakCheck.checked) speakKorean(q.word);
         } else if (quizMode === 'typing') {
           ruleQuestionView.style.display = 'block';
@@ -2609,9 +2579,6 @@
 
     // 初始化
     applyLanguage(currentLang);
-
-    
   </script>
-  <script src="vocab.js"></script>
 </body>
 </html>
