@@ -205,6 +205,10 @@
       line-height: 1.4;
     }
 
+    .mode-btn.full-span {
+      grid-column: 1 / -1;
+    }
+
     .mode-btn small {
       display: block;
       color: var(--muted);
@@ -298,13 +302,36 @@
     .question-hint {
       font-size: 0.85rem;
       color: var(--muted);
-      margin-bottom: 8px;
+      margin-bottom: 10px;
     }
 
     .question-chars {
       font-size: 3.2rem;
       font-weight: 800;
       letter-spacing: 6px;
+    }
+
+    .question-rom-big {
+      font-size: 3rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: #93c5fd;
+      margin-bottom: 14px;
+    }
+
+    .q-listen-btn {
+      padding: 10px 20px;
+      border-radius: 999px;
+      border: 1px solid rgba(59, 130, 246, 0.5);
+      background: rgba(59, 130, 246, 0.16);
+      color: #bfdbfe;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .q-listen-btn:hover {
+      background: rgba(59, 130, 246, 0.28);
     }
 
     .question-word {
@@ -333,7 +360,7 @@
 
     .answer-input {
       text-align: center;
-      font-size: 1.2rem !important;
+      font-size: 1.25rem !important;
       font-weight: 600;
       letter-spacing: 1px;
     }
@@ -378,7 +405,7 @@
     .feedback.wrong .status-tag { color: #f87171; }
 
     .result-char {
-      font-size: 2.8rem;
+      font-size: 2.9rem;
       font-weight: 800;
       line-height: 1.2;
       margin-bottom: 6px;
@@ -627,6 +654,10 @@
               <span id="tModeSelf"></span>
               <small id="tModeSelfSub"></small>
             </button>
+            <button type="button" class="mode-btn full-span" data-mode="type_ko" id="modeTypeKoBtn">
+              <span id="tModeTypeKo"></span>
+              <small id="tModeTypeKoSub"></small>
+            </button>
           </div>
         </div>
 
@@ -654,21 +685,27 @@
         <div class="question-box">
           <div class="question-hint" id="tQuestionHint"></div>
 
-          <!-- Tab 1 題目顯示 -->
+          <!-- Tab 1 一般模式題目（子音 + 母音） -->
           <div class="question-chars" id="hangulQuestionView">
             <span id="qConsonant">ㄱ</span>
             <span class="plus">+</span>
             <span id="qVowel">ㅏ</span>
           </div>
 
-          <!-- Tab 2 題目顯示 -->
+          <!-- Tab 1 聽音看拼音打韓文題目 -->
+          <div id="hangulListenView" style="display: none;">
+            <div class="question-rom-big" id="qRomDisplay">ga</div>
+            <button type="button" class="q-listen-btn" id="qListenBtn"></button>
+          </div>
+
+          <!-- Tab 2 發音規則題目 -->
           <div id="ruleQuestionView" style="display: none;">
             <div class="question-word" id="qWord">한국어</div>
             <div class="question-meaning" id="qMeaning"></div>
           </div>
         </div>
 
-        <!-- 打字模式操作區 -->
+        <!-- 打字模式操作區（typing 與 type_ko 共用） -->
         <div id="typingArea" class="input-row">
           <input
             type="text"
@@ -744,48 +781,13 @@
   <script>
     // 7 大發音規則定義（多語系）
     const RULE_CATEGORIES = [
-      {
-        id: 'liaison',
-        zh: '基本⓵ 連音規則',
-        en: 'Rule ① Liaison',
-        ko: '기본⓵ 연음 법칙'
-      },
-      {
-        id: 'tensification',
-        zh: '基本⓶ 硬音、緊音化',
-        en: 'Rule ② Tensification',
-        ko: '기본⓶ 경음화 (된소리되기)'
-      },
-      {
-        id: 'aspiration',
-        zh: '基本⓷ 氣音、激音化',
-        en: 'Rule ③ Aspiration',
-        ko: '기본⓷ 격음화 (거센소리되기)'
-      },
-      {
-        id: 'palatalization',
-        zh: '基本⓸ 顎音化、口蓋音化',
-        en: 'Rule ④ Palatalization',
-        ko: '기본⓸ 구개음화'
-      },
-      {
-        id: 'liquidization',
-        zh: '基本⓹ 流音化、同化',
-        en: 'Rule ⑤ Liquidization',
-        ko: '기본⓹ 유음화'
-      },
-      {
-        id: 'nasalization',
-        zh: '基本⓺ 鼻音化',
-        en: 'Rule ⑥ Nasalization',
-        ko: '기본⓺ 비음화'
-      },
-      {
-        id: 'h_weakening',
-        zh: '基本⓻ ㅎ的脫落與弱化',
-        en: 'Rule ⑦ ㅎ Deletion & Weakening',
-        ko: '기본⓻ ㅎ 탈락 및 약화'
-      }
+      { id: 'liaison',        zh: '基本⓵ 連音規則',         en: 'Rule ① Liaison',               ko: '기본⓵ 연음 법칙' },
+      { id: 'tensification',  zh: '基本⓶ 硬音、緊音化',     en: 'Rule ② Tensification',         ko: '기본⓶ 경음화 (된소리되기)' },
+      { id: 'aspiration',     zh: '基本⓷ 氣音、激音化',     en: 'Rule ③ Aspiration',            ko: '기본⓷ 격음화 (거센소리되기)' },
+      { id: 'palatalization', zh: '基本⓸ 顎音化、口蓋音化', en: 'Rule ④ Palatalization',        ko: '기본⓸ 구개음화' },
+      { id: 'liquidization',  zh: '基本⓹ 流音化、同化',     en: 'Rule ⑤ Liquidization',         ko: '기본⓹ 유음화' },
+      { id: 'nasalization',   zh: '基本⓺ 鼻音化',           en: 'Rule ⑥ Nasalization',          ko: '기본⓺ 비음화' },
+      { id: 'h_weakening',    zh: '基本⓻ ㅎ的脫落與弱化',   en: 'Rule ⑦ ㅎ Deletion & Weakening', ko: '기본⓻ ㅎ 탈락 및 약화' }
     ];
 
     // 7 大發音規則題庫（每類 7 題，共 49 題）
@@ -959,7 +961,7 @@
         tabHangul: '🔤 40 音組合',
         tabRules: '🔗 發音規則（7大類）',
         titleHangul: '韓文 40 音單題測驗',
-        subtitleHangul: '一次一題・隱藏拼音・測驗完自動分析錯題',
+        subtitleHangul: '一次一題・多種練習模式・測驗完自動分析錯題',
         titleRules: '韓文發音規則測驗',
         subtitleRules: '連音・緊音・氣音・口蓋音・流音・鼻音・ㅎ弱化',
         poolLabel: '出題範圍',
@@ -972,18 +974,23 @@
         countUnit: (n) => `${n} 題`,
         modeLabel: '作答方式',
         modeTyping: '⌨️ 打字測驗',
-        modeTypingSubHangul: '輸入羅馬拼音自動改卷',
+        modeTypingSubHangul: '看韓文輸入羅馬拼音',
         modeTypingSubRules: '輸入實際韓文發音或拼音',
         modeSelf: '🧠 默背自評',
         modeSelfSub: '心裡默唸後翻答案自評',
-        autoSpeak: '顯示答案時自動唸出韓語發音',
+        modeTypeKo: '🎧 聽音＋看拼音打韓文',
+        modeTypeKoSub: '聽發音與看羅馬拼音，輸入對應的韓文字',
+        autoSpeak: '顯示答案（或聽寫出題）時自動唸出韓語發音',
         startBtn: '開始測驗',
         progress: (cur, total) => `第 ${cur} / ${total} 題`,
         liveScore: (n) => `目前答對：${n}`,
         quitBtn: '回設定',
         questionHintHangul: '請問這兩個組合起來怎麼唸？',
+        questionHintTypeKo: '看羅馬拼音並聽發音，輸入對應的韓文字',
         questionHintRules: '這個單字實際上要怎麼唸？',
+        listenBtn: '🔊 播放韓語發音',
         inputPlaceholderHangul: '輸入羅馬拼音（例如 ga）',
+        inputPlaceholderTypeKo: '請切換韓文鍵盤輸入（例如 가）',
         inputPlaceholderRules: '輸入實際發音韓文或拼音（如 한구거 / hangugeo）',
         dontKnowBtn: '不會 / 看答案',
         submitBtn: '送出答案',
@@ -1022,7 +1029,7 @@
         tabHangul: '🔤 Hangul 40',
         tabRules: '🔗 Pronunciation Rules',
         titleHangul: 'Hangul 40 Quiz',
-        subtitleHangul: 'One by one · No romanization hint · Weak-point analysis',
+        subtitleHangul: 'One by one · Multiple modes · Weak-point analysis',
         titleRules: 'Korean Pronunciation Rules',
         subtitleRules: 'Liaison · Tensification · Aspiration · Palatalization · Liquid · Nasal · ㅎ',
         poolLabel: 'Vowel Pool',
@@ -1034,19 +1041,24 @@
         countLabel: 'Number of Questions (Default 8, range 1–50)',
         countUnit: (n) => `${n} Qs`,
         modeLabel: 'Quiz Mode',
-        modeTyping: '⌨️ Typing',
-        modeTypingSubHangul: 'Type romanization to auto-grade',
+        modeTyping: '⌨️ Type Romanization',
+        modeTypingSubHangul: 'See Hangul & type romanization',
         modeTypingSubRules: 'Type pronounced Hangul or romanization',
         modeSelf: '🧠 Self-Check',
         modeSelfSub: 'Recall & reveal to grade yourself',
-        autoSpeak: 'Auto-play Korean audio when answer appears',
+        modeTypeKo: '🎧 Listen & Type Hangul',
+        modeTypeKoSub: 'See romanization & listen, then type the Hangul',
+        autoSpeak: 'Auto-play Korean audio on answers / dictation',
         startBtn: 'Start Quiz',
         progress: (cur, total) => `Q ${cur} / ${total}`,
         liveScore: (n) => `Score: ${n}`,
         quitBtn: 'Settings',
         questionHintHangul: 'How do you pronounce this combination?',
+        questionHintTypeKo: 'See romanization & listen, then type the Hangul',
         questionHintRules: 'How is this word actually pronounced?',
+        listenBtn: '🔊 Play Korean Audio',
         inputPlaceholderHangul: 'Type romanization (e.g. ga)',
+        inputPlaceholderTypeKo: 'Switch to Korean keyboard (e.g. 가)',
         inputPlaceholderRules: 'Type Hangul or romanization (e.g. 한구거 / hangugeo)',
         dontKnowBtn: "Don't Know",
         submitBtn: 'Submit',
@@ -1085,7 +1097,7 @@
         tabHangul: '🔤 한글 40음',
         tabRules: '🔗 발음 규칙 (7가지)',
         titleHangul: '한글 자모 조합 퀴즈',
-        subtitleHangul: '한 문제씩 · 로마자 숨김 · 오답 약점 분석',
+        subtitleHangul: '한 문제씩 · 다양한 학습 모드 · 오답 약점 분석',
         titleRules: '한국어 발음 규칙 퀴즈',
         subtitleRules: '연음 · 경음화 · 격음화 · 구개음화 · 유음화 · 비음화 · ㅎ탈락',
         poolLabel: '출제 범위',
@@ -1097,19 +1109,24 @@
         countLabel: '문제 수 (기본 8문제, 1~50 입력 가능)',
         countUnit: (n) => `${n}문제`,
         modeLabel: '풀이 방식',
-        modeTyping: '⌨️ 타이핑 채점',
-        modeTypingSubHangul: '로마자 입력 후 자동 채점',
+        modeTyping: '⌨️ 로마자 입력',
+        modeTypingSubHangul: '한글을 보고 로마자 입력',
         modeTypingSubRules: '실제 발음 한글 또는 로마자 입력',
         modeSelf: '🧠 암기 자가채점',
         modeSelfSub: '속으로 읽고 정답 확인 후 채점',
-        autoSpeak: '정답 표시 시 한국어 발음 자동 재생',
+        modeTypeKo: '🎧 듣고 보고 한글 입력',
+        modeTypeKoSub: '로마자와 발음을 듣고 한글로 받아쓰기',
+        autoSpeak: '정답 표시 및 듣기 문제 출제 시 발음 자동 재생',
         startBtn: '퀴즈 시작',
         progress: (cur, total) => `${cur} / ${total}번`,
         liveScore: (n) => `정답: ${n}`,
         quitBtn: '설정으로',
         questionHintHangul: '이 자음과 모음을 합치면 어떻게 읽을까요?',
+        questionHintTypeKo: '로마자와 발음을 듣고 해당하는 한글을 입력하세요',
         questionHintRules: '이 단어는 실제로 어떻게 발음할까요?',
+        listenBtn: '🔊 발음 듣기',
         inputPlaceholderHangul: '로마자 입력 (예: ga)',
+        inputPlaceholderTypeKo: '한글 키보드로 입력 (예: 가)',
         inputPlaceholderRules: '발음 한글 또는 로마자 입력 (예: 한구거 / hangugeo)',
         dontKnowBtn: '모르겠어요',
         submitBtn: '제출하기',
@@ -1196,13 +1213,54 @@
     if (!I18N[currentLang]) currentLang = 'zh';
 
     let currentTab = 'hangul'; // 'hangul' | 'rules'
-    let quizMode = 'typing';
+    let quizMode = 'typing';   // 'typing' | 'self' | 'type_ko'
     let questions = [];
     let currentIndex = 0;
     let correctCount = 0;
     let wrongRecords = [];
     let isAnswered = false;
     let lastFeedbackState = null;
+
+    // 手機安全版韓語語音選取
+    let bestKoreanVoice = null;
+
+    function loadKoreanVoice() {
+      if (!('speechSynthesis' in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      const koVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('ko'));
+      if (koVoices.length === 0) return;
+
+      const preferred = ['yuna', 'sora', 'sunhi', 'injoon', 'google'];
+      bestKoreanVoice =
+        koVoices.find(v => v.localService && preferred.some(k => v.name.toLowerCase().includes(k))) ||
+        koVoices.find(v => v.localService) ||
+        null;
+    }
+
+    if ('speechSynthesis' in window) {
+      loadKoreanVoice();
+      if (typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
+        window.speechSynthesis.onvoiceschanged = loadKoreanVoice;
+      }
+    }
+
+    function speakKorean(text) {
+      if (!('speechSynthesis' in window)) return;
+      if (!bestKoreanVoice) loadKoreanVoice();
+
+      if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+        window.speechSynthesis.cancel();
+      }
+
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'ko-KR';
+      if (bestKoreanVoice) {
+        utter.voice = bestKoreanVoice;
+      }
+      utter.rate = 0.9;
+      utter.pitch = 1.0;
+      window.speechSynthesis.speak(utter);
+    }
 
     const startScreen = document.getElementById('startScreen');
     const quizScreen = document.getElementById('quizScreen');
@@ -1214,14 +1272,18 @@
     const ruleSelect = document.getElementById('ruleSelect');
     const countInput = document.getElementById('countInput');
     const autoSpeakCheck = document.getElementById('autoSpeakCheck');
+    const modeTypeKoBtn = document.getElementById('modeTypeKoBtn');
 
     const progressText = document.getElementById('progressText');
     const liveScoreText = document.getElementById('liveScoreText');
     const progressFill = document.getElementById('progressFill');
     const hangulQuestionView = document.getElementById('hangulQuestionView');
+    const hangulListenView = document.getElementById('hangulListenView');
     const ruleQuestionView = document.getElementById('ruleQuestionView');
     const qConsonant = document.getElementById('qConsonant');
     const qVowel = document.getElementById('qVowel');
+    const qRomDisplay = document.getElementById('qRomDisplay');
+    const qListenBtn = document.getElementById('qListenBtn');
     const qWord = document.getElementById('qWord');
     const qMeaning = document.getElementById('qMeaning');
 
@@ -1262,6 +1324,33 @@
       ruleSelect.value = prevVal;
     }
 
+    function updateQuizHints() {
+      const dict = t();
+      if (currentTab === 'hangul') {
+        if (quizMode === 'type_ko') {
+          document.getElementById('tQuestionHint').textContent = dict.questionHintTypeKo;
+          answerInput.placeholder = dict.inputPlaceholderTypeKo;
+          answerInput.setAttribute('lang', 'ko');
+        } else {
+          document.getElementById('tQuestionHint').textContent = dict.questionHintHangul;
+          answerInput.placeholder = dict.inputPlaceholderHangul;
+          answerInput.removeAttribute('lang');
+        }
+      } else {
+        document.getElementById('tQuestionHint').textContent = dict.questionHintRules;
+        answerInput.placeholder = dict.inputPlaceholderRules;
+        answerInput.removeAttribute('lang');
+      }
+    }
+
+    function selectMode(mode) {
+      quizMode = mode;
+      document.querySelectorAll('.mode-btn').forEach(b => {
+        b.classList.toggle('selected', b.dataset.mode === mode);
+      });
+      updateQuizHints();
+    }
+
     function applyTabUI() {
       const dict = t();
       document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -1271,20 +1360,20 @@
       if (currentTab === 'hangul') {
         hangulPoolGroup.style.display = 'block';
         rulesPoolGroup.style.display = 'none';
+        modeTypeKoBtn.style.display = 'block';
         document.getElementById('tTitle').textContent = dict.titleHangul;
         document.getElementById('tSubtitle').textContent = dict.subtitleHangul;
         document.getElementById('tModeTypingSub').textContent = dict.modeTypingSubHangul;
-        document.getElementById('tQuestionHint').textContent = dict.questionHintHangul;
-        answerInput.placeholder = dict.inputPlaceholderHangul;
       } else {
         hangulPoolGroup.style.display = 'none';
         rulesPoolGroup.style.display = 'block';
+        modeTypeKoBtn.style.display = 'none';
+        if (quizMode === 'type_ko') selectMode('typing');
         document.getElementById('tTitle').textContent = dict.titleRules;
         document.getElementById('tSubtitle').textContent = dict.subtitleRules;
         document.getElementById('tModeTypingSub').textContent = dict.modeTypingSubRules;
-        document.getElementById('tQuestionHint').textContent = dict.questionHintRules;
-        answerInput.placeholder = dict.inputPlaceholderRules;
       }
+      updateQuizHints();
     }
 
     function applyLanguage(lang) {
@@ -1319,11 +1408,14 @@
       document.getElementById('tModeTyping').textContent = dict.modeTyping;
       document.getElementById('tModeSelf').textContent = dict.modeSelf;
       document.getElementById('tModeSelfSub').textContent = dict.modeSelfSub;
+      document.getElementById('tModeTypeKo').textContent = dict.modeTypeKo;
+      document.getElementById('tModeTypeKoSub').textContent = dict.modeTypeKoSub;
       document.getElementById('tAutoSpeak').textContent = dict.autoSpeak;
       document.getElementById('startBtn').textContent = dict.startBtn;
 
       // Quiz screen
       document.getElementById('quitBtn').textContent = dict.quitBtn;
+      qListenBtn.textContent = dict.listenBtn;
       dontKnowBtn.textContent = dict.dontKnowBtn;
       submitBtn.textContent = dict.submitBtn;
       selfRevealBtn.textContent = dict.selfRevealBtn;
@@ -1373,15 +1465,6 @@
       return String.fromCharCode(0xAC00 + (choIdx * 21 + jungIdx) * 28);
     }
 
-    function speakKorean(text) {
-      if (!('speechSynthesis' in window)) return;
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = 'ko-KR';
-      utter.rate = 0.85;
-      window.speechSynthesis.speak(utter);
-    }
-
     function showScreen(screenEl) {
       [startScreen, quizScreen, resultScreen].forEach(s => s.classList.remove('active'));
       screenEl.classList.add('active');
@@ -1428,11 +1511,7 @@
 
     // 模式切換
     document.querySelectorAll('.mode-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        quizMode = btn.dataset.mode;
-        document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('selected'));
-        btn.classList.add('selected');
-      });
+      btn.addEventListener('click', () => selectMode(btn.dataset.mode));
     });
 
     function startQuiz(customList = null) {
@@ -1489,17 +1568,29 @@
       const dict = t();
       const q = questions[currentIndex];
 
+      updateQuizHints();
       progressText.textContent = dict.progress(currentIndex + 1, questions.length);
       liveScoreText.textContent = dict.liveScore(correctCount);
       progressFill.style.width = `${(currentIndex / questions.length) * 100}%`;
 
       if (q.kind === 'hangul') {
-        hangulQuestionView.style.display = 'block';
         ruleQuestionView.style.display = 'none';
-        qConsonant.textContent = q.consonant.char;
-        qVowel.textContent = q.vowel.char;
+        if (quizMode === 'type_ko') {
+          hangulQuestionView.style.display = 'none';
+          hangulListenView.style.display = 'block';
+          qRomDisplay.textContent = q.romanization;
+          if (autoSpeakCheck.checked) {
+            speakKorean(q.combined);
+          }
+        } else {
+          hangulQuestionView.style.display = 'block';
+          hangulListenView.style.display = 'none';
+          qConsonant.textContent = q.consonant.char;
+          qVowel.textContent = q.vowel.char;
+        }
       } else {
         hangulQuestionView.style.display = 'none';
+        hangulListenView.style.display = 'none';
         ruleQuestionView.style.display = 'block';
         qWord.textContent = q.word;
         qMeaning.textContent = q.meaning[currentLang];
@@ -1511,7 +1602,7 @@
       nextBtn.style.display = 'none';
       selfGradeBtns.style.display = 'none';
 
-      if (quizMode === 'typing') {
+      if (quizMode === 'typing' || quizMode === 'type_ko') {
         typingArea.style.display = 'flex';
         selfRevealArea.style.display = 'none';
         answerInput.value = '';
@@ -1528,7 +1619,11 @@
     function populateAnswerBox(q) {
       if (q.kind === 'hangul') {
         resultChar.textContent = q.combined;
-        resultRom.textContent = q.romanization;
+        if (quizMode === 'type_ko') {
+          resultRom.textContent = `${q.consonant.char} + ${q.vowel.char} (${q.romanization})`;
+        } else {
+          resultRom.textContent = q.romanization;
+        }
         ruleExplainBox.style.display = 'none';
       } else {
         resultChar.textContent = `[${q.pron}]`;
@@ -1555,9 +1650,12 @@
       let isCorrect = false;
       if (!skipped && normalized) {
         if (q.kind === 'hangul') {
-          isCorrect = normalized === q.romanization.toLowerCase();
+          if (quizMode === 'type_ko') {
+            isCorrect = rawInput.replace(/\s+/g, '') === q.combined;
+          } else {
+            isCorrect = normalized === q.romanization.toLowerCase();
+          }
         } else {
-          // 發音規則：輸入「實際發音韓文」或「羅馬拼音」皆算對
           isCorrect = (normalized === q.pron) || (normalized === q.rom.toLowerCase());
         }
       }
@@ -1702,7 +1800,6 @@
           wrongList.appendChild(row);
         });
       } else {
-        // 發音規則弱點統計
         const rMap = {};
         wrongRecords.forEach(item => {
           rMap[item.rule] = (rMap[item.rule] || 0) + 1;
@@ -1753,6 +1850,11 @@
     document.getElementById('markWrongBtn').addEventListener('click', () => gradeSelf(false));
     nextBtn.addEventListener('click', goNext);
 
+    qListenBtn.addEventListener('click', () => {
+      const q = questions[currentIndex];
+      if (q) speakKorean(getSpeakText(q));
+    });
+
     speakBtn.addEventListener('click', () => {
       const q = questions[currentIndex];
       if (q) speakKorean(getSpeakText(q));
@@ -1767,8 +1869,11 @@
     document.getElementById('backHomeBtn').addEventListener('click', () => showScreen(startScreen));
 
     document.addEventListener('keydown', (e) => {
+      // 避免韓文輸入法組字期間按 Enter 誤觸送出
+      if (e.isComposing || e.keyCode === 229) return;
       if (e.key !== 'Enter') return;
-      if (!quizScreen.classList.contains('active') || quizMode !== 'typing') return;
+      if (!quizScreen.classList.contains('active')) return;
+      if (quizMode !== 'typing' && quizMode !== 'type_ko') return;
       e.preventDefault();
       if (!isAnswered) checkTypingAnswer(false);
       else goNext();
