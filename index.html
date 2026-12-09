@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>韓文 40 音單題測驗</title>
+  <title>韓文 40 音 & 發音規則測驗</title>
   <style>
     :root {
       --bg: #0f1115;
@@ -17,6 +17,8 @@
       --green: #10b981;
       --green-soft: rgba(16, 185, 129, 0.15);
       --red-soft: rgba(239, 68, 68, 0.15);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.15);
       --text: #f3f4f6;
       --muted: #9ca3af;
     }
@@ -71,6 +73,39 @@
     .lang-btn.active {
       background: var(--blue);
       border-color: var(--blue);
+      color: #fff;
+    }
+
+    /* 主分頁切換列 */
+    .tab-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 6px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      padding: 10px 8px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
       color: #fff;
     }
 
@@ -253,7 +288,7 @@
 
     .question-box {
       text-align: center;
-      padding: 26px 10px;
+      padding: 26px 12px;
       background: #111318;
       border: 1px solid var(--border);
       border-radius: 14px;
@@ -272,6 +307,18 @@
       letter-spacing: 6px;
     }
 
+    .question-word {
+      font-size: 2.8rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      margin-bottom: 6px;
+    }
+
+    .question-meaning {
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
     .plus {
       color: var(--accent);
       font-size: 2.2rem;
@@ -286,7 +333,7 @@
 
     .answer-input {
       text-align: center;
-      font-size: 1.25rem !important;
+      font-size: 1.2rem !important;
       font-weight: 600;
       letter-spacing: 1px;
     }
@@ -331,21 +378,40 @@
     .feedback.wrong .status-tag { color: #f87171; }
 
     .result-char {
-      font-size: 3.4rem;
+      font-size: 2.8rem;
       font-weight: 800;
-      line-height: 1.15;
+      line-height: 1.2;
       margin-bottom: 6px;
     }
 
     .result-rom {
       display: inline-block;
-      font-size: 1.25rem;
+      font-size: 1.15rem;
       font-weight: 700;
       padding: 4px 16px;
       border-radius: 999px;
       background: #111318;
       border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .rule-badge {
+      display: inline-block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--amber-soft);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fcd34d;
+      margin-bottom: 6px;
+    }
+
+    .rule-note {
+      font-size: 0.86rem;
+      color: #d1d5db;
       margin-bottom: 12px;
+      line-height: 1.45;
     }
 
     .user-wrong-note {
@@ -417,7 +483,7 @@
       color: #fca5a5;
       padding: 4px 10px;
       border-radius: 8px;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       font-weight: 600;
     }
 
@@ -446,15 +512,15 @@
     }
 
     .wrong-combined {
-      font-size: 1.9rem;
+      font-size: 1.5rem;
       font-weight: 800;
       color: var(--green);
-      min-width: 40px;
+      min-width: 48px;
       text-align: center;
     }
 
     .wrong-detail {
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       line-height: 1.45;
     }
 
@@ -465,7 +531,12 @@
 
     .wrong-detail .yours {
       color: #f87171;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
+    }
+
+    .wrong-detail .rule-mini {
+      color: #fcd34d;
+      font-size: 0.78rem;
     }
 
     .mini-speak {
@@ -505,19 +576,32 @@
       <button type="button" class="lang-btn" data-lang="ko">한국어</button>
     </div>
 
+    <!-- 主分頁切換列 -->
+    <div class="tab-bar" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="hangul" id="tabHangul"></button>
+      <button type="button" class="tab-btn" data-tab="rules" id="tabRules"></button>
+    </div>
+
     <!-- 1. 設定開始畫面 -->
     <div id="startScreen" class="screen active">
       <div class="panel">
         <h1 id="tTitle"></h1>
         <p class="subtitle" id="tSubtitle"></p>
 
-        <div class="form-group">
+        <!-- Tab 1: 40 音範圍 -->
+        <div class="form-group" id="hangulPoolGroup">
           <label for="poolSelect" id="tPoolLabel"></label>
           <select id="poolSelect">
             <option value="all" id="tPoolAll"></option>
             <option value="basic" id="tPoolBasic"></option>
             <option value="compound" id="tPoolCompound"></option>
           </select>
+        </div>
+
+        <!-- Tab 2: 發音規則範圍 -->
+        <div class="form-group" id="rulesPoolGroup" style="display: none;">
+          <label for="ruleSelect" id="tRuleLabel"></label>
+          <select id="ruleSelect"></select>
         </div>
 
         <div class="form-group">
@@ -569,10 +653,18 @@
 
         <div class="question-box">
           <div class="question-hint" id="tQuestionHint"></div>
-          <div class="question-chars">
+
+          <!-- Tab 1 題目顯示 -->
+          <div class="question-chars" id="hangulQuestionView">
             <span id="qConsonant">ㄱ</span>
             <span class="plus">+</span>
             <span id="qVowel">ㅏ</span>
+          </div>
+
+          <!-- Tab 2 題目顯示 -->
+          <div id="ruleQuestionView" style="display: none;">
+            <div class="question-word" id="qWord">한국어</div>
+            <div class="question-meaning" id="qMeaning"></div>
           </div>
         </div>
 
@@ -603,6 +695,10 @@
           <div id="statusTag" class="status-tag"></div>
           <div id="resultChar" class="result-char"></div>
           <div id="resultRom" class="result-rom"></div>
+          <div id="ruleExplainBox" style="display: none;">
+            <div><span id="ruleBadge" class="rule-badge"></span></div>
+            <div id="ruleNote" class="rule-note"></div>
+          </div>
           <div id="userWrongNote" class="user-wrong-note" style="display: none;"></div>
           <div>
             <button type="button" class="speak-btn" id="speakBtn"></button>
@@ -646,21 +742,238 @@
   </div>
 
   <script>
+    // 7 大發音規則定義（多語系）
+    const RULE_CATEGORIES = [
+      {
+        id: 'liaison',
+        zh: '基本⓵ 連音規則',
+        en: 'Rule ① Liaison',
+        ko: '기본⓵ 연음 법칙'
+      },
+      {
+        id: 'tensification',
+        zh: '基本⓶ 硬音、緊音化',
+        en: 'Rule ② Tensification',
+        ko: '기본⓶ 경음화 (된소리되기)'
+      },
+      {
+        id: 'aspiration',
+        zh: '基本⓷ 氣音、激音化',
+        en: 'Rule ③ Aspiration',
+        ko: '기본⓷ 격음화 (거센소리되기)'
+      },
+      {
+        id: 'palatalization',
+        zh: '基本⓸ 顎音化、口蓋音化',
+        en: 'Rule ④ Palatalization',
+        ko: '기본⓸ 구개음화'
+      },
+      {
+        id: 'liquidization',
+        zh: '基本⓹ 流音化、同化',
+        en: 'Rule ⑤ Liquidization',
+        ko: '기본⓹ 유음화'
+      },
+      {
+        id: 'nasalization',
+        zh: '基本⓺ 鼻音化',
+        en: 'Rule ⑥ Nasalization',
+        ko: '기본⓺ 비음화'
+      },
+      {
+        id: 'h_weakening',
+        zh: '基本⓻ ㅎ的脫落與弱化',
+        en: 'Rule ⑦ ㅎ Deletion & Weakening',
+        ko: '기본⓻ ㅎ 탈락 및 약화'
+      }
+    ];
+
+    // 7 大發音規則題庫（每類 7 題，共 49 題）
+    const RULE_QUESTIONS = [
+      // ⓵ 連音規則
+      { rule: 'liaison', word: '한국어', pron: '한구거', rom: 'hangugeo',
+        meaning: { zh: '韓語', en: 'Korean language', ko: '한국어' },
+        note: { zh: '收尾音 ㄱ 遇到母音 ㅇ，直接連到後方變成 거', en: 'Final ㄱ links to ㅇ → 거', ko: '받침 ㄱ이 모음 ㅇ을 만나 뒤로 연음 → 거' } },
+      { rule: 'liaison', word: '음악', pron: '으막', rom: 'eumak',
+        meaning: { zh: '音樂', en: 'Music', ko: '음악' },
+        note: { zh: '收尾音 ㅁ 遇到母音 ㅇ，連音變成 막', en: 'Final ㅁ links to ㅇ → 막', ko: '받침 ㅁ이 모음 ㅇ을 만나 연음 → 막' } },
+      { rule: 'liaison', word: '직업', pron: '지겁', rom: 'jigeop',
+        meaning: { zh: '職業', en: 'Occupation', ko: '직업' },
+        note: { zh: '收尾音 ㄱ 連到後方母音 ㅇ → 겁', en: 'Final ㄱ links to ㅇ → 겁', ko: '받침 ㄱ이 모음 ㅇ을 만나 연음 → 겁' } },
+      { rule: 'liaison', word: '먹어요', pron: '머거요', rom: 'meogeoyo',
+        meaning: { zh: '吃', en: 'Eat', ko: '먹어요' },
+        note: { zh: '收尾音 ㄱ 連到後方母音 ㅇ → 거', en: 'Final ㄱ links to ㅇ → 거', ko: '받침 ㄱ이 모음 ㅇ을 만나 연음 → 거' } },
+      { rule: 'liaison', word: '책이', pron: '채기', rom: 'chaegi',
+        meaning: { zh: '書（主格）', en: 'Book (subject)', ko: '책이' },
+        note: { zh: '收尾音 ㄱ 遇到助詞 이，連音變成 기', en: 'Final ㄱ links to 이 → 기', ko: '받침 ㄱ이 조사 이 앞에서 연음 → 기' } },
+      { rule: 'liaison', word: '할아버지', pron: '하라버지', rom: 'harabeoji',
+        meaning: { zh: '爺爺', en: 'Grandfather', ko: '할아버지' },
+        note: { zh: '收尾音 ㄹ 遇到母音 ㅇ，連音變成 라', en: 'Final ㄹ links to ㅇ → 라', ko: '받침 ㄹ이 모음 ㅇ을 만나 연음 → 라' } },
+      { rule: 'liaison', word: '수업이', pron: '수어비', rom: 'sueobi',
+        meaning: { zh: '課程（主格）', en: 'Class (subject)', ko: '수업이' },
+        note: { zh: '收尾音 ㅂ 遇到助詞 이，連音變成 비', en: 'Final ㅂ links to 이 → 비', ko: '받침 ㅂ이 조사 이 앞에서 연음 → 비' } },
+
+      // ⓶ 硬音、緊音化
+      { rule: 'tensification', word: '학교', pron: '학꾜', rom: 'hakkyo',
+        meaning: { zh: '學校', en: 'School', ko: '학교' },
+        note: { zh: '收尾音 ㄱ 後接 ㄱ，後方緊音化變成 꾜', en: 'Final ㄱ + ㄱ → ㄲ (꾜)', ko: '받침 ㄱ 뒤의 ㄱ이 된소리 ㄲ으로 발음' } },
+      { rule: 'tensification', word: '식당', pron: '식땅', rom: 'sikttang',
+        meaning: { zh: '餐廳', en: 'Restaurant', ko: '식당' },
+        note: { zh: '收尾音 ㄱ 後接 ㄷ，緊音化變成 땅', en: 'Final ㄱ + ㄷ → ㄸ (땅)', ko: '받침 ㄱ 뒤의 ㄷ이 된소리 ㄸ으로 발음' } },
+      { rule: 'tensification', word: '국수', pron: '국쑤', rom: 'gukssu',
+        meaning: { zh: '麵條', en: 'Noodles', ko: '국수' },
+        note: { zh: '收尾音 ㄱ 後接 ㅅ，緊音化變成 쑤', en: 'Final ㄱ + ㅅ → ㅆ (쑤)', ko: '받침 ㄱ 뒤의 ㅅ이 된소리 ㅆ으로 발음' } },
+      { rule: 'tensification', word: '학생', pron: '학쌩', rom: 'hakssaeng',
+        meaning: { zh: '學生', en: 'Student', ko: '학생' },
+        note: { zh: '收尾音 ㄱ 後接 ㅅ，緊音化變成 쌩', en: 'Final ㄱ + ㅅ → ㅆ (쌩)', ko: '받침 ㄱ 뒤의 ㅅ이 된소리 ㅆ으로 발음' } },
+      { rule: 'tensification', word: '잡지', pron: '잡찌', rom: 'japjji',
+        meaning: { zh: '雜誌', en: 'Magazine', ko: '잡지' },
+        note: { zh: '收尾音 ㅂ 後接 ㅈ，緊音化變成 찌', en: 'Final ㅂ + ㅈ → ㅉ (찌)', ko: '받침 ㅂ 뒤의 ㅈ이 된소리 ㅉ으로 발음' } },
+      { rule: 'tensification', word: '숙제', pron: '숙쩨', rom: 'sukjje',
+        meaning: { zh: '作業', en: 'Homework', ko: '숙제' },
+        note: { zh: '收尾音 ㄱ 後接 ㅈ，緊音化變成 쩨', en: 'Final ㄱ + ㅈ → ㅉ (쩨)', ko: '받침 ㄱ 뒤의 ㅈ이 된소리 ㅉ으로 발음' } },
+      { rule: 'tensification', word: '약속', pron: '약쏙', rom: 'yakssok',
+        meaning: { zh: '約定', en: 'Promise', ko: '약속' },
+        note: { zh: '收尾音 ㄱ 後接 ㅅ，緊音化變成 쏙', en: 'Final ㄱ + ㅅ → ㅆ (쏙)', ko: '받침 ㄱ 뒤의 ㅅ이 된소리 ㅆ으로 발음' } },
+
+      // ⓷ 氣音、激音化
+      { rule: 'aspiration', word: '축하', pron: '추카', rom: 'chuka',
+        meaning: { zh: '祝賀', en: 'Congratulations', ko: '축하' },
+        note: { zh: '收尾音 ㄱ 遇到 ㅎ，合併氣音化變成 ㅋ（카）', en: 'ㄱ + ㅎ → ㅋ (카)', ko: '받침 ㄱ + ㅎ이 합쳐져 거센소리 ㅋ으로 발음' } },
+      { rule: 'aspiration', word: '입학', pron: '이팍', rom: 'ipak',
+        meaning: { zh: '入學', en: 'School admission', ko: '입학' },
+        note: { zh: '收尾音 ㅂ 遇到 ㅎ，合併氣音化變成 ㅍ（팍）', en: 'ㅂ + ㅎ → ㅍ (팍)', ko: '받침 ㅂ + ㅎ이 합쳐져 거센소리 ㅍ으로 발음' } },
+      { rule: 'aspiration', word: '좋다', pron: '조타', rom: 'jota',
+        meaning: { zh: '好', en: 'Good', ko: '좋다' },
+        note: { zh: '收尾音 ㅎ 遇到 ㄷ，合併氣音化變成 ㅌ（타）', en: 'ㅎ + ㄷ → ㅌ (타)', ko: '받침 ㅎ + ㄷ이 합쳐져 거센소리 ㅌ으로 발음' } },
+      { rule: 'aspiration', word: '백화점', pron: '배콰점', rom: 'baekwajeom',
+        meaning: { zh: '百貨公司', en: 'Department store', ko: '백화점' },
+        note: { zh: '收尾音 ㄱ 遇到 ㅎ，合併氣音化變成 ㅋ（콰）', en: 'ㄱ + ㅎ → ㅋ (콰)', ko: '받침 ㄱ + ㅎ이 합쳐져 거센소리 ㅋ으로 발음' } },
+      { rule: 'aspiration', word: '많다', pron: '만타', rom: 'manta',
+        meaning: { zh: '多', en: 'Many / Much', ko: '많다' },
+        note: { zh: '雙收尾音 ㄶ 的 ㅎ 遇到 ㄷ，氣音化變成 ㅌ（타）', en: 'ㅎ (in ㄶ) + ㄷ → ㅌ (타)', ko: '받침 ㄶ의 ㅎ + ㄷ이 거센소리 ㅌ으로 발음' } },
+      { rule: 'aspiration', word: '어떻게', pron: '어떠케', rom: 'eotteoke',
+        meaning: { zh: '怎麼辦', en: 'How', ko: '어떻게' },
+        note: { zh: '收尾音 ㅎ 遇到 ㄱ，合併氣音化變成 ㅋ（케）', en: 'ㅎ + ㄱ → ㅋ (케)', ko: '받침 ㅎ + ㄱ이 합쳐져 거센소리 ㅋ으로 발음' } },
+      { rule: 'aspiration', word: '대답하다', pron: '대다파다', rom: 'daedapada',
+        meaning: { zh: '回答', en: 'To answer', ko: '대답하다' },
+        note: { zh: '收尾音 ㅂ 遇到 ㅎ，合併氣音化變成 ㅍ（파）', en: 'ㅂ + ㅎ → ㅍ (파)', ko: '받침 ㅂ + ㅎ이 합쳐져 거센소리 ㅍ으로 발음' } },
+
+      // ⓸ 顎音化、口蓋音化
+      { rule: 'palatalization', word: '같이', pron: '가치', rom: 'gachi',
+        meaning: { zh: '一起', en: 'Together', ko: '같이' },
+        note: { zh: '收尾音 ㅌ 遇到母音 이，口蓋音化變成 치', en: 'Final ㅌ + 이 → 치', ko: '받침 ㅌ이 모음 이 앞에서 구개음화 → 치' } },
+      { rule: 'palatalization', word: '굳이', pron: '구지', rom: 'guji',
+        meaning: { zh: '偏偏、特意', en: 'Intentionally', ko: '굳이' },
+        note: { zh: '收尾音 ㄷ 遇到母音 이，口蓋音化變成 지', en: 'Final ㄷ + 이 → 지', ko: '받침 ㄷ이 모음 이 앞에서 구개음화 → 지' } },
+      { rule: 'palatalization', word: '해돋이', pron: '해도지', rom: 'haedoji',
+        meaning: { zh: '日出', en: 'Sunrise', ko: '해돋이' },
+        note: { zh: '收尾音 ㄷ 遇到母音 이，口蓋音化變成 지', en: 'Final ㄷ + 이 → 지', ko: '받침 ㄷ이 모음 이 앞에서 구개음화 → 지' } },
+      { rule: 'palatalization', word: '붙이다', pron: '부치다', rom: 'buchida',
+        meaning: { zh: '貼上', en: 'To stick / attach', ko: '붙이다' },
+        note: { zh: '收尾音 ㅌ 遇到母音 이，口蓋音化變成 치', en: 'Final ㅌ + 이 → 치', ko: '받침 ㅌ이 모음 이 앞에서 구개음화 → 치' } },
+      { rule: 'palatalization', word: '끝이', pron: '끄치', rom: 'kkeuchi',
+        meaning: { zh: '結尾（主格）', en: 'End (subject)', ko: '끝이' },
+        note: { zh: '收尾音 ㅌ 遇到助詞 이，口蓋音化變成 치', en: 'Final ㅌ + 이 → 치', ko: '받침 ㅌ이 조사 이 앞에서 구개음화 → 치' } },
+      { rule: 'palatalization', word: '미닫이', pron: '미다지', rom: 'midaji',
+        meaning: { zh: '拉門', en: 'Sliding door', ko: '미닫이' },
+        note: { zh: '收尾音 ㄷ 遇到母音 이，口蓋音化變成 지', en: 'Final ㄷ + 이 → 지', ko: '받침 ㄷ이 모음 이 앞에서 구개음화 → 지' } },
+      { rule: 'palatalization', word: '밭이', pron: '바치', rom: 'bachi',
+        meaning: { zh: '田地（主格）', en: 'Field (subject)', ko: '밭이' },
+        note: { zh: '收尾音 ㅌ 遇到助詞 이，口蓋音化變成 치', en: 'Final ㅌ + 이 → 치', ko: '받침 ㅌ이 조사 이 앞에서 구개음화 → 치' } },
+
+      // ⓹ 流音化、同化
+      { rule: 'liquidization', word: '신라', pron: '실라', rom: 'silla',
+        meaning: { zh: '新羅', en: 'Silla', ko: '신라' },
+        note: { zh: '收尾音 ㄴ 遇到 ㄹ，同化流音化為 ㄹ + ㄹ（실라）', en: 'ㄴ + ㄹ → ㄹ + ㄹ (실라)', ko: '받침 ㄴ이 ㄹ을 만나 유음화 → 실라' } },
+      { rule: 'liquidization', word: '설날', pron: '설랄', rom: 'seollal',
+        meaning: { zh: '春節、過年', en: 'Lunar New Year', ko: '설날' },
+        note: { zh: '收尾音 ㄹ 遇到 ㄴ，後方流音化為 ㄹ（설랄）', en: 'ㄹ + ㄴ → ㄹ + ㄹ (설랄)', ko: '받침 ㄹ 뒤의 ㄴ이 유음화 → 설랄' } },
+      { rule: 'liquidization', word: '연락', pron: '열락', rom: 'yeollak',
+        meaning: { zh: '聯絡', en: 'Contact', ko: '연락' },
+        note: { zh: '收尾音 ㄴ 遇到 ㄹ，流音化為 열락', en: 'ㄴ + ㄹ → ㄹ + ㄹ (열락)', ko: '받침 ㄴ이 ㄹ을 만나 유음화 → 열락' } },
+      { rule: 'liquidization', word: '편리', pron: '펼리', rom: 'pyeolli',
+        meaning: { zh: '便利', en: 'Convenient', ko: '편리' },
+        note: { zh: '收尾音 ㄴ 遇到 ㄹ，流音化為 펼리', en: 'ㄴ + ㄹ → ㄹ + ㄹ (펼리)', ko: '받침 ㄴ이 ㄹ을 만나 유음화 → 펼리' } },
+      { rule: 'liquidization', word: '일년', pron: '일련', rom: 'illyeon',
+        meaning: { zh: '一年', en: 'One year', ko: '일년' },
+        note: { zh: '收尾音 ㄹ 遇到 ㄴ，後方流音化為 련', en: 'ㄹ + ㄴ → ㄹ + ㄹ (일련)', ko: '받침 ㄹ 뒤의 ㄴ이 유음화 → 일련' } },
+      { rule: 'liquidization', word: '관리', pron: '괄리', rom: 'gwalli',
+        meaning: { zh: '管理', en: 'Management', ko: '관리' },
+        note: { zh: '收尾音 ㄴ 遇到 ㄹ，流音化為 괄리', en: 'ㄴ + ㄹ → ㄹ + ㄹ (괄리)', ko: '받침 ㄴ이 ㄹ을 만나 유음화 → 괄리' } },
+      { rule: 'liquidization', word: '칼날', pron: '칼랄', rom: 'kallal',
+        meaning: { zh: '刀刃', en: 'Blade', ko: '칼날' },
+        note: { zh: '收尾音 ㄹ 遇到 ㄴ，後方流音化為 랄', en: 'ㄹ + ㄴ → ㄹ + ㄹ (칼랄)', ko: '받침 ㄹ 뒤의 ㄴ이 유음화 → 칼랄' } },
+
+      // ⓺ 鼻音化
+      { rule: 'nasalization', word: '한국말', pron: '한궁말', rom: 'hangungmal',
+        meaning: { zh: '韓文、韓國話', en: 'Korean language', ko: '한국말' },
+        note: { zh: '收尾音 ㄱ 遇到鼻音 ㅁ，鼻音化變成 ㅇ（궁）', en: 'Final ㄱ + ㅁ → ㅇ (궁)', ko: '받침 ㄱ이 ㅁ 앞에서 비음 ㅇ으로 발음' } },
+      { rule: 'nasalization', word: '감사합니다', pron: '감사함니다', rom: 'gamsahamnida',
+        meaning: { zh: '謝謝', en: 'Thank you', ko: '감사합니다' },
+        note: { zh: '收尾音 ㅂ 遇到鼻音 ㄴ，鼻音化變成 ㅁ（함）', en: 'Final ㅂ + ㄴ → ㅁ (함)', ko: '받침 ㅂ이 ㄴ 앞에서 비음 ㅁ으로 발음' } },
+      { rule: 'nasalization', word: '작년', pron: '장년', rom: 'jangnyeon',
+        meaning: { zh: '去年', en: 'Last year', ko: '작년' },
+        note: { zh: '收尾音 ㄱ 遇到鼻音 ㄴ，鼻音化變成 ㅇ（장）', en: 'Final ㄱ + ㄴ → ㅇ (장)', ko: '받침 ㄱ이 ㄴ 앞에서 비음 ㅇ으로 발음' } },
+      { rule: 'nasalization', word: '국민', pron: '궁민', rom: 'gungmin',
+        meaning: { zh: '國民', en: 'Citizen / People', ko: '국민' },
+        note: { zh: '收尾音 ㄱ 遇到鼻音 ㅁ，鼻音化變成 ㅇ（궁）', en: 'Final ㄱ + ㅁ → ㅇ (궁)', ko: '받침 ㄱ이 ㅁ 앞에서 비음 ㅇ으로 발음' } },
+      { rule: 'nasalization', word: '십만', pron: '심만', rom: 'simman',
+        meaning: { zh: '十萬', en: '100,000', ko: '십만' },
+        note: { zh: '收尾音 ㅂ 遇到鼻音 ㅁ，鼻音化變成 ㅁ（심）', en: 'Final ㅂ + ㅁ → ㅁ (심)', ko: '받침 ㅂ이 ㅁ 앞에서 비음 ㅁ으로 발음' } },
+      { rule: 'nasalization', word: '국내', pron: '궁내', rom: 'gungnae',
+        meaning: { zh: '國內', en: 'Domestic', ko: '국내' },
+        note: { zh: '收尾音 ㄱ 遇到鼻音 ㄴ，鼻音化變成 ㅇ（궁）', en: 'Final ㄱ + ㄴ → ㅇ (궁)', ko: '받침 ㄱ이 ㄴ 앞에서 비음 ㅇ으로 발음' } },
+      { rule: 'nasalization', word: '먹는다', pron: '멍는다', rom: 'meongneunda',
+        meaning: { zh: '正在吃', en: 'Eating', ko: '먹는다' },
+        note: { zh: '收尾音 ㄱ 遇到鼻音 ㄴ，鼻音化變成 ㅇ（멍）', en: 'Final ㄱ + ㄴ → ㅇ (멍)', ko: '받침 ㄱ이 ㄴ 앞에서 비음 ㅇ으로 발음' } },
+
+      // ⓻ ㅎ的脫落與弱化
+      { rule: 'h_weakening', word: '좋아요', pron: '조아요', rom: 'joayo',
+        meaning: { zh: '很好、喜歡', en: 'Good / Like', ko: '좋아요' },
+        note: { zh: '收尾音 ㅎ 遇到母音 ㅇ，ㅎ 脫落不發音 → 조아요', en: 'Final ㅎ before vowel is silent → 조아요', ko: '받침 ㅎ이 모음 앞에서 탈락 → 조아요' } },
+      { rule: 'h_weakening', word: '많아요', pron: '마나요', rom: 'manayo',
+        meaning: { zh: '很多', en: 'Many / A lot', ko: '많아요' },
+        note: { zh: '雙收尾音 ㄶ 的 ㅎ 脫落，ㄴ 連音變成 나 → 마나요', en: 'ㅎ drops, ㄴ links → 마나요', ko: '받침 ㄶ의 ㅎ 탈락 후 ㄴ 연음 → 마나요' } },
+      { rule: 'h_weakening', word: '전화', pron: '저놔', rom: 'jeonwa',
+        meaning: { zh: '電話', en: 'Phone', ko: '전화' },
+        note: { zh: 'ㅎ 夾在有聲音（ㄴ 與母音）之間弱化脫落 → 저놔', en: 'ㅎ weakens after ㄴ → 저놔', ko: '유성음(ㄴ) 뒤의 ㅎ 약화·탈락 → 저놔' } },
+      { rule: 'h_weakening', word: '결혼', pron: '겨론', rom: 'gyeoron',
+        meaning: { zh: '結婚', en: 'Marriage', ko: '결혼' },
+        note: { zh: 'ㅎ 在 ㄹ 後方弱化，ㄹ 連音變成 론 → 겨론', en: 'ㅎ weakens after ㄹ → 겨론', ko: '받침 ㄹ 뒤의 ㅎ 약화 후 ㄹ 연음 → 겨론' } },
+      { rule: 'h_weakening', word: '은행', pron: '으냉', rom: 'eunaeng',
+        meaning: { zh: '銀行', en: 'Bank', ko: '은행' },
+        note: { zh: 'ㅎ 在 ㄴ 後方弱化，ㄴ 連音變成 냉 → 으냉', en: 'ㅎ weakens after ㄴ → 으냉', ko: '받침 ㄴ 뒤의 ㅎ 약화 후 ㄴ 연음 → 으냉' } },
+      { rule: 'h_weakening', word: '괜찮아요', pron: '괜차나요', rom: 'gwaenchanayo',
+        meaning: { zh: '沒關係', en: "It's okay", ko: '괜찮아요' },
+        note: { zh: '雙收尾音 ㄶ 的 ㅎ 脫落，ㄴ 連音 → 괜차나요', en: 'ㅎ drops, ㄴ links → 괜차나요', ko: '받침 ㄶ의 ㅎ 탈락 후 ㄴ 연음 → 괜차나요' } },
+      { rule: 'h_weakening', word: '넣어요', pron: '너어요', rom: 'neoeoyo',
+        meaning: { zh: '放進去', en: 'Put in', ko: '넣어요' },
+        note: { zh: '收尾音 ㅎ 遇到母音 ㅇ，ㅎ 脫落 → 너어요', en: 'Final ㅎ before vowel drops → 너어요', ko: '받침 ㅎ이 모음 앞에서 탈락 → 너어요' } }
+    ];
+
     // 多語系字典
     const I18N = {
       zh: {
         htmlLang: 'zh-Hant',
-        title: '韓文 40 音單題測驗',
-        subtitle: '一次一題・隱藏拼音・測驗完自動分析錯題',
+        tabHangul: '🔤 40 音組合',
+        tabRules: '🔗 發音規則（7大類）',
+        titleHangul: '韓文 40 音單題測驗',
+        subtitleHangul: '一次一題・隱藏拼音・測驗完自動分析錯題',
+        titleRules: '韓文發音規則測驗',
+        subtitleRules: '連音・緊音・氣音・口蓋音・流音・鼻音・ㅎ弱化',
         poolLabel: '出題範圍',
         poolAll: '全部母音（基本 + 複合，399 字）',
         poolBasic: '僅基本母音（ㅏ ㅑ ㅓ ㅕ ㅗ ㅛ ㅜ ㅠ ㅡ ㅣ）',
         poolCompound: '僅複合母音（ㅐ ㅒ ㅔ ㅖ ㅘ ㅙ ㅚ ㅝ ㅞ ㅟ ㅢ）',
+        ruleLabel: '選擇發音規則範圍',
+        ruleAll: '全部 7 大規則（隨機混合，49 題）',
         countLabel: '測驗題數（預設 8 題，可填 1～50）',
         countUnit: (n) => `${n} 題`,
         modeLabel: '作答方式',
         modeTyping: '⌨️ 打字測驗',
-        modeTypingSub: '輸入羅馬拼音自動改卷',
+        modeTypingSubHangul: '輸入羅馬拼音自動改卷',
+        modeTypingSubRules: '輸入實際韓文發音或拼音',
         modeSelf: '🧠 默背自評',
         modeSelfSub: '心裡默唸後翻答案自評',
         autoSpeak: '顯示答案時自動唸出韓語發音',
@@ -668,8 +981,10 @@
         progress: (cur, total) => `第 ${cur} / ${total} 題`,
         liveScore: (n) => `目前答對：${n}`,
         quitBtn: '回設定',
-        questionHint: '請問這兩個組合起來怎麼唸？',
-        inputPlaceholder: '輸入羅馬拼音（例如 ga）',
+        questionHintHangul: '請問這兩個組合起來怎麼唸？',
+        questionHintRules: '這個單字實際上要怎麼唸？',
+        inputPlaceholderHangul: '輸入羅馬拼音（例如 ga）',
+        inputPlaceholderRules: '輸入實際發音韓文或拼音（如 한구거 / hangugeo）',
         dontKnowBtn: '不會 / 看答案',
         submitBtn: '送出答案',
         selfRevealBtn: '看答案與唸法',
@@ -696,6 +1011,7 @@
         noWrongMsg: '本輪沒有錯題，非常穩！',
         weakC: '建議加強的子音：',
         weakV: '建議加強的母音：',
+        weakRules: '建議加強的發音規則：',
         silent: '無聲',
         retryWrong: (n) => `🔁 只考這次的 ${n} 題錯題`,
         playAgain: '✨ 下次再來（再測一輪）',
@@ -703,17 +1019,24 @@
       },
       en: {
         htmlLang: 'en',
-        title: 'Hangul 40 Quiz',
-        subtitle: 'One by one · No romanization hint · Weak-point analysis',
+        tabHangul: '🔤 Hangul 40',
+        tabRules: '🔗 Pronunciation Rules',
+        titleHangul: 'Hangul 40 Quiz',
+        subtitleHangul: 'One by one · No romanization hint · Weak-point analysis',
+        titleRules: 'Korean Pronunciation Rules',
+        subtitleRules: 'Liaison · Tensification · Aspiration · Palatalization · Liquid · Nasal · ㅎ',
         poolLabel: 'Vowel Pool',
         poolAll: 'All Vowels (Basic + Compound, 399 syllables)',
         poolBasic: 'Basic Vowels Only (ㅏ ㅑ ㅓ ㅕ ㅗ ㅛ ㅜ ㅠ ㅡ ㅣ)',
         poolCompound: 'Compound Vowels Only (ㅐ ㅒ ㅔ ㅖ ㅘ ㅙ ㅚ ㅝ ㅞ ㅟ ㅢ)',
+        ruleLabel: 'Select Pronunciation Rule',
+        ruleAll: 'All 7 Rules (Mixed, 49 words)',
         countLabel: 'Number of Questions (Default 8, range 1–50)',
         countUnit: (n) => `${n} Qs`,
         modeLabel: 'Quiz Mode',
         modeTyping: '⌨️ Typing',
-        modeTypingSub: 'Type romanization to auto-grade',
+        modeTypingSubHangul: 'Type romanization to auto-grade',
+        modeTypingSubRules: 'Type pronounced Hangul or romanization',
         modeSelf: '🧠 Self-Check',
         modeSelfSub: 'Recall & reveal to grade yourself',
         autoSpeak: 'Auto-play Korean audio when answer appears',
@@ -721,8 +1044,10 @@
         progress: (cur, total) => `Q ${cur} / ${total}`,
         liveScore: (n) => `Score: ${n}`,
         quitBtn: 'Settings',
-        questionHint: 'How do you pronounce this combination?',
-        inputPlaceholder: 'Type romanization (e.g. ga)',
+        questionHintHangul: 'How do you pronounce this combination?',
+        questionHintRules: 'How is this word actually pronounced?',
+        inputPlaceholderHangul: 'Type romanization (e.g. ga)',
+        inputPlaceholderRules: 'Type Hangul or romanization (e.g. 한구거 / hangugeo)',
         dontKnowBtn: "Don't Know",
         submitBtn: 'Submit',
         selfRevealBtn: 'Show Answer & Audio',
@@ -749,6 +1074,7 @@
         noWrongMsg: 'Zero mistakes this round. Solid work!',
         weakC: 'Consonants to review:',
         weakV: 'Vowels to review:',
+        weakRules: 'Rules to review:',
         silent: 'silent',
         retryWrong: (n) => `🔁 Retry ${n} Missed Question${n > 1 ? 's' : ''}`,
         playAgain: '✨ Play Again',
@@ -756,17 +1082,24 @@
       },
       ko: {
         htmlLang: 'ko',
-        title: '한글 자모 조합 퀴즈',
-        subtitle: '한 문제씩 · 로마자 숨김 · 오답 약점 분석',
+        tabHangul: '🔤 한글 40음',
+        tabRules: '🔗 발음 규칙 (7가지)',
+        titleHangul: '한글 자모 조합 퀴즈',
+        subtitleHangul: '한 문제씩 · 로마자 숨김 · 오답 약점 분석',
+        titleRules: '한국어 발음 규칙 퀴즈',
+        subtitleRules: '연음 · 경음화 · 격음화 · 구개음화 · 유음화 · 비음화 · ㅎ탈락',
         poolLabel: '출제 범위',
         poolAll: '전체 모음 (기본 + 복합, 399자)',
         poolBasic: '기본 모음만 (ㅏ ㅑ ㅓ ㅕ ㅗ ㅛ ㅜ ㅠ ㅡ ㅣ)',
         poolCompound: '복합 모음만 (ㅐ ㅒ ㅔ ㅖ ㅘ ㅙ ㅚ ㅝ ㅞ ㅟ ㅢ)',
+        ruleLabel: '발음 규칙 선택',
+        ruleAll: '전체 7가지 규칙 (무작위 혼합, 49단어)',
         countLabel: '문제 수 (기본 8문제, 1~50 입력 가능)',
         countUnit: (n) => `${n}문제`,
         modeLabel: '풀이 방식',
         modeTyping: '⌨️ 타이핑 채점',
-        modeTypingSub: '로마자 입력 후 자동 채점',
+        modeTypingSubHangul: '로마자 입력 후 자동 채점',
+        modeTypingSubRules: '실제 발음 한글 또는 로마자 입력',
         modeSelf: '🧠 암기 자가채점',
         modeSelfSub: '속으로 읽고 정답 확인 후 채점',
         autoSpeak: '정답 표시 시 한국어 발음 자동 재생',
@@ -774,8 +1107,10 @@
         progress: (cur, total) => `${cur} / ${total}번`,
         liveScore: (n) => `정답: ${n}`,
         quitBtn: '설정으로',
-        questionHint: '이 자음과 모음을 합치면 어떻게 읽을까요?',
-        inputPlaceholder: '로마자 입력 (예: ga)',
+        questionHintHangul: '이 자음과 모음을 합치면 어떻게 읽을까요?',
+        questionHintRules: '이 단어는 실제로 어떻게 발음할까요?',
+        inputPlaceholderHangul: '로마자 입력 (예: ga)',
+        inputPlaceholderRules: '발음 한글 또는 로마자 입력 (예: 한구거 / hangugeo)',
         dontKnowBtn: '모르겠어요',
         submitBtn: '제출하기',
         selfRevealBtn: '정답 및 발음 보기',
@@ -802,6 +1137,7 @@
         noWrongMsg: '틀린 문제가 없어요! 아주 탄탄합니다.',
         weakC: '복습이 필요한 자음:',
         weakV: '복습이 필요한 모음:',
+        weakRules: '복습이 필요한 발음 규칙:',
         silent: '무음',
         retryWrong: (n) => `🔁 틀린 ${n}문제만 다시 풀기`,
         playAgain: '✨ 다시 도전하기',
@@ -809,6 +1145,7 @@
       }
     };
 
+    // 保留你的自訂拼音設定
     const CONSONANTS = [
       { char: 'ㄱ', rom: 'g',  idx: 0 },
       { char: 'ㄲ', rom: 'kk', idx: 1 },
@@ -821,7 +1158,7 @@
       { char: 'ㅃ', rom: 'bb', idx: 8 },
       { char: 'ㅅ', rom: 's',  idx: 9 },
       { char: 'ㅆ', rom: 'ss', idx: 10 },
-      { char: 'ㅇ', rom: '-',   idx: 11 },
+      { char: 'ㅇ', rom: '-',  idx: 11 },
       { char: 'ㅈ', rom: 'j',  idx: 12 },
       { char: 'ㅉ', rom: 'jj', idx: 13 },
       { char: 'ㅊ', rom: 'ch', idx: 14 },
@@ -851,34 +1188,42 @@
       { char: 'ㅟ', rom: 'wi',  idx: 16, type: 'compound' },
       { char: 'ㅠ', rom: 'yu',  idx: 17, type: 'basic' },
       { char: 'ㅡ', rom: 'eu',  idx: 18, type: 'basic' },
-      { char: 'ㅢ', rom: 'eui',  idx: 19, type: 'compound' },
+      { char: 'ㅢ', rom: 'eui', idx: 19, type: 'compound' },
       { char: 'ㅣ', rom: 'i',   idx: 20, type: 'basic' }
     ];
 
     let currentLang = localStorage.getItem('hangul_quiz_lang') || 'zh';
     if (!I18N[currentLang]) currentLang = 'zh';
 
+    let currentTab = 'hangul'; // 'hangul' | 'rules'
     let quizMode = 'typing';
     let questions = [];
     let currentIndex = 0;
     let correctCount = 0;
     let wrongRecords = [];
     let isAnswered = false;
-    let lastFeedbackState = null; // { type: 'correct'|'wrong'|'skipped'|'self', userAns: '' }
+    let lastFeedbackState = null;
 
     const startScreen = document.getElementById('startScreen');
     const quizScreen = document.getElementById('quizScreen');
     const resultScreen = document.getElementById('resultScreen');
 
+    const hangulPoolGroup = document.getElementById('hangulPoolGroup');
+    const rulesPoolGroup = document.getElementById('rulesPoolGroup');
     const poolSelect = document.getElementById('poolSelect');
+    const ruleSelect = document.getElementById('ruleSelect');
     const countInput = document.getElementById('countInput');
     const autoSpeakCheck = document.getElementById('autoSpeakCheck');
 
     const progressText = document.getElementById('progressText');
     const liveScoreText = document.getElementById('liveScoreText');
     const progressFill = document.getElementById('progressFill');
+    const hangulQuestionView = document.getElementById('hangulQuestionView');
+    const ruleQuestionView = document.getElementById('ruleQuestionView');
     const qConsonant = document.getElementById('qConsonant');
     const qVowel = document.getElementById('qVowel');
+    const qWord = document.getElementById('qWord');
+    const qMeaning = document.getElementById('qMeaning');
 
     const typingArea = document.getElementById('typingArea');
     const answerInput = document.getElementById('answerInput');
@@ -892,6 +1237,9 @@
     const statusTag = document.getElementById('statusTag');
     const resultChar = document.getElementById('resultChar');
     const resultRom = document.getElementById('resultRom');
+    const ruleExplainBox = document.getElementById('ruleExplainBox');
+    const ruleBadge = document.getElementById('ruleBadge');
+    const ruleNote = document.getElementById('ruleNote');
     const userWrongNote = document.getElementById('userWrongNote');
     const speakBtn = document.getElementById('speakBtn');
     const nextBtn = document.getElementById('nextBtn');
@@ -901,32 +1249,74 @@
       return I18N[currentLang];
     }
 
+    function getRuleLabel(ruleId) {
+      const found = RULE_CATEGORIES.find(r => r.id === ruleId);
+      return found ? found[currentLang] : ruleId;
+    }
+
+    function populateRuleSelect() {
+      const prevVal = ruleSelect.value || 'all';
+      const dict = t();
+      ruleSelect.innerHTML = `<option value="all">${dict.ruleAll}</option>` +
+        RULE_CATEGORIES.map(r => `<option value="${r.id}">${r[currentLang]}</option>`).join('');
+      ruleSelect.value = prevVal;
+    }
+
+    function applyTabUI() {
+      const dict = t();
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === currentTab);
+      });
+
+      if (currentTab === 'hangul') {
+        hangulPoolGroup.style.display = 'block';
+        rulesPoolGroup.style.display = 'none';
+        document.getElementById('tTitle').textContent = dict.titleHangul;
+        document.getElementById('tSubtitle').textContent = dict.subtitleHangul;
+        document.getElementById('tModeTypingSub').textContent = dict.modeTypingSubHangul;
+        document.getElementById('tQuestionHint').textContent = dict.questionHintHangul;
+        answerInput.placeholder = dict.inputPlaceholderHangul;
+      } else {
+        hangulPoolGroup.style.display = 'none';
+        rulesPoolGroup.style.display = 'block';
+        document.getElementById('tTitle').textContent = dict.titleRules;
+        document.getElementById('tSubtitle').textContent = dict.subtitleRules;
+        document.getElementById('tModeTypingSub').textContent = dict.modeTypingSubRules;
+        document.getElementById('tQuestionHint').textContent = dict.questionHintRules;
+        answerInput.placeholder = dict.inputPlaceholderRules;
+      }
+    }
+
     function applyLanguage(lang) {
       currentLang = lang;
       localStorage.setItem('hangul_quiz_lang', lang);
       const dict = t();
 
       document.documentElement.lang = dict.htmlLang;
-      document.title = dict.title;
+      document.title = currentTab === 'hangul' ? dict.titleHangul : dict.titleRules;
 
       document.querySelectorAll('.lang-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.lang === lang);
       });
 
+      // Tabs
+      document.getElementById('tabHangul').textContent = dict.tabHangul;
+      document.getElementById('tabRules').textContent = dict.tabRules;
+
       // Start screen
-      document.getElementById('tTitle').textContent = dict.title;
-      document.getElementById('tSubtitle').textContent = dict.subtitle;
       document.getElementById('tPoolLabel').textContent = dict.poolLabel;
       document.getElementById('tPoolAll').textContent = dict.poolAll;
       document.getElementById('tPoolBasic').textContent = dict.poolBasic;
       document.getElementById('tPoolCompound').textContent = dict.poolCompound;
+      document.getElementById('tRuleLabel').textContent = dict.ruleLabel;
+      populateRuleSelect();
+
       document.getElementById('tCountLabel').textContent = dict.countLabel;
       document.querySelectorAll('.chip').forEach(c => {
         c.textContent = dict.countUnit(c.dataset.count);
       });
       document.getElementById('tModeLabel').textContent = dict.modeLabel;
       document.getElementById('tModeTyping').textContent = dict.modeTyping;
-      document.getElementById('tModeTypingSub').textContent = dict.modeTypingSub;
       document.getElementById('tModeSelf').textContent = dict.modeSelf;
       document.getElementById('tModeSelfSub').textContent = dict.modeSelfSub;
       document.getElementById('tAutoSpeak').textContent = dict.autoSpeak;
@@ -934,8 +1324,6 @@
 
       // Quiz screen
       document.getElementById('quitBtn').textContent = dict.quitBtn;
-      document.getElementById('tQuestionHint').textContent = dict.questionHint;
-      answerInput.placeholder = dict.inputPlaceholder;
       dontKnowBtn.textContent = dict.dontKnowBtn;
       submitBtn.textContent = dict.submitBtn;
       selfRevealBtn.textContent = dict.selfRevealBtn;
@@ -949,11 +1337,21 @@
       document.getElementById('playAgainBtn').textContent = dict.playAgain;
       document.getElementById('backHomeBtn').textContent = dict.backHome;
 
-      // 若正在測驗或結算畫面，同步更新動態文字
+      applyTabUI();
+
+      // 同步更新動態畫面
       if (quizScreen.classList.contains('active') && questions.length > 0) {
+        const q = questions[currentIndex];
         progressText.textContent = dict.progress(currentIndex + 1, questions.length);
         liveScoreText.textContent = dict.liveScore(correctCount);
         nextBtn.textContent = currentIndex === questions.length - 1 ? dict.finishBtn : dict.nextBtn;
+
+        if (currentTab === 'rules' && q) {
+          qMeaning.textContent = q.meaning[currentLang];
+          ruleBadge.textContent = getRuleLabel(q.rule);
+          ruleNote.textContent = q.note[currentLang];
+        }
+
         if (lastFeedbackState) {
           if (lastFeedbackState.type === 'correct') statusTag.textContent = dict.statusCorrect;
           else if (lastFeedbackState.type === 'wrong') {
@@ -998,9 +1396,19 @@
       return copy;
     }
 
-    // 語系按鈕事件
+    // 語系按鈕
     document.querySelectorAll('.lang-btn').forEach(btn => {
       btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
+    });
+
+    // 分頁按鈕
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (currentTab === btn.dataset.tab) return;
+        currentTab = btn.dataset.tab;
+        applyTabUI();
+        showScreen(startScreen);
+      });
     });
 
     // 快速題數按鈕
@@ -1031,28 +1439,41 @@
       if (customList && customList.length > 0) {
         questions = shuffle(customList);
       } else {
-        const poolType = poolSelect.value;
         let count = parseInt(countInput.value, 10);
         if (isNaN(count) || count < 1) count = 8;
         if (count > 50) count = 50;
         countInput.value = count;
 
-        const filteredVowels = poolType === 'all'
-          ? VOWELS
-          : VOWELS.filter(v => v.type === poolType);
+        if (currentTab === 'hangul') {
+          const poolType = poolSelect.value;
+          const filteredVowels = poolType === 'all'
+            ? VOWELS
+            : VOWELS.filter(v => v.type === poolType);
 
-        const all = [];
-        for (const c of CONSONANTS) {
-          for (const v of filteredVowels) {
-            all.push({
-              consonant: c,
-              vowel: v,
-              combined: combineHangul(c.idx, v.idx),
-              romanization: c.rom + v.rom
-            });
+          const all = [];
+          for (const c of CONSONANTS) {
+            for (const v of filteredVowels) {
+              all.push({
+                kind: 'hangul',
+                consonant: c,
+                vowel: v,
+                combined: combineHangul(c.idx, v.idx),
+                romanization: c.rom + v.rom
+              });
+            }
           }
+          questions = shuffle(all).slice(0, count);
+        } else {
+          const selectedRule = ruleSelect.value;
+          const pool = selectedRule === 'all'
+            ? RULE_QUESTIONS
+            : RULE_QUESTIONS.filter(item => item.rule === selectedRule);
+
+          questions = shuffle(pool).slice(0, Math.min(count, pool.length)).map(item => ({
+            kind: 'rule',
+            ...item
+          }));
         }
-        questions = shuffle(all).slice(0, count);
       }
 
       currentIndex = 0;
@@ -1072,10 +1493,20 @@
       liveScoreText.textContent = dict.liveScore(correctCount);
       progressFill.style.width = `${(currentIndex / questions.length) * 100}%`;
 
-      qConsonant.textContent = q.consonant.char;
-      qVowel.textContent = q.vowel.char;
+      if (q.kind === 'hangul') {
+        hangulQuestionView.style.display = 'block';
+        ruleQuestionView.style.display = 'none';
+        qConsonant.textContent = q.consonant.char;
+        qVowel.textContent = q.vowel.char;
+      } else {
+        hangulQuestionView.style.display = 'none';
+        ruleQuestionView.style.display = 'block';
+        qWord.textContent = q.word;
+        qMeaning.textContent = q.meaning[currentLang];
+      }
 
       feedbackBox.className = 'feedback';
+      ruleExplainBox.style.display = 'none';
       userWrongNote.style.display = 'none';
       nextBtn.style.display = 'none';
       selfGradeBtns.style.display = 'none';
@@ -1094,37 +1525,64 @@
       }
     }
 
+    function populateAnswerBox(q) {
+      if (q.kind === 'hangul') {
+        resultChar.textContent = q.combined;
+        resultRom.textContent = q.romanization;
+        ruleExplainBox.style.display = 'none';
+      } else {
+        resultChar.textContent = `[${q.pron}]`;
+        resultRom.textContent = q.rom;
+        ruleBadge.textContent = getRuleLabel(q.rule);
+        ruleNote.textContent = q.note[currentLang];
+        ruleExplainBox.style.display = 'block';
+      }
+    }
+
+    function getSpeakText(q) {
+      return q.kind === 'hangul' ? q.combined : q.word;
+    }
+
     function checkTypingAnswer(skipped = false) {
       if (isAnswered) return;
       isAnswered = true;
 
       const dict = t();
       const q = questions[currentIndex];
-      const userAns = answerInput.value.trim().toLowerCase();
-      const isCorrect = !skipped && userAns === q.romanization.toLowerCase();
+      const rawInput = answerInput.value.trim();
+      const normalized = rawInput.toLowerCase().replace(/\s+/g, '');
+
+      let isCorrect = false;
+      if (!skipped && normalized) {
+        if (q.kind === 'hangul') {
+          isCorrect = normalized === q.romanization.toLowerCase();
+        } else {
+          // 發音規則：輸入「實際發音韓文」或「羅馬拼音」皆算對
+          isCorrect = (normalized === q.pron) || (normalized === q.rom.toLowerCase());
+        }
+      }
 
       answerInput.disabled = true;
       submitBtn.disabled = true;
       dontKnowBtn.disabled = true;
 
-      resultChar.textContent = q.combined;
-      resultRom.textContent = q.romanization;
+      populateAnswerBox(q);
 
       if (isCorrect) {
         correctCount++;
-        lastFeedbackState = { type: 'correct', userAns };
+        lastFeedbackState = { type: 'correct', userAns: rawInput };
         feedbackBox.className = 'feedback show correct';
         statusTag.textContent = dict.statusCorrect;
       } else {
         wrongRecords.push({
           ...q,
-          userAnswerType: skipped || !userAns ? 'noAnswer' : 'typed',
-          userAnswerRaw: userAns
+          userAnswerType: skipped || !rawInput ? 'noAnswer' : 'typed',
+          userAnswerRaw: rawInput
         });
-        lastFeedbackState = { type: skipped ? 'skipped' : 'wrong', userAns };
+        lastFeedbackState = { type: skipped ? 'skipped' : 'wrong', userAns: rawInput };
         feedbackBox.className = 'feedback show wrong';
         statusTag.textContent = skipped ? dict.statusSkipped : dict.statusWrong;
-        userWrongNote.textContent = dict.yourAnswer(skipped || !userAns ? dict.noAnswer : userAns);
+        userWrongNote.textContent = dict.yourAnswer(skipped || !rawInput ? dict.noAnswer : rawInput);
         userWrongNote.style.display = 'block';
       }
 
@@ -1133,7 +1591,7 @@
       nextBtn.style.display = 'block';
 
       if (autoSpeakCheck.checked) {
-        speakKorean(q.combined);
+        speakKorean(getSpeakText(q));
       }
     }
 
@@ -1142,14 +1600,13 @@
       const q = questions[currentIndex];
       lastFeedbackState = { type: 'self' };
       selfRevealArea.style.display = 'none';
-      resultChar.textContent = q.combined;
-      resultRom.textContent = q.romanization;
+      populateAnswerBox(q);
       statusTag.textContent = dict.statusSelf;
       feedbackBox.className = 'feedback show neutral';
       selfGradeBtns.style.display = 'grid';
 
       if (autoSpeakCheck.checked) {
-        speakKorean(q.combined);
+        speakKorean(getSpeakText(q));
       }
     }
 
@@ -1200,49 +1657,87 @@
         return;
       }
 
-      const cMap = {};
-      const vMap = {};
-      wrongRecords.forEach(item => {
-        const cKey = `${item.consonant.char} (${item.consonant.rom || dict.silent})`;
-        const vKey = `${item.vowel.char} (${item.vowel.rom})`;
-        cMap[cKey] = (cMap[cKey] || 0) + 1;
-        vMap[vKey] = (vMap[vKey] || 0) + 1;
-      });
+      if (currentTab === 'hangul') {
+        const cMap = {};
+        const vMap = {};
+        wrongRecords.forEach(item => {
+          const cKey = `${item.consonant.char} (${item.consonant.rom || dict.silent})`;
+          const vKey = `${item.vowel.char} (${item.vowel.rom})`;
+          cMap[cKey] = (cMap[cKey] || 0) + 1;
+          vMap[vKey] = (vMap[vKey] || 0) + 1;
+        });
 
-      const topC = Object.entries(cMap).sort((a, b) => b[1] - a[1]).slice(0, 4);
-      const topV = Object.entries(vMap).sort((a, b) => b[1] - a[1]).slice(0, 4);
+        const topC = Object.entries(cMap).sort((a, b) => b[1] - a[1]).slice(0, 4);
+        const topV = Object.entries(vMap).sort((a, b) => b[1] - a[1]).slice(0, 4);
 
-      weakSummary.innerHTML = `
-        <div style="font-size:0.85rem; color:#9ca3af; margin-bottom:6px;">${dict.weakC}</div>
-        <div class="weak-tags">
-          ${topC.map(([k, n]) => `<span class="weak-tag">${k} ×${n}</span>`).join('')}
-        </div>
-        <div style="font-size:0.85rem; color:#9ca3af; margin-bottom:6px;">${dict.weakV}</div>
-        <div class="weak-tags">
-          ${topV.map(([k, n]) => `<span class="weak-tag">${k} ×${n}</span>`).join('')}
-        </div>
-      `;
-
-      wrongRecords.forEach(item => {
-        let ansLabel = item.userAnswerRaw;
-        if (item.userAnswerType === 'noAnswer') ansLabel = dict.noAnswer;
-        else if (item.userAnswerType === 'selfWrong') ansLabel = dict.selfWrong;
-
-        const row = document.createElement('div');
-        row.className = 'wrong-item';
-        row.innerHTML = `
-          <div class="wrong-left">
-            <div class="wrong-combined">${item.combined}</div>
-            <div class="wrong-detail">
-              <div>${item.consonant.char} + ${item.vowel.char} → <span class="ans">${item.romanization}</span></div>
-              <div class="yours">${dict.yourAnswer(ansLabel)}</div>
-            </div>
+        weakSummary.innerHTML = `
+          <div style="font-size:0.85rem; color:#9ca3af; margin-bottom:6px;">${dict.weakC}</div>
+          <div class="weak-tags">
+            ${topC.map(([k, n]) => `<span class="weak-tag">${k} ×${n}</span>`).join('')}
           </div>
-          <button type="button" class="mini-speak">${dict.miniSpeak}</button>
+          <div style="font-size:0.85rem; color:#9ca3af; margin-bottom:6px;">${dict.weakV}</div>
+          <div class="weak-tags">
+            ${topV.map(([k, n]) => `<span class="weak-tag">${k} ×${n}</span>`).join('')}
+          </div>
         `;
-        row.querySelector('.mini-speak').addEventListener('click', () => speakKorean(item.combined));
-        wrongList.appendChild(row);
-      });
+
+        wrongRecords.forEach(item => {
+          let ansLabel = item.userAnswerRaw;
+          if (item.userAnswerType === 'noAnswer') ansLabel = dict.noAnswer;
+          else if (item.userAnswerType === 'selfWrong') ansLabel = dict.selfWrong;
+
+          const row = document.createElement('div');
+          row.className = 'wrong-item';
+          row.innerHTML = `
+            <div class="wrong-left">
+              <div class="wrong-combined">${item.combined}</div>
+              <div class="wrong-detail">
+                <div>${item.consonant.char} + ${item.vowel.char} → <span class="ans">${item.romanization}</span></div>
+                <div class="yours">${dict.yourAnswer(ansLabel)}</div>
+              </div>
+            </div>
+            <button type="button" class="mini-speak">${dict.miniSpeak}</button>
+          `;
+          row.querySelector('.mini-speak').addEventListener('click', () => speakKorean(item.combined));
+          wrongList.appendChild(row);
+        });
+      } else {
+        // 發音規則弱點統計
+        const rMap = {};
+        wrongRecords.forEach(item => {
+          rMap[item.rule] = (rMap[item.rule] || 0) + 1;
+        });
+        const topR = Object.entries(rMap).sort((a, b) => b[1] - a[1]);
+
+        weakSummary.innerHTML = `
+          <div style="font-size:0.85rem; color:#9ca3af; margin-bottom:6px;">${dict.weakRules}</div>
+          <div class="weak-tags">
+            ${topR.map(([ruleId, n]) => `<span class="weak-tag">${getRuleLabel(ruleId)} ×${n}</span>`).join('')}
+          </div>
+        `;
+
+        wrongRecords.forEach(item => {
+          let ansLabel = item.userAnswerRaw;
+          if (item.userAnswerType === 'noAnswer') ansLabel = dict.noAnswer;
+          else if (item.userAnswerType === 'selfWrong') ansLabel = dict.selfWrong;
+
+          const row = document.createElement('div');
+          row.className = 'wrong-item';
+          row.innerHTML = `
+            <div class="wrong-left">
+              <div class="wrong-combined">${item.word}</div>
+              <div class="wrong-detail">
+                <div>→ <span class="ans">[${item.pron}]</span> (${item.rom})</div>
+                <div class="rule-mini">${getRuleLabel(item.rule)}</div>
+                <div class="yours">${dict.yourAnswer(ansLabel)}</div>
+              </div>
+            </div>
+            <button type="button" class="mini-speak">${dict.miniSpeak}</button>
+          `;
+          row.querySelector('.mini-speak').addEventListener('click', () => speakKorean(item.word));
+          wrongList.appendChild(row);
+        });
+      }
 
       retryWrongBtn.textContent = dict.retryWrong(wrongRecords.length);
       retryWrongBtn.style.display = 'block';
@@ -1260,13 +1755,11 @@
 
     speakBtn.addEventListener('click', () => {
       const q = questions[currentIndex];
-      if (q) speakKorean(q.combined);
+      if (q) speakKorean(getSpeakText(q));
     });
 
     document.getElementById('retryWrongBtn').addEventListener('click', () => {
-      const retryPool = wrongRecords.map(({ consonant, vowel, combined, romanization }) => ({
-        consonant, vowel, combined, romanization
-      }));
+      const retryPool = wrongRecords.map(({ userAnswerType, userAnswerRaw, ...rest }) => rest);
       startQuiz(retryPool);
     });
 
@@ -1281,7 +1774,7 @@
       else goNext();
     });
 
-    // 初始化語系
+    // 初始化
     applyLanguage(currentLang);
   </script>
 </body>
