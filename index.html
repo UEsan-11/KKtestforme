@@ -1373,13 +1373,40 @@
       return String.fromCharCode(0xAC00 + (choIdx * 21 + jungIdx) * 28);
     }
 
+   
+    let bestKoreanVoice = null;
+
+    function loadKoreanVoice() {
+      if (!('speechSynthesis' in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      const koVoices = voices.filter(v => v.lang.toLowerCase().startsWith('ko'));
+      if (koVoices.length === 0) return;
+
+      // 優先順序：高品質自然人聲 > 平台主流韓語人聲 > 任何韓語人聲
+      const preferredKeywords = ['natural', 'premium', 'enhanced', 'google', 'yuna', 'sora', 'sunhi', 'injoon', 'heami'];
+      bestKoreanVoice =
+        koVoices.find(v => preferredKeywords.some(k => v.name.toLowerCase().includes(k))) ||
+        koVoices.find(v => v.localService) ||
+        koVoices[0];
+    }
+
+    if ('speechSynthesis' in window) {
+      loadKoreanVoice();
+      window.speechSynthesis.onvoiceschanged = loadKoreanVoice;
+    }
+
     function speakKorean(text) {
       if (!('speechSynthesis' in window)) return;
+      if (!bestKoreanVoice) loadKoreanVoice();
+
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = 'ko-KR';
-      utter.rate = 0.85;
+      if (bestKoreanVoice) utter.voice = bestKoreanVoice;
+      utter.rate = 0.92;   // 0.92 比 0.85 更自然，不會拉長變機械音
+      utter.pitch = 1.0;
       window.speechSynthesis.speak(utter);
+    
     }
 
     function showScreen(screenEl) {
