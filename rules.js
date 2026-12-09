@@ -1,0 +1,333 @@
+// =====================================================
+// 發音規則分類、講義核心 5 大規則速查表、測驗題庫
+// （之後要加新的發音規則例字，直接改這支檔案即可）
+// =====================================================
+
+const RULE_CATEGORIES = [
+  { id: 'liaison',        zh: '基本⓵ 連音規則',         en: 'Rule ① Liaison',                 ko: '기본⓵ 연음 법칙' },
+  { id: 'tensification',  zh: '基本⓶ 硬音、緊音化',     en: 'Rule ② Tensification',           ko: '기본⓶ 경음화 (된소리되기)' },
+  { id: 'aspiration',     zh: '基本⓷ 氣音、激音化',     en: 'Rule ③ Aspiration',              ko: '기본⓷ 격음화 (거센소리되기)' },
+  { id: 'palatalization', zh: '基本⓸ 顎音化、口蓋音化', en: 'Rule ④ Palatalization',          ko: '기본⓸ 구개음화' },
+  { id: 'liquidization',  zh: '基本⓹ 流音化、同化',     en: 'Rule ⑤ Liquidization',           ko: '기본⓹ 유음화' },
+  { id: 'nasalization',   zh: '基本⓺ 鼻音化',           en: 'Rule ⑥ Nasalization',            ko: '기본⓺ 비음화' },
+  { id: 'h_weakening',    zh: '基本⓻ ㅎ的脫落與弱化',   en: 'Rule ⑦ ㅎ Deletion & Weakening', ko: '기본⓻ ㅎ 탈락 및 약화' }
+];
+
+const CORE_5_GUIDE = {
+  zh: [
+    {
+      title: '1. 基本連音（연음）',
+      formula: '收尾音 + ㅇ(母音) ⇒ 收尾音移到後方發音（雙收尾音留前、後移）',
+      examples: ['집이 [지비]', '받으세요 [바드세요]', '도서관에 [도서과네]', '깎아 [까까]', '앉아도 [안자도]', '읽으세요 [일그세요]', '값이 [갑씨]', '짧은 [짤븐]', '앞에 [아페]']
+    },
+    {
+      title: '2. 硬音／緊音化（경음화・심화 1）',
+      formula: '/ㅂ, ㄷ, ㄱ/ + /ㅂ, ㄷ, ㅈ, ㅅ, ㄱ/ ⇒ 後方變 [ㅃ, ㄸ, ㅉ, ㅆ, ㄲ]',
+      examples: ['잡지 [잡찌]', '입국 [입꾹]', '답장 [답짱]', '엽서 [엽써]', '십분 [십뿐]', '믿다 [믿따]', '듣고 [듣꼬]', '걷자 [걷짜]', '몇시 [멷씨]', '곧장 [곧짱]', '식당 [식땅]', '학생 [학쌩]', '학교 [학꾜]', '맥주 [맥쭈]', '떡국 [떡꾹]']
+    },
+    {
+      title: '3. 顎音／口蓋音化（구개음화・심화 2）',
+      formula: '/ㄷ/ + 이 ⇒ [지] ｜ /ㅌ/ + 이 ⇒ [치]',
+      examples: ['맏이 [마지]', '미닫이 [미다지]', '해돋이 [해도지]', '굳이 [구지]', '여닫이 [여다지]', '같이 [가치]', '끝이 [끄치]', '밭이 [바치]', '햇볕이 [핻뼈치]', '낱낱이 [난나치]']
+    },
+    {
+      title: '4. 鼻音化（비음화・심화 3-1~5）',
+      formula: '/ㅂ,ㄷ,ㄱ/ + /ㅁ,ㄴ/ ⇒ [ㅁ,ㄴ,ㅇ] ｜ /ㅁ,ㅇ/+ㄹ ⇒ [ㄴ] ｜ /ㅂ,ㄱ/+ㄹ ⇒ [ㅁ,ㅇ]+[ㄴ]',
+      examples: ['밥맛 [밤맛]', '잡는 [잠는]', '앞마당 [암마당]', '-입니다 [-임니다]', '낮마다 [난마다]', '꽃만 [꼰만]', '끝내 [끈내]', '국물 [궁물]', '한국말 [한궁말]', '백년 [뱅년]', '음력 [음녁]', '종로 [종노]', '대통령 [대통녕]', '독립문 [동닙문]', '국립 [궁닙]', '박람회 [방남회]', '식료품 [싱뇨품]', '격려 [경녀]']
+    },
+    {
+      title: '5. 流音化（유음화・심화 3-6）',
+      formula: '/ㄴ/ + /ㄹ/ 或 /ㄹ/ + /ㄴ/ ⇒ [ㄹ][ㄹ]',
+      examples: ['진리 [질리]', '연락 [열락]', '신라 [실라]', '신림동 [실림동]', '편리 [펼리]']
+    }
+  ],
+  en: [
+    {
+      title: '1. Basic Liaison (연음)',
+      formula: 'Final consonant + ㅇ (vowel) ⇒ consonant links to next syllable',
+      examples: ['집이 [지비]', '받으세요 [바드세요]', '앉아도 [안자도]', '읽으세요 [일그세요]', '값이 [갑씨]', '짧은 [짤븐]', '앞에 [아페]']
+    },
+    {
+      title: '2. Tensification (경음화)',
+      formula: '/ㅂ, ㄷ, ㄱ/ + /ㅂ, ㄷ, ㅈ, ㅅ, ㄱ/ ⇒ [ㅃ, ㄸ, ㅉ, ㅆ, ㄲ]',
+      examples: ['잡지 [잡찌]', '입국 [입꾹]', '답장 [답짱]', '믿다 [믿따]', '몇시 [멷씨]', '식당 [식땅]', '학교 [학꾜]', '맥주 [맥쭈]', '떡국 [떡꾹]']
+    },
+    {
+      title: '3. Palatalization (구개음화)',
+      formula: '/ㄷ/ + 이 ⇒ [지] ｜ /ㅌ/ + 이 ⇒ [치]',
+      examples: ['맏이 [마지]', '미닫이 [미다지]', '해돋이 [해도지]', '굳이 [구지]', '여닫이 [여다지]', '같이 [가치]', '끝이 [끄치]', '밭이 [바치]', '낱낱이 [난나치]']
+    },
+    {
+      title: '4. Nasalization (비음화)',
+      formula: '/ㅂ,ㄷ,ㄱ/+/ㅁ,ㄴ/ ⇒ [ㅁ,ㄴ,ㅇ] ｜ /ㅁ,ㅇ/+ㄹ ⇒ [ㄴ] ｜ /ㅂ,ㄱ/+ㄹ ⇒ [ㅁ,ㅇ]+[ㄴ]',
+      examples: ['밥맛 [밤맛]', '앞마당 [암마당]', '꽃만 [꼰만]', '국물 [궁물]', '한국말 [한궁말]', '종로 [종노]', '대통령 [대통녕]', '독립문 [동닙문]', '국립 [궁닙]', '박람회 [방남회]', '식료품 [싱뇨품]']
+    },
+    {
+      title: '5. Liquidization (유음화)',
+      formula: '/ㄴ/ + /ㄹ/ or /ㄹ/ + /ㄴ/ ⇒ [ㄹ][ㄹ]',
+      examples: ['진리 [질리]', '연락 [열락]', '신라 [실라]', '신림동 [실림동]', '편리 [펼리]']
+    }
+  ],
+  ko: [
+    {
+      title: '1. 기본 연음 법칙',
+      formula: '받침 + 모음(ㅇ) ⇒ 받침이 뒤 음절 첫소리로 연음 (겹받침은 뒤 자음 이동)',
+      examples: ['집이 [지비]', '받으세요 [바드세요]', '깎아 [까까]', '앉아도 [안자도]', '읽으세요 [일그세요]', '값이 [갑씨]', '짧은 [짤븐]', '앞에 [아페]']
+    },
+    {
+      title: '2. 경음화 (심화 1)',
+      formula: '/ㅂ, ㄷ, ㄱ/ + /ㅂ, ㄷ, ㅈ, ㅅ, ㄱ/ ⇒ [ㅃ, ㄸ, ㅉ, ㅆ, ㄲ]',
+      examples: ['잡지 [잡찌]', '입국 [입꾹]', '답장 [답짱]', '엽서 [엽써]', '믿다 [믿따]', '몇시 [멷씨]', '식당 [식땅]', '학생 [학쌩]', '맥주 [맥쭈]', '떡국 [떡꾹]']
+    },
+    {
+      title: '3. 구개음화 (심화 2)',
+      formula: '/ㄷ/ + 이 ⇒ [지] ｜ /ㅌ/ + 이 ⇒ [치]',
+      examples: ['맏이 [마지]', '미닫이 [미다지]', '해돋이 [해도지]', '굳이 [구지]', '여닫이 [여다지]', '같이 [가치]', '끝이 [끄치]', '밭이 [바치]', '햇볕이 [핻뼈치]', '낱낱이 [난나치]']
+    },
+    {
+      title: '4. 비음화 (심화 3-1~5)',
+      formula: '/ㅂ,ㄷ,ㄱ/+/ㅁ,ㄴ/ ⇒ [ㅁ,ㄴ,ㅇ] ｜ /ㅁ,ㅇ/+ㄹ ⇒ [ㄴ] ｜ /ㅂ,ㄱ/+ㄹ ⇒ [ㅁ,ㅇ]+[ㄴ]',
+      examples: ['밥맛 [밤맛]', '앞마당 [암마당]', '-입니다 [-임니다]', '꽃만 [꼰만]', '국물 [궁물]', '백년 [뱅년]', '음력 [음녁]', '종로 [종노]', '대통령 [대통녕]', '독립문 [동닙문]', '국립 [궁닙]', '식료품 [싱뇨품]', '격려 [경녀]']
+    },
+    {
+      title: '5. 유음화 (심화 3-6)',
+      formula: '/ㄴ/ + /ㄹ/, /ㄹ/ + /ㄴ/ ⇒ [ㄹ][ㄹ]',
+      examples: ['진리 [질리]', '연락 [열락]', '신라 [실라]', '신림동 [실림동]', '편리 [펼리]']
+    }
+  ]
+};
+
+const RULE_QUESTIONS = [
+  // ⓵ 連音規則
+  { rule: 'liaison', word: '한국어', pron: '한구거', rom: 'hangugeo',
+    meaning: { zh: '韓語', en: 'Korean language', ko: '한국어' },
+    note: { zh: '收尾音 ㄱ 遇到母音 ㅇ，連音變成 거', en: 'Final ㄱ links to ㅇ → 거', ko: '받침 ㄱ + 모음 ㅇ → 거' } },
+  { rule: 'liaison', word: '집이', pron: '지비', rom: 'jibi',
+    meaning: { zh: '家（主格）', en: 'House (subject)', ko: '집이' },
+    note: { zh: '收尾音 ㅂ 連到助詞 이 → 비', en: 'Final ㅂ links to 이 → 비', ko: '받침 ㅂ + 이 → 비' } },
+  { rule: 'liaison', word: '받으세요', pron: '바드세요', rom: 'badeuseyo',
+    meaning: { zh: '請收下／請接聽', en: 'Please receive', ko: '받으세요' },
+    note: { zh: '收尾音 ㄷ 連到母音 으 → 드', en: 'Final ㄷ links to 으 → 드', ko: '받침 ㄷ + 으 → 드' } },
+  { rule: 'liaison', word: '깎아', pron: '까까', rom: 'kkakka',
+    meaning: { zh: '削、算便宜', en: 'Peel / discount', ko: '깎아' },
+    note: { zh: '雙子音收尾 ㄲ 直接連到 아 → 까', en: 'Final ㄲ links to 아 → 까', ko: '받침 ㄲ + 아 → 까' } },
+  { rule: 'liaison', word: '앉아도', pron: '안자도', rom: 'anjado',
+    meaning: { zh: '坐著也可以', en: 'Even if sitting', ko: '앉아도' },
+    note: { zh: '雙收尾音 ㄵ，ㄴ 留原位、ㅈ 連音 → 자', en: 'ㄵ splits: ㄴ stays, ㅈ links → 자', ko: '겹받침 ㄵ: ㄴ 남고 ㅈ 연음 → 자' } },
+  { rule: 'liaison', word: '읽으세요', pron: '일그세요', rom: 'ilgeuseyo',
+    meaning: { zh: '請唸／請讀', en: 'Please read', ko: '읽으세요' },
+    note: { zh: '雙收尾音 ㄺ，ㄹ 留原位、ㄱ 連音 → 그', en: 'ㄺ splits: ㄹ stays, ㄱ links → 그', ko: '겹받침 ㄺ: ㄹ 남고 ㄱ 연음 → 그' } },
+  { rule: 'liaison', word: '값이', pron: '갑씨', rom: 'gapssi',
+    meaning: { zh: '價格（主格）', en: 'Price (subject)', ko: '값이' },
+    note: { zh: '雙收尾音 ㅄ，ㅂ 留原位、ㅅ 連音緊音化 → 씨', en: 'ㅄ splits: ㅂ stays, ㅅ links as ㅆ → 씨', ko: '겹받침 ㅄ: ㅂ 남고 ㅅ 연음·경음화 → 씨' } },
+  { rule: 'liaison', word: '짧은', pron: '짤븐', rom: 'jjalbeun',
+    meaning: { zh: '短的', en: 'Short', ko: '짧은' },
+    note: { zh: '雙收尾音 ㄼ，ㄹ 留原位、ㅂ 連音 → 븐', en: 'ㄼ splits: ㄹ stays, ㅂ links → 븐', ko: '겹받침 ㄼ: ㄹ 남고 ㅂ 연음 → 븐' } },
+  { rule: 'liaison', word: '앞에', pron: '아페', rom: 'ape',
+    meaning: { zh: '在前面', en: 'In front', ko: '앞에' },
+    note: { zh: '收尾音 ㅍ 連到母音 에 → 페', en: 'Final ㅍ links to 에 → 페', ko: '받침 ㅍ + 에 → 페' } },
+  { rule: 'liaison', word: '음악', pron: '으막', rom: 'eumak',
+    meaning: { zh: '音樂', en: 'Music', ko: '음악' },
+    note: { zh: '收尾音 ㅁ 遇到母音 ㅇ，連音變成 막', en: 'Final ㅁ links to ㅇ → 막', ko: '받침 ㅁ + ㅇ → 막' } },
+
+  // ⓶ 硬音、緊音化
+  { rule: 'tensification', word: '잡지', pron: '잡찌', rom: 'japjji',
+    meaning: { zh: '雜誌', en: 'Magazine', ko: '잡지' },
+    note: { zh: '/ㅂ/ + ㅈ ⇒ ㅉ（잡찌）', en: '/ㅂ/ + ㅈ → ㅉ (잡찌)', ko: '/ㅂ/ + ㅈ → ㅉ (잡찌)' } },
+  { rule: 'tensification', word: '입국', pron: '입꾹', rom: 'ipkkuk',
+    meaning: { zh: '入境', en: 'Immigration / Entry', ko: '입국' },
+    note: { zh: '/ㅂ/ + ㄱ ⇒ ㄲ（입꾹）', en: '/ㅂ/ + ㄱ → ㄲ (입꾹)', ko: '/ㅂ/ + ㄱ → ㄲ (입꾹)' } },
+  { rule: 'tensification', word: '답장', pron: '답짱', rom: 'dapjjang',
+    meaning: { zh: '回信、回覆', en: 'Reply', ko: '답장' },
+    note: { zh: '/ㅂ/ + ㅈ ⇒ ㅉ（답짱）', en: '/ㅂ/ + ㅈ → ㅉ (답짱)', ko: '/ㅂ/ + ㅈ → ㅉ (답짱)' } },
+  { rule: 'tensification', word: '엽서', pron: '엽써', rom: 'yeopsseo',
+    meaning: { zh: '明信片', en: 'Postcard', ko: '엽서' },
+    note: { zh: '/ㅂ/ + ㅅ ⇒ ㅆ（엽써）', en: '/ㅂ/ + ㅅ → ㅆ (엽써)', ko: '/ㅂ/ + ㅅ → ㅆ (엽써)' } },
+  { rule: 'tensification', word: '십분', pron: '십뿐', rom: 'sipppun',
+    meaning: { zh: '十分鐘', en: '10 minutes', ko: '십분' },
+    note: { zh: '/ㅂ/ + ㅂ ⇒ ㅃ（십뿐）', en: '/ㅂ/ + ㅂ → ㅃ (십뿐)', ko: '/ㅂ/ + ㅂ → ㅃ (십뿐)' } },
+  { rule: 'tensification', word: '믿다', pron: '믿따', rom: 'mitta',
+    meaning: { zh: '相信', en: 'To believe', ko: '믿다' },
+    note: { zh: '/ㄷ/ + ㄷ ⇒ ㄸ（믿따）', en: '/ㄷ/ + ㄷ → ㄸ (믿따)', ko: '/ㄷ/ + ㄷ → ㄸ (믿따)' } },
+  { rule: 'tensification', word: '듣고', pron: '듣꼬', rom: 'deutkko',
+    meaning: { zh: '聽了之後', en: 'Listen and...', ko: '듣고' },
+    note: { zh: '/ㄷ/ + ㄱ ⇒ ㄲ（듣꼬）', en: '/ㄷ/ + ㄱ → ㄲ (듣꼬)', ko: '/ㄷ/ + ㄱ → ㄲ (듣꼬)' } },
+  { rule: 'tensification', word: '걷자', pron: '걷짜', rom: 'geotjja',
+    meaning: { zh: '走路吧', en: "Let's walk", ko: '걷자' },
+    note: { zh: '/ㄷ/ + ㅈ ⇒ ㅉ（걷짜）', en: '/ㄷ/ + ㅈ → ㅉ (걷짜)', ko: '/ㄷ/ + ㅈ → ㅉ (걷짜)' } },
+  { rule: 'tensification', word: '몇시', pron: '멷씨', rom: 'myeotssi',
+    meaning: { zh: '幾點', en: 'What time', ko: '몇시' },
+    note: { zh: 'ㅊ 代表音 /ㄷ/ + ㅅ ⇒ ㅆ（멷씨）', en: '/ㄷ/ + ㅅ → ㅆ (멷씨)', ko: 'ㅊ 대표음 /ㄷ/ + ㅅ → ㅆ (멷씨)' } },
+  { rule: 'tensification', word: '곧장', pron: '곧짱', rom: 'gotjjang',
+    meaning: { zh: '直接、筆直', en: 'Straight / Directly', ko: '곧장' },
+    note: { zh: '/ㄷ/ + ㅈ ⇒ ㅉ（곧짱）', en: '/ㄷ/ + ㅈ → ㅉ (곧짱)', ko: '/ㄷ/ + ㅈ → ㅉ (곧짱)' } },
+  { rule: 'tensification', word: '식당', pron: '식땅', rom: 'sikttang',
+    meaning: { zh: '餐廳', en: 'Restaurant', ko: '식당' },
+    note: { zh: '/ㄱ/ + ㄷ ⇒ ㄸ（식땅）', en: '/ㄱ/ + ㄷ → ㄸ (식땅)', ko: '/ㄱ/ + ㄷ → ㄸ (식땅)' } },
+  { rule: 'tensification', word: '학생', pron: '학쌩', rom: 'hakssaeng',
+    meaning: { zh: '學生', en: 'Student', ko: '학생' },
+    note: { zh: '/ㄱ/ + ㅅ ⇒ ㅆ（학쌩）', en: '/ㄱ/ + ㅅ → ㅆ (학쌩)', ko: '/ㄱ/ + ㅅ → ㅆ (학쌩)' } },
+  { rule: 'tensification', word: '학교', pron: '학꾜', rom: 'hakkyo',
+    meaning: { zh: '學校', en: 'School', ko: '학교' },
+    note: { zh: '/ㄱ/ + ㄱ ⇒ ㄲ（학꾜）', en: '/ㄱ/ + ㄱ → ㄲ (학꾜)', ko: '/ㄱ/ + ㄱ → ㄲ (학꾜)' } },
+  { rule: 'tensification', word: '맥주', pron: '맥쭈', rom: 'maekjju',
+    meaning: { zh: '啤酒', en: 'Beer', ko: '맥주' },
+    note: { zh: '/ㄱ/ + ㅈ ⇒ ㅉ（맥쭈）', en: '/ㄱ/ + ㅈ → ㅉ (맥쭈)', ko: '/ㄱ/ + ㅈ → ㅉ (맥쭈)' } },
+  { rule: 'tensification', word: '떡국', pron: '떡꾹', rom: 'tteokkuk',
+    meaning: { zh: '年糕湯', en: 'Rice cake soup', ko: '떡국' },
+    note: { zh: '/ㄱ/ + ㄱ ⇒ ㄲ（떡꾹）', en: '/ㄱ/ + ㄱ → ㄲ (떡꾹)', ko: '/ㄱ/ + ㄱ → ㄲ (떡꾹)' } },
+
+  // ⓷ 氣音、激音化
+  { rule: 'aspiration', word: '축하', pron: '추카', rom: 'chuka',
+    meaning: { zh: '祝賀', en: 'Congratulations', ko: '축하' },
+    note: { zh: '收尾音 ㄱ + ㅎ ⇒ ㅋ（추카）', en: 'ㄱ + ㅎ → ㅋ (추카)', ko: 'ㄱ + ㅎ → ㅋ (추카)' } },
+  { rule: 'aspiration', word: '입학', pron: '이팍', rom: 'ipak',
+    meaning: { zh: '入學', en: 'Admission', ko: '입학' },
+    note: { zh: '收尾音 ㅂ + ㅎ ⇒ ㅍ（이팍）', en: 'ㅂ + ㅎ → ㅍ (이팍)', ko: 'ㅂ + ㅎ → ㅍ (이팍)' } },
+  { rule: 'aspiration', word: '좋다', pron: '조타', rom: 'jota',
+    meaning: { zh: '好', en: 'Good', ko: '좋다' },
+    note: { zh: '收尾音 ㅎ + ㄷ ⇒ ㅌ（조타）', en: 'ㅎ + ㄷ → ㅌ (조타)', ko: 'ㅎ + ㄷ → ㅌ (조타)' } },
+  { rule: 'aspiration', word: '백화점', pron: '배콰점', rom: 'baekwajeom',
+    meaning: { zh: '百貨公司', en: 'Department store', ko: '백화점' },
+    note: { zh: '收尾音 ㄱ + ㅎ ⇒ ㅋ（배콰점）', en: 'ㄱ + ㅎ → ㅋ (배콰점)', ko: 'ㄱ + ㅎ → ㅋ (배콰점)' } },
+  { rule: 'aspiration', word: '많다', pron: '만타', rom: 'manta',
+    meaning: { zh: '多', en: 'Many / Much', ko: '많다' },
+    note: { zh: '雙收尾音 ㄶ 的 ㅎ + ㄷ ⇒ ㅌ（만타）', en: 'ㅎ(ㄶ) + ㄷ → ㅌ (만타)', ko: 'ㄶ의 ㅎ + ㄷ → ㅌ (만타)' } },
+  { rule: 'aspiration', word: '어떻게', pron: '어떠케', rom: 'eotteoke',
+    meaning: { zh: '怎麼辦', en: 'How', ko: '어떻게' },
+    note: { zh: '收尾音 ㅎ + ㄱ ⇒ ㅋ（어떠케）', en: 'ㅎ + ㄱ → ㅋ (어떠케)', ko: 'ㅎ + ㄱ → ㅋ (어떠케)' } },
+
+  // ⓸ 顎音化、口蓋音化
+  { rule: 'palatalization', word: '맏이', pron: '마지', rom: 'maji',
+    meaning: { zh: '長子／長女', en: 'Eldest child', ko: '맏이' },
+    note: { zh: '/ㄷ/ + 이 ⇒ [지]（마지）', en: '/ㄷ/ + 이 → [지]', ko: '/ㄷ/ + 이 → [지]' } },
+  { rule: 'palatalization', word: '미닫이', pron: '미다지', rom: 'midaji',
+    meaning: { zh: '拉門', en: 'Sliding door', ko: '미닫이' },
+    note: { zh: '/ㄷ/ + 이 ⇒ [지]（미다지）', en: '/ㄷ/ + 이 → [지]', ko: '/ㄷ/ + 이 → [지]' } },
+  { rule: 'palatalization', word: '해돋이', pron: '해도지', rom: 'haedoji',
+    meaning: { zh: '日出', en: 'Sunrise', ko: '해돋이' },
+    note: { zh: '/ㄷ/ + 이 ⇒ [지]（해도지）', en: '/ㄷ/ + 이 → [지]', ko: '/ㄷ/ + 이 → [지]' } },
+  { rule: 'palatalization', word: '굳이', pron: '구지', rom: 'guji',
+    meaning: { zh: '偏偏、特意', en: 'Intentionally', ko: '굳이' },
+    note: { zh: '/ㄷ/ + 이 ⇒ [지]（구지）', en: '/ㄷ/ + 이 → [지]', ko: '/ㄷ/ + 이 → [지]' } },
+  { rule: 'palatalization', word: '여닫이', pron: '여다지', rom: 'yeodaji',
+    meaning: { zh: '開合門', en: 'Hinged door', ko: '여닫이' },
+    note: { zh: '/ㄷ/ + 이 ⇒ [지]（여다지）', en: '/ㄷ/ + 이 → [지]', ko: '/ㄷ/ + 이 → [지]' } },
+  { rule: 'palatalization', word: '같이', pron: '가치', rom: 'gachi',
+    meaning: { zh: '一起', en: 'Together', ko: '같이' },
+    note: { zh: '/ㅌ/ + 이 ⇒ [치]（가치）', en: '/ㅌ/ + 이 → [치]', ko: '/ㅌ/ + 이 → [치]' } },
+  { rule: 'palatalization', word: '끝이', pron: '끄치', rom: 'kkeuchi',
+    meaning: { zh: '結尾（主格）', en: 'End (subject)', ko: '끝이' },
+    note: { zh: '/ㅌ/ + 이 ⇒ [치]（끄치）', en: '/ㅌ/ + 이 → [치]', ko: '/ㅌ/ + 이 → [치]' } },
+  { rule: 'palatalization', word: '밭이', pron: '바치', rom: 'bachi',
+    meaning: { zh: '田地（主格）', en: 'Field (subject)', ko: '밭이' },
+    note: { zh: '/ㅌ/ + 이 ⇒ [치]（바치）', en: '/ㅌ/ + 이 → [치]', ko: '/ㅌ/ + 이 → [치]' } },
+  { rule: 'palatalization', word: '햇볕이', pron: '핻뼈치', rom: 'haetppyeochi',
+    meaning: { zh: '陽光（主格）', en: 'Sunlight (subject)', ko: '햇볕이' },
+    note: { zh: '/ㅌ/ + 이 ⇒ [치]（핻뼈치 / 해뼈치）', en: '/ㅌ/ + 이 → [치]', ko: '/ㅌ/ + 이 → [치]' } },
+  { rule: 'palatalization', word: '낱낱이', pron: '난나치', rom: 'nannachi',
+    meaning: { zh: '逐一、詳細地', en: 'One by one / Thoroughly', ko: '낱낱이' },
+    note: { zh: '前鼻音化(난) + 後口蓋音化(치) ⇒ 난나치', en: 'Nasalization + /ㅌ/+이 → 난나치', ko: '비음화(난) + 구개음화(치) → 난나치' } },
+
+  // ⓹ 流音化、同化
+  { rule: 'liquidization', word: '진리', pron: '질리', rom: 'jilli',
+    meaning: { zh: '真理', en: 'Truth', ko: '진리' },
+    note: { zh: '/ㄴ/ + /ㄹ/ ⇒ [ㄹ][ㄹ]（질리）', en: '/ㄴ/ + /ㄹ/ → [ㄹ][ㄹ]', ko: '/ㄴ/ + /ㄹ/ → [ㄹ][ㄹ]' } },
+  { rule: 'liquidization', word: '연락', pron: '열락', rom: 'yeollak',
+    meaning: { zh: '聯絡', en: 'Contact', ko: '연락' },
+    note: { zh: '/ㄴ/ + /ㄹ/ ⇒ [ㄹ][ㄹ]（열락）', en: '/ㄴ/ + /ㄹ/ → [ㄹ][ㄹ]', ko: '/ㄴ/ + /ㄹ/ → [ㄹ][ㄹ]' } },
+  { rule: 'liquidization', word: '신라', pron: '실라', rom: 'silla',
+    meaning: { zh: '新羅', en: 'Silla', ko: '신라' },
+    note: { zh: '/ㄴ/ + /ㄹ/ ⇒ [ㄹ][ㄹ]（실라）', en: '/ㄴ/ + /ㄹ/ → [ㄹ][ㄹ]', ko: '/ㄴ/ + /ㄹ/ → [ㄹ][ㄹ]' } },
+  { rule: 'liquidization', word: '신림동', pron: '실림동', rom: 'sillimdong',
+    meaning: { zh: '新林洞', en: 'Sillim-dong', ko: '신림동' },
+    note: { zh: '/ㄴ/ + /ㄹ/ ⇒ [ㄹ][ㄹ]（실림동）', en: '/ㄴ/ + /ㄹ/ → [ㄹ][ㄹ]', ko: '/ㄴ/ + /ㄹ/ → [ㄹ][ㄹ]' } },
+  { rule: 'liquidization', word: '편리', pron: '펼리', rom: 'pyeolli',
+    meaning: { zh: '便利', en: 'Convenient', ko: '편리' },
+    note: { zh: '/ㄴ/ + /ㄹ/ ⇒ [ㄹ][ㄹ]（펼리）', en: '/ㄴ/ + /ㄹ/ → [ㄹ][ㄹ]', ko: '/ㄴ/ + /ㄹ/ → [ㄹ][ㄹ]' } },
+  { rule: 'liquidization', word: '설날', pron: '설랄', rom: 'seollal',
+    meaning: { zh: '春節、過年', en: 'Lunar New Year', ko: '설날' },
+    note: { zh: '/ㄹ/ + /ㄴ/ ⇒ [ㄹ][ㄹ]（설랄）', en: '/ㄹ/ + /ㄴ/ → [ㄹ][ㄹ]', ko: '/ㄹ/ + /ㄴ/ → [ㄹ][ㄹ]' } },
+
+  // ⓺ 鼻音化
+  { rule: 'nasalization', word: '밥맛', pron: '밤맛', rom: 'bammat',
+    meaning: { zh: '胃口、飯味', en: 'Appetite', ko: '밥맛' },
+    note: { zh: '/ㅂ/ + /ㅁ/ ⇒ [ㅁ]（밤맛）', en: '/ㅂ/ + /ㅁ/ → [ㅁ]', ko: '/ㅂ/ + /ㅁ/ → [ㅁ]' } },
+  { rule: 'nasalization', word: '잡는', pron: '잠는', rom: 'jamneun',
+    meaning: { zh: '抓住的', en: 'Catching', ko: '잡는' },
+    note: { zh: '/ㅂ/ + /ㄴ/ ⇒ [ㅁ]（잠는）', en: '/ㅂ/ + /ㄴ/ → [ㅁ]', ko: '/ㅂ/ + /ㄴ/ → [ㅁ]' } },
+  { rule: 'nasalization', word: '앞마당', pron: '암마당', rom: 'ammadang',
+    meaning: { zh: '前院', en: 'Front yard', ko: '앞마당' },
+    note: { zh: 'ㅍ 代表音 /ㅂ/ + /ㅁ/ ⇒ [ㅁ]（암마당）', en: '/ㅂ/ + /ㅁ/ → [ㅁ]', ko: 'ㅍ(/ㅂ/) + /ㅁ/ → [ㅁ]' } },
+  { rule: 'nasalization', word: '입니다', pron: '임니다', rom: 'imnida',
+    meaning: { zh: '是（敬語）', en: 'Is / Am / Are', ko: '입니다' },
+    note: { zh: '/ㅂ/ + /ㄴ/ ⇒ [ㅁ]（임니다）', en: '/ㅂ/ + /ㄴ/ → [ㅁ]', ko: '/ㅂ/ + /ㄴ/ → [ㅁ]' } },
+  { rule: 'nasalization', word: '낮마다', pron: '난마다', rom: 'nanmada',
+    meaning: { zh: '每天白天', en: 'Every daytime', ko: '낮마다' },
+    note: { zh: 'ㅈ 代表音 /ㄷ/ + /ㅁ/ ⇒ [ㄴ]（난마다）', en: '/ㄷ/ + /ㅁ/ → [ㄴ]', ko: 'ㅈ(/ㄷ/) + /ㅁ/ → [ㄴ]' } },
+  { rule: 'nasalization', word: '꽃만', pron: '꼰만', rom: 'kkonman',
+    meaning: { zh: '只有花', en: 'Only flowers', ko: '꽃만' },
+    note: { zh: 'ㅊ 代表音 /ㄷ/ + /ㅁ/ ⇒ [ㄴ]（꼰만）', en: '/ㄷ/ + /ㅁ/ → [ㄴ]', ko: 'ㅊ(/ㄷ/) + /ㅁ/ → [ㄴ]' } },
+  { rule: 'nasalization', word: '끝내', pron: '끈내', rom: 'kkeunnae',
+    meaning: { zh: '終究、到底', en: 'In the end', ko: '끝내' },
+    note: { zh: 'ㅌ 代表音 /ㄷ/ + /ㄴ/ ⇒ [ㄴ]（끈내）', en: '/ㄷ/ + /ㄴ/ → [ㄴ]', ko: 'ㅌ(/ㄷ/) + /ㄴ/ → [ㄴ]' } },
+  { rule: 'nasalization', word: '찾니', pron: '찬니', rom: 'channi',
+    meaning: { zh: '在找嗎？', en: 'Are you looking for?', ko: '찾니' },
+    note: { zh: '/ㄷ/ + /ㄴ/ ⇒ [ㄴ]（찬니）', en: '/ㄷ/ + /ㄴ/ → [ㄴ]', ko: '/ㄷ/ + /ㄴ/ → [ㄴ]' } },
+  { rule: 'nasalization', word: '국물', pron: '궁물', rom: 'gungmul',
+    meaning: { zh: '湯汁', en: 'Broth / Soup', ko: '국물' },
+    note: { zh: '/ㄱ/ + /ㅁ/ ⇒ [ㅇ]（궁물）', en: '/ㄱ/ + /ㅁ/ → [ㅇ]', ko: '/ㄱ/ + /ㅁ/ → [ㅇ]' } },
+  { rule: 'nasalization', word: '한국말', pron: '한궁말', rom: 'hangungmal',
+    meaning: { zh: '韓文、韓國話', en: 'Korean language', ko: '한국말' },
+    note: { zh: '/ㄱ/ + /ㅁ/ ⇒ [ㅇ]（한궁말）', en: '/ㄱ/ + /ㅁ/ → [ㅇ]', ko: '/ㄱ/ + /ㅁ/ → [ㅇ]' } },
+  { rule: 'nasalization', word: '백년', pron: '뱅년', rom: 'baengnyeon',
+    meaning: { zh: '百年', en: '100 years', ko: '백년' },
+    note: { zh: '/ㄱ/ + /ㄴ/ ⇒ [ㅇ]（뱅년）', en: '/ㄱ/ + /ㄴ/ → [ㅇ]', ko: '/ㄱ/ + /ㄴ/ → [ㅇ]' } },
+  { rule: 'nasalization', word: '작년', pron: '장년', rom: 'jangnyeon',
+    meaning: { zh: '去年', en: 'Last year', ko: '작년' },
+    note: { zh: '/ㄱ/ + /ㄴ/ ⇒ [ㅇ]（장년）', en: '/ㄱ/ + /ㄴ/ → [ㅇ]', ko: '/ㄱ/ + /ㄴ/ → [ㅇ]' } },
+  { rule: 'nasalization', word: '음력', pron: '음녁', rom: 'eumnyeok',
+    meaning: { zh: '農曆', en: 'Lunar calendar', ko: '음력' },
+    note: { zh: '/ㅁ/ + /ㄹ/ ⇒ [ㄴ]（음녁）', en: '/ㅁ/ + /ㄹ/ → [ㄴ]', ko: '/ㅁ/ + /ㄹ/ → [ㄴ]' } },
+  { rule: 'nasalization', word: '종로', pron: '종노', rom: 'jongno',
+    meaning: { zh: '鐘路', en: 'Jongno', ko: '종로' },
+    note: { zh: '/ㅇ/ + /ㄹ/ ⇒ [ㄴ]（종노）', en: '/ㅇ/ + /ㄹ/ → [ㄴ]', ko: '/ㅇ/ + /ㄹ/ → [ㄴ]' } },
+  { rule: 'nasalization', word: '대통령', pron: '대통녕', rom: 'daetongnyeong',
+    meaning: { zh: '總統', en: 'President', ko: '대통령' },
+    note: { zh: '/ㅇ/ + /ㄹ/ ⇒ [ㄴ]（대통녕）', en: '/ㅇ/ + /ㄹ/ → [ㄴ]', ko: '/ㅇ/ + /ㄹ/ → [ㄴ]' } },
+  { rule: 'nasalization', word: '강릉', pron: '강능', rom: 'gangneung',
+    meaning: { zh: '江陵', en: 'Gangneung', ko: '강릉' },
+    note: { zh: '/ㅇ/ + /ㄹ/ ⇒ [ㄴ]（강능）', en: '/ㅇ/ + /ㄹ/ → [ㄴ]', ko: '/ㅇ/ + /ㄹ/ → [ㄴ]' } },
+  { rule: 'nasalization', word: '국립', pron: '궁닙', rom: 'gungnip',
+    meaning: { zh: '國立', en: 'National', ko: '국립' },
+    note: { zh: '/ㄱ/ + /ㄹ/ ⇒ [ㅇ]+[ㄴ]（궁닙）', en: '/ㄱ/ + /ㄹ/ → [ㅇ]+[ㄴ]', ko: '/ㄱ/ + /ㄹ/ → [ㅇ]+[ㄴ]' } },
+  { rule: 'nasalization', word: '박람회', pron: '방남회', rom: 'bangnamhoe',
+    meaning: { zh: '博覽會', en: 'Expo / Fair', ko: '박람회' },
+    note: { zh: '/ㄱ/ + /ㄹ/ ⇒ [ㅇ]+[ㄴ]（방남회）', en: '/ㄱ/ + /ㄹ/ → [ㅇ]+[ㄴ]', ko: '/ㄱ/ + /ㄹ/ → [ㅇ]+[ㄴ]' } },
+  { rule: 'nasalization', word: '식료품', pron: '싱뇨품', rom: 'singnyopum',
+    meaning: { zh: '食品、雜貨', en: 'Groceries', ko: '식료품' },
+    note: { zh: '/ㄱ/ + /ㄹ/ ⇒ [ㅇ]+[ㄴ]（싱뇨품）', en: '/ㄱ/ + /ㄹ/ → [ㅇ]+[ㄴ]', ko: '/ㄱ/ + /ㄹ/ → [ㅇ]+[ㄴ]' } },
+  { rule: 'nasalization', word: '격려', pron: '경녀', rom: 'gyeongnyeo',
+    meaning: { zh: '激勵、鼓勵', en: 'Encouragement', ko: '격려' },
+    note: { zh: '/ㄱ/ + /ㄹ/ ⇒ [ㅇ]+[ㄴ]（경녀）', en: '/ㄱ/ + /ㄹ/ → [ㅇ]+[ㄴ]', ko: '/ㄱ/ + /ㄹ/ → [ㅇ]+[ㄴ]' } },
+
+  // ⓻ ㅎ的脫落與弱化
+  { rule: 'h_weakening', word: '좋아요', pron: '조아요', rom: 'joayo',
+    meaning: { zh: '很好、喜歡', en: 'Good / Like', ko: '좋아요' },
+    note: { zh: '收尾音 ㅎ 遇到母音 ㅇ，ㅎ 脫落 → 조아요', en: 'Final ㅎ drops before vowel', ko: '받침 ㅎ + 모음 → 탈락' } },
+  { rule: 'h_weakening', word: '많아요', pron: '마나요', rom: 'manayo',
+    meaning: { zh: '很多', en: 'Many / A lot', ko: '많아요' },
+    note: { zh: '雙收尾音 ㄶ 的 ㅎ 脫落，ㄴ 連音 → 마나요', en: 'ㅎ drops, ㄴ links → 마나요', ko: 'ㄶ의 ㅎ 탈락 후 ㄴ 연음' } },
+  { rule: 'h_weakening', word: '전화', pron: '저놔', rom: 'jeonwa',
+    meaning: { zh: '電話', en: 'Phone', ko: '전화' },
+    note: { zh: 'ㅎ 在有聲音 ㄴ 後弱化脫落 → 저놔', en: 'ㅎ weakens after ㄴ → 저놔', ko: '유성음 뒤 ㅎ 약화·탈락' } },
+  { rule: 'h_weakening', word: '결혼', pron: '겨론', rom: 'gyeoron',
+    meaning: { zh: '結婚', en: 'Marriage', ko: '결혼' },
+    note: { zh: 'ㅎ 在 ㄹ 後弱化，ㄹ 連音 → 겨론', en: 'ㅎ weakens after ㄹ → 겨론', ko: '받침 ㄹ 뒤 ㅎ 약화' } },
+  { rule: 'h_weakening', word: '은행', pron: '으냉', rom: 'eunaeng',
+    meaning: { zh: '銀行', en: 'Bank', ko: '은행' },
+    note: { zh: 'ㅎ 在 ㄴ 後弱化，ㄴ 連音 → 으냉', en: 'ㅎ weakens after ㄴ → 으냉', ko: '받침 ㄴ 뒤 ㅎ 약화' } },
+  { rule: 'h_weakening', word: '괜찮아요', pron: '괜차나요', rom: 'gwaenchanayo',
+    meaning: { zh: '沒關係', en: "It's okay", ko: '괜찮아요' },
+    note: { zh: '雙收尾音 ㄶ 的 ㅎ 脫落，ㄴ 連音 → 괜차나요', en: 'ㅎ drops, ㄴ links → 괜차나요', ko: 'ㄶ의 ㅎ 탈락 후 ㄴ 연음' } }
+];
