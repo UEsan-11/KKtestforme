@@ -1720,17 +1720,16 @@
       }
     }
 
-    function speakKorean(text) {
+   function speakKorean(text) {
       if (!('speechSynthesis' in window) || !text) return;
-      if (!bestKoreanVoice) loadKoreanVoice();
 
-      if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
-        window.speechSynthesis.cancel();
+      window.speechSynthesis.cancel();
+      if (window.speechSynthesis.paused) {
+        window.speechSynthesis.resume();
       }
 
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = 'ko-KR';
-      if (bestKoreanVoice) utter.voice = bestKoreanVoice;
       utter.rate = 0.9;
       utter.pitch = 1.0;
       window.speechSynthesis.speak(utter);
