@@ -4,8 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>韓文 40 音・發音規則・單字背誦・拼音查詢</title>
-  <meta name="referrer" content="no-referrer" />
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=4" />
 </head>
 <body>
   <div class="app">
@@ -260,12 +259,12 @@
 
   </div>
 
-  <!-- 依相依順序載入各功能模組（資料與邏輯完全分離） -->
-  <script src="speech.js"></script>
-  <script src="hangul-data.js"></script>
-  <script src="rules.js"></script>
-  <script src="vocab.js"></script>
-  <script src="i18n.js"></script>
-  <script src="app.js"></script>
+  <!-- 依相依順序載入各模組（附上版本參數避免 Safari 讀到舊快取） -->
+  <script src="speech.js?v=4"></script>
+  <script src="hangul-data.js?v=4"></script>
+  <script src="rules.js?v=4"></script>
+  <script src="vocab.js?v=4"></script>
+  <script src="i18n.js?v=4"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>
