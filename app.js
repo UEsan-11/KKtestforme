@@ -17,7 +17,7 @@ let currentLang = localStorage.getItem('hangul_quiz_lang') || 'zh';
 if (!I18N[currentLang]) currentLang = 'zh';
 
 let currentTab = 'hangul'; // 'hangul' | 'rules' | 'vocab' | 'lookup'
-let quizMode = 'typing';   // 'typing' | 'self' | 'type_ko'
+let quizMode = 'typing';   // 'typing' | 'self' | 'type_ko' | 'listen_ko'
 let questions = [];
 let currentIndex = 0;
 let correctCount = 0;
@@ -50,6 +50,7 @@ const vocabSelect = document.getElementById('vocabSelect');
 const countInput = document.getElementById('countInput');
 const autoSpeakCheck = document.getElementById('autoSpeakCheck');
 const modeTypeKoBtn = document.getElementById('modeTypeKoBtn');
+const modeListenKoBtn = document.getElementById('modeListenKoBtn');
 
 const progressText = document.getElementById('progressText');
 const liveScoreText = document.getElementById('liveScoreText');
@@ -168,6 +169,10 @@ function updateQuizHints() {
       document.getElementById('tQuestionHint').textContent = dict.questionHintTypeKo;
       answerInput.placeholder = dict.inputPlaceholderTypeKo;
       answerInput.setAttribute('lang', 'ko');
+    } else if (quizMode === 'listen_ko') {
+      document.getElementById('tQuestionHint').textContent = dict.questionHintListenKo;
+      answerInput.placeholder = dict.inputPlaceholderTypeKo;
+      answerInput.setAttribute('lang', 'ko');
     } else {
       document.getElementById('tQuestionHint').textContent = dict.questionHintHangul;
       answerInput.placeholder = dict.inputPlaceholderHangul;
@@ -226,17 +231,22 @@ function applyTabUI() {
   if (currentTab === 'hangul') {
     hangulPoolGroup.style.display = 'block';
     modeTypeKoBtn.style.display = 'block';
+    modeTypeKoBtn.classList.remove('full-span');
+    modeListenKoBtn.style.display = 'block';
     document.getElementById('tTitle').textContent = dict.titleHangul;
     document.getElementById('tSubtitle').textContent = dict.subtitleHangul;
     document.getElementById('tModeTypingSub').textContent = dict.modeTypingSubHangul;
     document.getElementById('tModeSelfSub').textContent = dict.modeSelfSub;
     document.getElementById('tModeTypeKo').textContent = dict.modeTypeKo;
     document.getElementById('tModeTypeKoSub').textContent = dict.modeTypeKoSub;
+    document.getElementById('tModeListenKo').textContent = dict.modeListenKo;
+    document.getElementById('tModeListenKoSub').textContent = dict.modeListenKoSub;
   } else if (currentTab === 'rules') {
     rulesPoolGroup.style.display = 'block';
     rulesGuideWrapper.style.display = 'block';
     modeTypeKoBtn.style.display = 'none';
-    if (quizMode === 'type_ko') selectMode('typing');
+    modeListenKoBtn.style.display = 'none';
+    if (quizMode === 'type_ko' || quizMode === 'listen_ko') selectMode('typing');
     document.getElementById('tTitle').textContent = dict.titleRules;
     document.getElementById('tSubtitle').textContent = dict.subtitleRules;
     document.getElementById('tModeTypingSub').textContent = dict.modeTypingSubRules;
@@ -245,6 +255,9 @@ function applyTabUI() {
     vocabPoolGroup.style.display = 'block';
     vocabGuideWrapper.style.display = 'block';
     modeTypeKoBtn.style.display = 'block';
+    modeTypeKoBtn.classList.add('full-span');
+    modeListenKoBtn.style.display = 'none';
+    if (quizMode === 'listen_ko') selectMode('typing');
     document.getElementById('tTitle').textContent = dict.titleVocab;
     document.getElementById('tSubtitle').textContent = dict.subtitleVocab;
     document.getElementById('tModeTypingSub').textContent = dict.modeTypingSubVocab;
@@ -468,6 +481,10 @@ function renderQuestion() {
       qRomDisplay.style.display = 'block';
       qRomDisplay.textContent = q.romanization;
       if (autoSpeakCheck.checked) speakKorean(q.combined);
+    } else if (quizMode === 'listen_ko') {
+      hangulListenView.style.display = 'block';
+      qRomDisplay.style.display = 'none'; // 先隱藏羅馬拼音，作答後才顯示
+      if (autoSpeakCheck.checked) speakKorean(q.combined);
     } else {
       hangulQuestionView.style.display = 'block';
       qConsonant.textContent = q.consonant.char;
@@ -499,7 +516,7 @@ function renderQuestion() {
   nextBtn.style.display = 'none';
   selfGradeBtns.style.display = 'none';
 
-  if (quizMode === 'typing' || quizMode === 'type_ko') {
+  if (quizMode === 'typing' || quizMode === 'type_ko' || quizMode === 'listen_ko') {
     typingArea.style.display = 'flex';
     selfRevealArea.style.display = 'none';
     answerInput.value = '';
@@ -516,7 +533,7 @@ function renderQuestion() {
 function populateAnswerBox(q) {
   if (q.kind === 'hangul') {
     resultChar.textContent = q.combined;
-    resultRom.textContent = quizMode === 'type_ko'
+    resultRom.textContent = (quizMode === 'type_ko' || quizMode === 'listen_ko')
       ? `${q.consonant.char} + ${q.vowel.char} (${q.romanization})`
       : q.romanization;
     ruleExplainBox.style.display = 'none';
@@ -552,7 +569,7 @@ function checkTypingAnswer(skipped = false) {
   let isCorrect = false;
   if (!skipped && normalized) {
     if (q.kind === 'hangul') {
-      isCorrect = quizMode === 'type_ko'
+      isCorrect = (quizMode === 'type_ko' || quizMode === 'listen_ko')
         ? cleanInput === q.combined
         : normalized === q.romanization.toLowerCase();
     } else if (q.kind === 'rule') {
@@ -860,7 +877,7 @@ document.addEventListener('keydown', (e) => {
   if (e.isComposing || e.keyCode === 229) return;
   if (e.key !== 'Enter') return;
   if (!quizScreen.classList.contains('active')) return;
-  if (quizMode !== 'typing' && quizMode !== 'type_ko') return;
+  if (quizMode !== 'typing' && quizMode !== 'type_ko' && quizMode !== 'listen_ko') return;
   e.preventDefault();
   if (!isAnswered) checkTypingAnswer(false);
   else goNext();
