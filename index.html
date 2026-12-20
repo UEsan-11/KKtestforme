@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>韓文 40 音・發音規則・單字背誦・拼音查詢</title>
-  <link rel="stylesheet" href="style.css?v=4" />
+  <link rel="stylesheet" href="style.css?v=6" />
 </head>
+
 <body>
   <div class="app">
 
@@ -51,6 +53,80 @@
           <div class="guide-box" id="vocabGuideBox"></div>
         </div>
 
+        <!-- Tab 3 專用：新增 / 匯入自訂單字庫 -->
+        <div id="vocabImportWrapper" style="display: none;">
+          <button type="button" class="guide-toggle import-toggle" id="vocabImportToggleBtn">
+            <span id="tVocabImportToggle"></span>
+            <span id="vocabImportArrow">▼</span>
+          </button>
+          <div class="guide-box import-box" id="vocabImportBox">
+            <div class="subtab-bar" role="tablist">
+              <button type="button" class="subtab-btn active" data-subtab="single" id="subtabSingle"></button>
+              <button type="button" class="subtab-btn" data-subtab="bulk" id="subtabBulk"></button>
+            </div>
+
+            <!-- 單筆新增 -->
+            <div id="importSinglePane" class="import-pane">
+              <div class="mini-field">
+                <label for="addVocabCatSelect" id="tAddCatLabel"></label>
+                <select id="addVocabCatSelect"></select>
+                <input type="text" id="addVocabNewCatInput" class="mini-input"
+                  style="display: none; margin-top: 6px;" />
+              </div>
+              <div class="mini-grid-2">
+                <div class="mini-field">
+                  <label for="addVocabWordInput" id="tAddWordLabel"></label>
+                  <input type="text" id="addVocabWordInput" class="mini-input" lang="ko" autocomplete="off" />
+                </div>
+                <div class="mini-field">
+                  <label for="addVocabZhInput" id="tAddZhLabel"></label>
+                  <input type="text" id="addVocabZhInput" class="mini-input" autocomplete="off" />
+                </div>
+              </div>
+              <div class="mini-grid-2">
+                <div class="mini-field">
+                  <label for="addVocabRomInput" id="tAddRomLabel"></label>
+                  <input type="text" id="addVocabRomInput" class="mini-input" autocomplete="off" autocapitalize="off" />
+                </div>
+                <div class="mini-field">
+                  <label for="addVocabEnInput" id="tAddEnLabel"></label>
+                  <input type="text" id="addVocabEnInput" class="mini-input" autocomplete="off" />
+                </div>
+              </div>
+              <button type="button" class="btn btn-blue btn-sm" id="addVocabSubmitBtn"></button>
+            </div>
+
+            <!-- 批次匯入 -->
+            <div id="importBulkPane" class="import-pane" style="display: none;">
+              <div class="mini-field">
+                <label for="bulkVocabCatSelect" id="tBulkCatLabel"></label>
+                <select id="bulkVocabCatSelect"></select>
+                <input type="text" id="bulkVocabNewCatInput" class="mini-input"
+                  style="display: none; margin-top: 6px;" />
+              </div>
+              <div class="import-hint" id="tBulkFormatHint"></div>
+              <textarea id="bulkVocabInput" class="bulk-textarea" autocomplete="off" spellcheck="false"></textarea>
+              <div class="btn-row" style="margin-top: 8px;">
+                <input type="file" id="bulkFileInput" accept=".csv,.txt,.json" style="display: none;" />
+                <button type="button" class="btn btn-ghost btn-sm" id="bulkFileBtn"></button>
+                <button type="button" class="btn btn-blue btn-sm" id="bulkImportBtn"></button>
+              </div>
+            </div>
+
+            <div id="vocabImportStatus" class="import-status" style="display: none;"></div>
+
+            <!-- 管理與匯出備份 -->
+            <div class="import-manage">
+              <p class="import-manage-note" id="tImportManageNote"></p>
+              <div class="manage-btn-row">
+                <button type="button" class="mini-action-btn" id="exportVocabJsBtn"></button>
+                <button type="button" class="mini-action-btn" id="exportCustomCsvBtn"></button>
+                <button type="button" class="mini-action-btn danger" id="clearCustomVocabBtn"></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- Tab 1: 40 音範圍 -->
         <div class="form-group" id="hangulPoolGroup">
           <label for="poolSelect" id="tPoolLabel"></label>
@@ -67,10 +143,18 @@
           <select id="ruleSelect"></select>
         </div>
 
-        <!-- Tab 3: 單字主題範圍 -->
+        <!-- Tab 3: 單字主題範圍（支援複選） -->
         <div class="form-group" id="vocabPoolGroup" style="display: none;">
-          <label for="vocabSelect" id="tVocabLabel"></label>
-          <select id="vocabSelect"></select>
+          <div class="topic-header">
+            <label id="tVocabLabel" style="margin-bottom: 0;"></label>
+            <div class="topic-quick-actions">
+              <button type="button" class="topic-action-btn" id="vocabSelectAllBtn"></button>
+              <button type="button" class="topic-action-btn" id="vocabClearAllBtn"></button>
+            </div>
+          </div>
+          <div id="vocabTopicGrid" class="topic-grid"></div>
+          <div id="vocabSelectedSummary" class="selected-summary"></div>
+          <div id="vocabSelectWarning" class="inline-warning" style="display: none;"></div>
         </div>
 
         <div class="form-group">
@@ -149,15 +233,8 @@
         </div>
 
         <div id="typingArea" class="input-row">
-          <input
-            type="text"
-            id="answerInput"
-            class="answer-input"
-            autocomplete="off"
-            autocorrect="off"
-            autocapitalize="off"
-            spellcheck="false"
-          />
+          <input type="text" id="answerInput" class="answer-input" autocomplete="off" autocorrect="off"
+            autocapitalize="off" spellcheck="false" />
           <div class="btn-row">
             <button type="button" class="btn btn-ghost" id="dontKnowBtn"></button>
             <button type="button" class="btn btn-blue" id="submitBtn"></button>
@@ -223,14 +300,8 @@
         <p class="subtitle" id="tLookupSubtitle"></p>
 
         <div class="lookup-input-wrap">
-          <textarea
-            id="lookupInput"
-            class="lookup-textarea"
-            lang="ko"
-            autocomplete="off"
-            autocorrect="off"
-            spellcheck="false"
-          ></textarea>
+          <textarea id="lookupInput" class="lookup-textarea" lang="ko" autocomplete="off" autocorrect="off"
+            spellcheck="false"></textarea>
         </div>
 
         <div class="example-chips" id="exampleChips">
@@ -253,7 +324,8 @@
             <div id="lookupRulesBadges" style="margin-bottom: 10px;"></div>
             <div style="display:flex; justify-content:center; gap:8px;">
               <button type="button" class="speak-btn" id="lookupSpeakBtn" style="margin-bottom:0;"></button>
-              <button type="button" class="speak-btn" id="lookupClearBtn" style="margin-bottom:0; color:#fca5a5;"></button>
+              <button type="button" class="speak-btn" id="lookupClearBtn"
+                style="margin-bottom:0; color:#fca5a5;"></button>
             </div>
             <div class="jamo-breakdown" id="jamoBreakdown"></div>
           </div>
@@ -268,7 +340,8 @@
   <script src="hangul-data.js?v=4"></script>
   <script src="rules.js?v=4"></script>
   <script src="vocab.js?v=5"></script>
-  <script src="i18n.js?v=5"></script>
-  <script src="app.js?v=5"></script>
+  <script src="i18n.js?v=6"></script>
+  <script src="app.js?v=6"></script>
 </body>
+
 </html>
