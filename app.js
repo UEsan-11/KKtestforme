@@ -250,9 +250,15 @@ const qConsonant = document.getElementById('qConsonant');
 const qVowel = document.getElementById('qVowel');
 const qRomDisplay = document.getElementById('qRomDisplay');
 const qListenBtn = document.getElementById('qListenBtn');
+const desktopAudioBar = document.getElementById('desktopAudioBar');
+const desktopVoiceSelect = document.getElementById('desktopVoiceSelect');
+const desktopRateSelect = document.getElementById('desktopRateSelect');
+const desktopVoiceWarn = document.getElementById('desktopVoiceWarn');
+
 const qFormBadge = document.getElementById('qFormBadge');
 const qWord = document.getElementById('qWord');
 const qMeaning = document.getElementById('qMeaning');
+const qBaseSpeakBtn = document.getElementById('qBaseSpeakBtn');
 
 const typingArea = document.getElementById('typingArea');
 const answerInput = document.getElementById('answerInput');
@@ -270,6 +276,7 @@ const ruleExplainBox = document.getElementById('ruleExplainBox');
 const ruleBadge = document.getElementById('ruleBadge');
 const ruleNote = document.getElementById('ruleNote');
 const userWrongNote = document.getElementById('userWrongNote');
+const speakBaseBtn = document.getElementById('speakBaseBtn');
 const speakBtn = document.getElementById('speakBtn');
 const nextBtn = document.getElementById('nextBtn');
 const selfGradeBtns = document.getElementById('selfGradeBtns');
@@ -283,6 +290,57 @@ const lookupRulesBadges = document.getElementById('lookupRulesBadges');
 const jamoBreakdown = document.getElementById('jamoBreakdown');
 
 function t() { return I18N[currentLang]; }
+
+function renderDesktopAudioBar() {
+  if (typeof getDesktopAudioState !== 'function') return;
+  const dict = t();
+  const state = getDesktopAudioState();
+  if (state.isMobile || !state.hasSpeech) {
+    desktopAudioBar.style.display = 'none';
+    desktopVoiceWarn.style.display = 'none';
+    return;
+  }
+
+  desktopAudioBar.style.display = 'flex';
+  document.getElementById('tDesktopVoiceLabel').textContent = dict.desktopVoiceLabel;
+
+  const opts = [];
+  if (state.voices.length === 0) {
+    opts.push(`<option value="auto">${escapeHtml(dict.desktopNoKoVoice)}</option>`);
+    desktopVoiceWarn.textContent = dict.desktopVoiceWarnText;
+    desktopVoiceWarn.style.display = 'block';
+  } else {
+    const autoLabel = state.activeVoice
+      ? `${dict.desktopVoiceAuto} (${state.activeVoice.name})`
+      : dict.desktopVoiceAuto;
+    opts.push(`<option value="auto">${escapeHtml(autoLabel)}</option>`);
+    state.voices.forEach(v => {
+      const id = v.voiceURI || v.name;
+      const label = `${v.name} [${v.lang}]`;
+      opts.push(`<option value="${escapeHtml(id)}">${escapeHtml(label)}</option>`);
+    });
+    desktopVoiceWarn.style.display = 'none';
+  }
+
+  desktopVoiceSelect.innerHTML = opts.join('');
+  const validPref = state.selectedPref !== 'auto' &&
+    state.voices.some(v => (v.voiceURI || v.name) === state.selectedPref);
+  desktopVoiceSelect.value = validPref ? state.selectedPref : 'auto';
+  desktopRateSelect.value = String(state.rate);
+  if (!desktopRateSelect.value) desktopRateSelect.value = '0.9';
+}
+
+function updateFeedbackSpeakButtons(q) {
+  const dict = t();
+  if (q && q.kind === 'rule' && q.rule === 'conjugation' && q.answer) {
+    speakBaseBtn.textContent = dict.speakBaseWord(q.word);
+    speakBaseBtn.style.display = 'inline-block';
+    speakBtn.textContent = dict.speakConjWord(q.answer);
+  } else {
+    speakBaseBtn.style.display = 'none';
+    speakBtn.textContent = dict.speakBtn;
+  }
+}
 
 function getRuleLabel(ruleId) {
   const found = RULE_CATEGORIES.find(r => r.id === ruleId);
@@ -396,13 +454,20 @@ function renderCore5Guide() {
   const list = CORE_5_GUIDE[currentLang] || CORE_5_GUIDE.zh || [];
   guideBox.innerHTML = list.map(item => `
     <div class="guide-item">
-      <h3>${item.title}</h3>
-      <div class="guide-formula">${item.formula}</div>
+      <h3>${escapeHtml(item.title)}</h3>
+      <div class="guide-formula">${escapeHtml(item.formula)}</div>
       <div class="guide-examples">
-        ${item.examples.map(ex => `<span>${ex}</span>`).join('')}
+        ${item.examples.map(ex => {
+          const speakWord = String(ex).split('[')[0].replace(/^-/, '').trim();
+          return `<button type="button" class="guide-ex-btn" data-speak="${escapeHtml(speakWord)}">${escapeHtml(ex)} 🔊</button>`;
+        }).join('')}
       </div>
     </div>
   `).join('');
+
+  guideBox.querySelectorAll('.guide-ex-btn').forEach(btn => {
+    btn.addEventListener('click', () => speakKorean(btn.dataset.speak));
+  });
 }
 
 function renderConjugationGuide() {
@@ -431,6 +496,7 @@ function renderConjugationGuide() {
         <div class="conj-card-top">
           <div class="conj-card-badges">
             <span class="conj-base">${escapeHtml(it.base)}</span>
+            <button type="button" class="mini-speak conj-base-speak" data-speak="${escapeHtml(it.base)}">${escapeHtml(dict.conjBaseSpeakShort)}</button>
             <span class="pos-badge ${posCls}">${escapeHtml(getPosLabel(it.pos))}</span>
             <span class="lesson-badge">${escapeHtml(lessonText)}</span>
           </div>
@@ -1108,6 +1174,7 @@ function applyLanguage(lang) {
   document.documentElement.lang = dict.htmlLang;
   document.title = dict.titleHangul;
   document.getElementById('testAudioBtn').textContent = dict.testAudio;
+  renderDesktopAudioBar();
 
   document.querySelectorAll('.lang-btn').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.lang === lang);
@@ -1211,8 +1278,13 @@ function applyLanguage(lang) {
         qFormBadge.style.display = 'inline-block';
         const formsText = q.allForms ? ` | ${dict.conjAllFormsLabel(q.allForms)}` : '';
         ruleNote.textContent = `${q.meaning[currentLang]}｜${q.note[currentLang]}${formsText}`;
+        if (quizMode !== 'listen_ko') {
+          qBaseSpeakBtn.textContent = dict.speakBaseWord(q.word);
+          qBaseSpeakBtn.style.display = 'inline-block';
+        }
       } else {
         qFormBadge.style.display = 'none';
+        qBaseSpeakBtn.style.display = 'none';
         ruleNote.textContent = quizMode === 'listen_ko'
           ? `${q.meaning[currentLang]}｜${q.note[currentLang]}`
           : q.note[currentLang];
@@ -1223,6 +1295,7 @@ function applyLanguage(lang) {
       ruleNote.textContent = q.meaning[currentLang];
     }
 
+    updateFeedbackSpeakButtons(q);
     if (lastFeedbackState) {
       if (lastFeedbackState.type === 'correct') statusTag.textContent = dict.statusCorrect;
       else if (lastFeedbackState.type === 'wrong') {
@@ -1382,6 +1455,7 @@ function renderQuestion() {
       hangulListenView.style.display = 'block';
       qRomDisplay.style.display = 'none';
       qFormBadge.style.display = 'none';
+      qBaseSpeakBtn.style.display = 'none';
       if (autoSpeakCheck.checked) speakKorean(getSpeakText(q));
     } else {
       ruleQuestionView.style.display = 'block';
@@ -1390,8 +1464,11 @@ function renderQuestion() {
         qFormBadge.textContent = `${getPosLabel(q.pos)} · ${bInfo.text}`;
         qFormBadge.className = 'q-form-badge' + (bInfo.isNeg ? ' neg' : '');
         qFormBadge.style.display = 'inline-block';
+        qBaseSpeakBtn.textContent = dict.speakBaseWord(q.word);
+        qBaseSpeakBtn.style.display = 'inline-block';
       } else {
         qFormBadge.style.display = 'none';
+        qBaseSpeakBtn.style.display = 'none';
       }
       qWord.textContent = q.word;
       qMeaning.textContent = q.meaning[currentLang];
@@ -1403,11 +1480,13 @@ function renderQuestion() {
       if (autoSpeakCheck.checked) speakKorean(q.word);
     } else if (quizMode === 'typing') {
       qFormBadge.style.display = 'none';
+      qBaseSpeakBtn.style.display = 'none';
       ruleQuestionView.style.display = 'block';
       qWord.textContent = q.meaning[currentLang];
       qMeaning.textContent = getVocabCatLabel(q.cat);
     } else {
       qFormBadge.style.display = 'none';
+      qBaseSpeakBtn.style.display = 'none';
       ruleQuestionView.style.display = 'block';
       qWord.textContent = q.word;
       qMeaning.textContent = getVocabCatLabel(q.cat);
@@ -1435,6 +1514,7 @@ function renderQuestion() {
 }
 
 function populateAnswerBox(q) {
+  updateFeedbackSpeakButtons(q);
   if (q.kind === 'hangul') {
     resultChar.textContent = q.combined;
     resultRom.textContent = (quizMode === 'type_ko' || quizMode === 'listen_ko')
@@ -1654,7 +1734,14 @@ function renderResultContent() {
       const targetDisplay = item.rule === 'conjugation' && item.answer
         ? `${escapeHtml(item.answer)}${item.answer !== item.pron ? ` [${escapeHtml(item.pron)}]` : ''}`
         : `[${escapeHtml(item.pron)}]`;
-      const targetAudio = item.rule === 'conjugation' && item.answer ? item.answer : item.word;
+      const isConj = item.rule === 'conjugation' && item.answer;
+      const targetAudio = isConj ? item.answer : item.word;
+      const btnsHtml = isConj
+        ? `<div class="wrong-actions">
+             <button type="button" class="mini-speak conj-base-speak" data-speak="${escapeHtml(item.word)}">${escapeHtml(dict.conjBaseSpeakShort)}</button>
+             <button type="button" class="mini-speak" data-speak="${escapeHtml(targetAudio)}">${escapeHtml(dict.conjAnswerSpeakShort)}</button>
+           </div>`
+        : `<button type="button" class="mini-speak" data-speak="${escapeHtml(targetAudio)}">${escapeHtml(dict.miniSpeak)}</button>`;
       row.innerHTML = `
         <div class="wrong-left">
           <div class="wrong-combined">${escapeHtml(item.word)}</div>
@@ -1664,9 +1751,11 @@ function renderResultContent() {
             <div class="yours">${escapeHtml(dict.yourAnswer(ansLabel))}</div>
           </div>
         </div>
-        <button type="button" class="mini-speak">${escapeHtml(dict.miniSpeak)}</button>
+        ${btnsHtml}
       `;
-      row.querySelector('.mini-speak').addEventListener('click', () => speakKorean(targetAudio));
+      row.querySelectorAll('.mini-speak').forEach(b => {
+        b.addEventListener('click', () => speakKorean(b.dataset.speak));
+      });
       wrongList.appendChild(row);
     });
   } else if (currentTab === 'vocab') {
@@ -1710,6 +1799,20 @@ function renderResultContent() {
 document.getElementById('testAudioBtn').addEventListener('click', () => {
   speakKorean('안녕하세요');
 });
+
+desktopVoiceSelect.addEventListener('change', () => {
+  setDesktopVoicePref(desktopVoiceSelect.value);
+  speakKorean('안녕하세요');
+});
+
+desktopRateSelect.addEventListener('change', () => {
+  setDesktopRatePref(desktopRateSelect.value);
+  speakKorean('안녕하세요');
+});
+
+if (typeof registerVoicesChangedCallback === 'function') {
+  registerVoicesChangedCallback(renderDesktopAudioBar);
+}
 
 document.querySelectorAll('.lang-btn').forEach(btn => {
   btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
@@ -1867,6 +1970,16 @@ nextBtn.addEventListener('click', goNext);
 qListenBtn.addEventListener('click', () => {
   const q = questions[currentIndex];
   if (q) speakKorean(getSpeakText(q));
+});
+
+qBaseSpeakBtn.addEventListener('click', () => {
+  const q = questions[currentIndex];
+  if (q && q.word) speakKorean(q.word);
+});
+
+speakBaseBtn.addEventListener('click', () => {
+  const q = questions[currentIndex];
+  if (q && q.word) speakKorean(q.word);
 });
 
 speakBtn.addEventListener('click', () => {

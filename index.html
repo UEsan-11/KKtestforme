@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>韓文 40 音・發音規則・單字背誦・拼音查詢</title>
-  <link rel="stylesheet" href="style.css?v=8" />
+  <link rel="stylesheet" href="style.css?v=9" />
 </head>
 <body>
   <div class="app">
@@ -18,6 +18,19 @@
         <button type="button" class="lang-btn" data-lang="ko">한국어</button>
       </div>
     </div>
+
+    <!-- 電腦版專用：韓語語音與語速選擇列（手機／平板自動隱藏） -->
+    <div class="desktop-audio-bar" id="desktopAudioBar" style="display: none;">
+      <span class="desktop-audio-label" id="tDesktopVoiceLabel"></span>
+      <select id="desktopVoiceSelect" class="desktop-audio-select" aria-label="Desktop Korean voice"></select>
+      <select id="desktopRateSelect" class="desktop-audio-rate" aria-label="Desktop speech rate">
+        <option value="0.75">0.75x</option>
+        <option value="0.85">0.85x</option>
+        <option value="0.9">0.9x</option>
+        <option value="1">1.0x</option>
+      </select>
+    </div>
+    <div class="desktop-voice-warn" id="desktopVoiceWarn" style="display: none;"></div>
 
     <!-- 主分頁切換列（4 Tab） -->
     <div class="tab-bar" role="tablist">
@@ -262,6 +275,7 @@
             <div id="qFormBadge" class="q-form-badge" style="display: none;"></div>
             <div class="question-word" id="qWord">한국어</div>
             <div class="question-meaning" id="qMeaning"></div>
+            <button type="button" class="mini-speak q-base-speak-btn" id="qBaseSpeakBtn" style="display: none;"></button>
           </div>
         </div>
 
@@ -294,7 +308,8 @@
             <div id="ruleNote" class="rule-note"></div>
           </div>
           <div id="userWrongNote" class="user-wrong-note" style="display: none;"></div>
-          <div>
+          <div class="speak-btn-row">
+            <button type="button" class="speak-btn speak-btn-base" id="speakBaseBtn" style="display: none;"></button>
             <button type="button" class="speak-btn" id="speakBtn"></button>
           </div>
 
@@ -381,12 +396,12 @@
   </div>
 
   <!-- 依相依順序載入各模組（附上版本參數避免 Safari 讀到舊快取） -->
-  <script src="speech.js?v=4"></script>
+  <script src="speech.js?v=9"></script>
   <script src="hangul-data.js?v=4"></script>
   <script src="rules.js?v=8"></script>
   <script src="conjugation.js?v=8"></script>
   <script src="vocab.js?v=5"></script>
-  <script src="i18n.js?v=8"></script>
-  <script src="app.js?v=8"></script>
+  <script src="i18n.js?v=9"></script>
+  <script src="app.js?v=9"></script>
 </body>
 </html>
