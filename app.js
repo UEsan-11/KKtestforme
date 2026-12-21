@@ -8,6 +8,11 @@ if (typeof RULE_CATEGORIES === 'undefined') {
   window.CORE_5_GUIDE = { zh: [], en: [], ko: [] };
   window.RULE_QUESTIONS = [];
 }
+if (typeof CONJUGATION_DATA === 'undefined') {
+  window.CONJUGATION_LESSONS = [];
+  window.CONJUGATION_DATA = [];
+  window.buildConjugationQuestions = () => [];
+}
 if (typeof VOCAB_CATEGORIES === 'undefined') {
   window.VOCAB_CATEGORIES = [];
   window.VOCAB_QUESTIONS = [];
@@ -29,7 +34,7 @@ function safeGetStorage(key, fallback) {
 function safeSetStorage(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
-  } catch (e) { }
+  } catch (e) {}
 }
 
 function escapeHtml(str) {
@@ -139,7 +144,7 @@ function autoRomanize(word) {
       const res = analyzeKoreanText(word);
       return (res.romText || '').replace(/-/g, '').trim() || word;
     }
-  } catch (e) { }
+  } catch (e) {}
   return word;
 }
 
@@ -172,6 +177,22 @@ const rulesGuideWrapper = document.getElementById('rulesGuideWrapper');
 const guideToggleBtn = document.getElementById('guideToggleBtn');
 const guideBox = document.getElementById('guideBox');
 const guideArrow = document.getElementById('guideArrow');
+
+const conjGuideWrapper = document.getElementById('conjGuideWrapper');
+const conjGuideToggleBtn = document.getElementById('conjGuideToggleBtn');
+const conjGuideBox = document.getElementById('conjGuideBox');
+const conjGuideArrow = document.getElementById('conjGuideArrow');
+const conjGuideLessonSelect = document.getElementById('conjGuideLessonSelect');
+const conjGuidePosSelect = document.getElementById('conjGuidePosSelect');
+const conjGuideTip = document.getElementById('conjGuideTip');
+const conjGuideCount = document.getElementById('conjGuideCount');
+const conjGuideList = document.getElementById('conjGuideList');
+
+const conjFilterPanel = document.getElementById('conjFilterPanel');
+const conjLessonSelect = document.getElementById('conjLessonSelect');
+const conjPosSelect = document.getElementById('conjPosSelect');
+const conjFormSelect = document.getElementById('conjFormSelect');
+const conjPoolSummary = document.getElementById('conjPoolSummary');
 
 const vocabGuideWrapper = document.getElementById('vocabGuideWrapper');
 const vocabGuideToggleBtn = document.getElementById('vocabGuideToggleBtn');
@@ -229,6 +250,7 @@ const qConsonant = document.getElementById('qConsonant');
 const qVowel = document.getElementById('qVowel');
 const qRomDisplay = document.getElementById('qRomDisplay');
 const qListenBtn = document.getElementById('qListenBtn');
+const qFormBadge = document.getElementById('qFormBadge');
 const qWord = document.getElementById('qWord');
 const qMeaning = document.getElementById('qMeaning');
 
@@ -267,6 +289,88 @@ function getRuleLabel(ruleId) {
   return found ? found[currentLang] : ruleId;
 }
 
+function getPosLabel(pos) {
+  const dict = t();
+  if (pos === 'a') return dict.posA;
+  if (pos === 'va') return dict.posVA;
+  return dict.posV;
+}
+
+function getConjBadgeInfo(targetForm) {
+  const dict = t();
+  if (targetForm === 'formal')    return { text: dict.conjBadgeFormal, isNeg: false };
+  if (targetForm === 'polite')    return { text: dict.conjBadgePolite, isNeg: false };
+  if (targetForm === 'negFormal') return { text: dict.conjBadgeNegFormal, isNeg: true };
+  return { text: dict.conjBadgeNegPolite, isNeg: true };
+}
+
+function getConjHintText(targetForm) {
+  const dict = t();
+  if (targetForm === 'formal')    return dict.conjHintFormal;
+  if (targetForm === 'polite')    return dict.conjHintPolite;
+  if (targetForm === 'negFormal') return dict.conjHintNegFormal;
+  return dict.conjHintNegPolite;
+}
+
+function populateConjFilters() {
+  const dict = t();
+  const lessons = (typeof CONJUGATION_LESSONS !== 'undefined' && Array.isArray(CONJUGATION_LESSONS))
+    ? CONJUGATION_LESSONS : [];
+  const totalWords = (typeof CONJUGATION_DATA !== 'undefined' && Array.isArray(CONJUGATION_DATA))
+    ? CONJUGATION_DATA.length : 0;
+
+  const prevLesson = conjLessonSelect.value || 'all';
+  const prevGuideLesson = conjGuideLessonSelect.value || 'all';
+  const prevPos = conjPosSelect.value || 'all';
+  const prevGuidePos = conjGuidePosSelect.value || 'all';
+  const prevForm = conjFormSelect.value || 'all';
+
+  const lessonOpts = `<option value="all">${escapeHtml(dict.conjLessonAll(totalWords))}</option>` +
+    lessons.map(l => {
+      const cnt = CONJUGATION_DATA.filter(it => it.cat === l.id || (Array.isArray(it.cats) && it.cats.includes(l.id))).length;
+      return `<option value="${escapeHtml(l.id)}">${escapeHtml(l[currentLang] || l.zh)} (${cnt})</option>`;
+    }).join('');
+
+  conjLessonSelect.innerHTML = lessonOpts;
+  conjGuideLessonSelect.innerHTML = lessonOpts;
+  conjLessonSelect.value = prevLesson;
+  conjGuideLessonSelect.value = prevGuideLesson;
+
+  const posOpts = `
+    <option value="all">${escapeHtml(dict.conjPosAll)}</option>
+    <option value="v">${escapeHtml(dict.conjPosV)}</option>
+    <option value="a">${escapeHtml(dict.conjPosA)}</option>
+  `;
+  conjPosSelect.innerHTML = posOpts;
+  conjGuidePosSelect.innerHTML = posOpts;
+  conjPosSelect.value = prevPos;
+  conjGuidePosSelect.value = prevGuidePos;
+
+  conjFormSelect.innerHTML = `
+    <option value="all">${escapeHtml(dict.conjFormAll)}</option>
+    <option value="formal">${escapeHtml(dict.conjFormFormal)}</option>
+    <option value="polite">${escapeHtml(dict.conjFormPolite)}</option>
+    <option value="negFormal">${escapeHtml(dict.conjFormNegFormal)}</option>
+    <option value="negPolite">${escapeHtml(dict.conjFormNegPolite)}</option>
+  `;
+  conjFormSelect.value = prevForm;
+
+  updateConjFilterVisibility();
+}
+
+function updateConjFilterVisibility() {
+  const showConj = currentTab === 'rules' && ruleSelect.value === 'conjugation';
+  conjFilterPanel.style.display = showConj ? 'block' : 'none';
+  if (showConj) {
+    const l = conjLessonSelect.value || 'all';
+    const p = conjPosSelect.value || 'all';
+    const fm = conjFormSelect.value || 'all';
+    const qs = buildConjugationQuestions(l, p, fm);
+    const uniqueWords = new Set(qs.map(q => q.word)).size;
+    conjPoolSummary.textContent = t().conjPoolSummary(uniqueWords, qs.length);
+  }
+}
+
 function getVocabCatLabel(catId) {
   return getVocabCatName(catId);
 }
@@ -299,6 +403,81 @@ function renderCore5Guide() {
       </div>
     </div>
   `).join('');
+}
+
+function renderConjugationGuide() {
+  const dict = t();
+  const rawList = (typeof CONJUGATION_DATA !== 'undefined' && Array.isArray(CONJUGATION_DATA))
+    ? CONJUGATION_DATA : [];
+  const lFilter = conjGuideLessonSelect.value || 'all';
+  const pFilter = conjGuidePosSelect.value || 'all';
+
+  const filtered = rawList.filter(it => {
+    const matchL = lFilter === 'all' || it.cat === lFilter || (Array.isArray(it.cats) && it.cats.includes(lFilter));
+    const matchP = pFilter === 'all' || it.pos === 'va' || it.pos === pFilter;
+    return matchL && matchP;
+  });
+
+  conjGuideTip.innerHTML = dict.conjTip;
+  conjGuideCount.textContent = dict.conjGuideCount(filtered.length);
+
+  conjGuideList.innerHTML = `<div class="conj-card-list">` + filtered.map(it => {
+    const lessonText = Array.isArray(it.cats) ? it.cats.join(' / ') : it.cat;
+    const posCls = it.pos === 'a' ? 'pos-a' : (it.pos === 'va' ? 'pos-va' : 'pos-v');
+    const politeAlt = Array.isArray(it.altPolite) && it.altPolite.length > 0
+      ? ` (${it.altPolite.join('/')})` : '';
+    return `
+      <div class="conj-card">
+        <div class="conj-card-top">
+          <div class="conj-card-badges">
+            <span class="conj-base">${escapeHtml(it.base)}</span>
+            <span class="pos-badge ${posCls}">${escapeHtml(getPosLabel(it.pos))}</span>
+            <span class="lesson-badge">${escapeHtml(lessonText)}</span>
+          </div>
+          <span class="conj-mean">${escapeHtml(it.meaning[currentLang] || it.meaning.zh)}</span>
+        </div>
+        <div class="conj-forms-grid">
+          <div class="conj-form-pill">
+            <div class="conj-form-text">
+              <span class="conj-form-label">${escapeHtml(dict.conjFormalLabel)}</span>
+              <span class="conj-form-ko">${escapeHtml(it.formal)}</span>
+              <span class="conj-form-pron">[${escapeHtml(it.formalPron)}]</span>
+            </div>
+            <button type="button" class="mini-speak" data-speak="${escapeHtml(it.formal)}">🔊</button>
+          </div>
+          <div class="conj-form-pill">
+            <div class="conj-form-text">
+              <span class="conj-form-label">${escapeHtml(dict.conjPoliteLabel)}</span>
+              <span class="conj-form-ko">${escapeHtml(it.polite)}${escapeHtml(politeAlt)}</span>
+              <span class="conj-form-pron">[${escapeHtml(it.politePron)}]</span>
+            </div>
+            <button type="button" class="mini-speak" data-speak="${escapeHtml(it.polite)}">🔊</button>
+          </div>
+          <div class="conj-form-pill neg">
+            <div class="conj-form-text">
+              <span class="conj-form-label">${escapeHtml(dict.conjNegFormalLabel)}</span>
+              <span class="conj-form-ko">${escapeHtml(it.negFormal)}</span>
+              <span class="conj-form-pron">[${escapeHtml(it.negFormalPron)}]</span>
+            </div>
+            <button type="button" class="mini-speak" data-speak="${escapeHtml(it.negFormal)}">🔊</button>
+          </div>
+          <div class="conj-form-pill neg">
+            <div class="conj-form-text">
+              <span class="conj-form-label">${escapeHtml(dict.conjNegPoliteLabel)}</span>
+              <span class="conj-form-ko">${escapeHtml(it.negPolite)}</span>
+              <span class="conj-form-pron">[${escapeHtml(it.negPolitePron)}]</span>
+            </div>
+            <button type="button" class="mini-speak" data-speak="${escapeHtml(it.negPolite)}">🔊</button>
+          </div>
+        </div>
+        <div class="conj-note">${escapeHtml(it.note[currentLang] || it.note.zh)}</div>
+      </div>
+    `;
+  }).join('') + `</div>`;
+
+  conjGuideList.querySelectorAll('.mini-speak').forEach(btn => {
+    btn.addEventListener('click', () => speakKorean(btn.dataset.speak));
+  });
 }
 
 function renderVocabGuide() {
@@ -781,7 +960,16 @@ function updateQuizHints() {
       answerInput.removeAttribute('lang');
     }
   } else if (currentTab === 'rules') {
-    if (quizMode === 'listen_ko') {
+    const curQ = (quizScreen.classList.contains('active') && questions[currentIndex]) ? questions[currentIndex] : null;
+    if (curQ && curQ.rule === 'conjugation') {
+      if (quizMode === 'listen_ko') {
+        document.getElementById('tQuestionHint').textContent = dict.conjHintListen;
+      } else {
+        document.getElementById('tQuestionHint').textContent = getConjHintText(curQ.targetForm);
+      }
+      answerInput.placeholder = dict.conjInputPlaceholder;
+      answerInput.setAttribute('lang', 'ko');
+    } else if (quizMode === 'listen_ko') {
       document.getElementById('tQuestionHint').textContent = dict.questionHintRulesListen;
       answerInput.placeholder = dict.inputPlaceholderRulesListen;
       answerInput.setAttribute('lang', 'ko');
@@ -834,6 +1022,7 @@ function applyTabUI() {
   rulesPoolGroup.style.display = 'none';
   vocabPoolGroup.style.display = 'none';
   rulesGuideWrapper.style.display = 'none';
+  conjGuideWrapper.style.display = 'none';
   vocabGuideWrapper.style.display = 'none';
   vocabImportWrapper.style.display = 'none';
 
@@ -854,6 +1043,7 @@ function applyTabUI() {
   } else if (currentTab === 'rules') {
     rulesPoolGroup.style.display = 'block';
     rulesGuideWrapper.style.display = 'block';
+    conjGuideWrapper.style.display = 'block';
     modeTypeKoBtn.style.display = 'none';
     modeListenKoBtn.style.display = 'block';
     modeListenKoBtn.classList.add('full-span');
@@ -864,6 +1054,7 @@ function applyTabUI() {
     document.getElementById('tModeSelfSub').textContent = dict.modeSelfSub;
     document.getElementById('tModeListenKo').textContent = dict.modeRulesListenKo;
     document.getElementById('tModeListenKoSub').textContent = dict.modeRulesListenKoSub;
+    updateConjFilterVisibility();
   } else if (currentTab === 'vocab') {
     vocabPoolGroup.style.display = 'block';
     vocabGuideWrapper.style.display = 'block';
@@ -887,6 +1078,13 @@ function updateGuideToggleText() {
   const isRulesOpen = guideBox.classList.contains('open');
   document.getElementById('tGuideToggle').textContent = isRulesOpen ? dict.guideToggleOpen : dict.guideToggle;
   guideArrow.textContent = isRulesOpen ? '▲' : '▼';
+
+  const isConjOpen = conjGuideBox.classList.contains('open');
+  const conjCount = (typeof CONJUGATION_DATA !== 'undefined') ? CONJUGATION_DATA.length : 0;
+  document.getElementById('tConjGuideToggle').textContent = isConjOpen
+    ? dict.conjGuideToggleOpen
+    : dict.conjGuideToggle(conjCount);
+  conjGuideArrow.textContent = isConjOpen ? '▲' : '▼';
 
   const isVocabOpen = vocabGuideBox.classList.contains('open');
   const totalWords = getAllVocabQuestions().length;
@@ -925,6 +1123,9 @@ function applyLanguage(lang) {
   document.getElementById('tPoolBasic').textContent = dict.poolBasic;
   document.getElementById('tPoolCompound').textContent = dict.poolCompound;
   document.getElementById('tRuleLabel').textContent = dict.ruleLabel;
+  document.getElementById('tConjLessonLabel').textContent = dict.conjLessonLabel;
+  document.getElementById('tConjPosLabel').textContent = dict.conjPosLabel;
+  document.getElementById('tConjFormLabel').textContent = dict.conjFormLabel;
   document.getElementById('tVocabLabel').textContent = dict.vocabLabel;
   vocabSelectAllBtn.textContent = dict.vocabSelectAll;
   vocabClearAllBtn.textContent = dict.vocabClearAll;
@@ -953,8 +1154,10 @@ function applyLanguage(lang) {
   exportCustomCsvBtn.textContent = dict.exportCustomCsv;
   clearCustomVocabBtn.textContent = dict.clearCustomVocab;
   populateRuleSelect();
+  populateConjFilters();
   populateVocabSelect();
   renderCore5Guide();
+  renderConjugationGuide();
   renderVocabGuide();
   updateGuideToggleText();
 
@@ -1001,9 +1204,19 @@ function applyLanguage(lang) {
     if (q.kind === 'rule') {
       qMeaning.textContent = q.meaning[currentLang];
       ruleBadge.textContent = getRuleLabel(q.rule);
-      ruleNote.textContent = quizMode === 'listen_ko'
-        ? `${q.meaning[currentLang]}｜${q.note[currentLang]}`
-        : q.note[currentLang];
+      if (q.rule === 'conjugation') {
+        const bInfo = getConjBadgeInfo(q.targetForm);
+        qFormBadge.textContent = `${getPosLabel(q.pos)} · ${bInfo.text}`;
+        qFormBadge.className = 'q-form-badge' + (bInfo.isNeg ? ' neg' : '');
+        qFormBadge.style.display = 'inline-block';
+        const formsText = q.allForms ? ` | ${dict.conjAllFormsLabel(q.allForms)}` : '';
+        ruleNote.textContent = `${q.meaning[currentLang]}｜${q.note[currentLang]}${formsText}`;
+      } else {
+        qFormBadge.style.display = 'none';
+        ruleNote.textContent = quizMode === 'listen_ko'
+          ? `${q.meaning[currentLang]}｜${q.note[currentLang]}`
+          : q.note[currentLang];
+      }
     } else if (q.kind === 'vocab') {
       if (quizMode === 'typing') qWord.textContent = q.meaning[currentLang];
       ruleBadge.textContent = getVocabCatLabel(q.cat);
@@ -1093,9 +1306,22 @@ function startQuiz(customList = null) {
       questions = shuffle(all).slice(0, count);
     } else if (currentTab === 'rules') {
       const selectedRule = ruleSelect.value;
-      const pool = selectedRule === 'all' ? RULE_QUESTIONS : RULE_QUESTIONS.filter(item => item.rule === selectedRule);
+      let pool = [];
+      if (selectedRule === 'all') {
+        pool = RULE_QUESTIONS.map(item => ({ kind: 'rule', ...item }))
+          .concat(buildConjugationQuestions('all', 'all', 'all'));
+      } else if (selectedRule === 'conjugation') {
+        pool = buildConjugationQuestions(
+          conjLessonSelect.value || 'all',
+          conjPosSelect.value || 'all',
+          conjFormSelect.value || 'all'
+        );
+      } else {
+        pool = RULE_QUESTIONS.filter(item => item.rule === selectedRule)
+          .map(item => ({ kind: 'rule', ...item }));
+      }
       if (pool.length === 0) return;
-      questions = shuffle(pool).slice(0, Math.min(count, pool.length)).map(item => ({ kind: 'rule', ...item }));
+      questions = shuffle(pool).slice(0, Math.min(count, pool.length));
     } else if (currentTab === 'vocab') {
       if (selectedVocabCats.size === 0) {
         vocabSelectWarning.textContent = t().vocabSelectWarning;
@@ -1155,9 +1381,18 @@ function renderQuestion() {
     if (quizMode === 'listen_ko') {
       hangulListenView.style.display = 'block';
       qRomDisplay.style.display = 'none';
-      if (autoSpeakCheck.checked) speakKorean(q.word);
+      qFormBadge.style.display = 'none';
+      if (autoSpeakCheck.checked) speakKorean(getSpeakText(q));
     } else {
       ruleQuestionView.style.display = 'block';
+      if (q.rule === 'conjugation') {
+        const bInfo = getConjBadgeInfo(q.targetForm);
+        qFormBadge.textContent = `${getPosLabel(q.pos)} · ${bInfo.text}`;
+        qFormBadge.className = 'q-form-badge' + (bInfo.isNeg ? ' neg' : '');
+        qFormBadge.style.display = 'inline-block';
+      } else {
+        qFormBadge.style.display = 'none';
+      }
       qWord.textContent = q.word;
       qMeaning.textContent = q.meaning[currentLang];
     }
@@ -1167,10 +1402,12 @@ function renderQuestion() {
       qRomDisplay.style.display = 'none';
       if (autoSpeakCheck.checked) speakKorean(q.word);
     } else if (quizMode === 'typing') {
+      qFormBadge.style.display = 'none';
       ruleQuestionView.style.display = 'block';
       qWord.textContent = q.meaning[currentLang];
       qMeaning.textContent = getVocabCatLabel(q.cat);
     } else {
+      qFormBadge.style.display = 'none';
       ruleQuestionView.style.display = 'block';
       qWord.textContent = q.word;
       qMeaning.textContent = getVocabCatLabel(q.cat);
@@ -1205,7 +1442,12 @@ function populateAnswerBox(q) {
       : q.romanization;
     ruleExplainBox.style.display = 'none';
   } else if (q.kind === 'rule') {
-    if (quizMode === 'listen_ko') {
+    if (q.rule === 'conjugation') {
+      const formWord = q.answer || q.pron;
+      resultChar.textContent = formWord === q.pron ? formWord : `${formWord} [${q.pron}]`;
+      const formsText = q.allForms ? ` | ${t().conjAllFormsLabel(q.allForms)}` : '';
+      ruleNote.textContent = `${q.word}（${q.meaning[currentLang]}）｜${q.note[currentLang]}${formsText}`;
+    } else if (quizMode === 'listen_ko') {
       resultChar.textContent = `${q.word} → [${q.pron}]`;
       ruleNote.textContent = `${q.meaning[currentLang]}｜${q.note[currentLang]}`;
     } else {
@@ -1225,7 +1467,9 @@ function populateAnswerBox(q) {
 }
 
 function getSpeakText(q) {
-  return q.kind === 'hangul' ? q.combined : q.word;
+  if (q.kind === 'hangul') return q.combined;
+  if (q.rule === 'conjugation' && q.answer) return q.answer;
+  return q.word;
 }
 
 function checkTypingAnswer(skipped = false) {
@@ -1247,7 +1491,12 @@ function checkTypingAnswer(skipped = false) {
     } else if (q.kind === 'rule') {
       const cleanPron = q.pron.replace(/\s+/g, '');
       const cleanWord = q.word.replace(/\s+/g, '');
-      if (quizMode === 'listen_ko') {
+      const cleanAns = (q.answer || '').replace(/\s+/g, '');
+      if (q.rule === 'conjugation') {
+        const altAnsMatch = Array.isArray(q.altAnswers) && q.altAnswers.some(a => cleanInput === String(a).replace(/\s+/g, ''));
+        const altPronMatch = Array.isArray(q.altProns) && q.altProns.some(p => cleanInput === String(p).replace(/\s+/g, ''));
+        isCorrect = (cleanAns && cleanInput === cleanAns) || (cleanInput === cleanPron) || altAnsMatch || altPronMatch || (normalized === q.rom.toLowerCase());
+      } else if (quizMode === 'listen_ko') {
         isCorrect = (cleanInput === cleanWord) || (cleanInput === cleanPron) || (normalized === q.rom.toLowerCase());
       } else {
         isCorrect = (cleanInput === cleanPron) || (normalized === q.rom.toLowerCase());
@@ -1402,18 +1651,22 @@ function renderResultContent() {
 
       const row = document.createElement('div');
       row.className = 'wrong-item';
+      const targetDisplay = item.rule === 'conjugation' && item.answer
+        ? `${escapeHtml(item.answer)}${item.answer !== item.pron ? ` [${escapeHtml(item.pron)}]` : ''}`
+        : `[${escapeHtml(item.pron)}]`;
+      const targetAudio = item.rule === 'conjugation' && item.answer ? item.answer : item.word;
       row.innerHTML = `
         <div class="wrong-left">
-          <div class="wrong-combined">${item.word}</div>
+          <div class="wrong-combined">${escapeHtml(item.word)}</div>
           <div class="wrong-detail">
-            <div>→ <span class="ans">[${item.pron}]</span> (${item.rom})</div>
-            <div class="rule-mini">${getRuleLabel(item.rule)}</div>
-            <div class="yours">${dict.yourAnswer(ansLabel)}</div>
+            <div>→ <span class="ans">${targetDisplay}</span> (${escapeHtml(item.rom)})</div>
+            <div class="rule-mini">${escapeHtml(getRuleLabel(item.rule))}</div>
+            <div class="yours">${escapeHtml(dict.yourAnswer(ansLabel))}</div>
           </div>
         </div>
-        <button type="button" class="mini-speak">${dict.miniSpeak}</button>
+        <button type="button" class="mini-speak">${escapeHtml(dict.miniSpeak)}</button>
       `;
-      row.querySelector('.mini-speak').addEventListener('click', () => speakKorean(item.word));
+      row.querySelector('.mini-speak').addEventListener('click', () => speakKorean(targetAudio));
       wrongList.appendChild(row);
     });
   } else if (currentTab === 'vocab') {
@@ -1479,6 +1732,18 @@ guideToggleBtn.addEventListener('click', () => {
   guideBox.classList.toggle('open');
   updateGuideToggleText();
 });
+
+conjGuideToggleBtn.addEventListener('click', () => {
+  conjGuideBox.classList.toggle('open');
+  updateGuideToggleText();
+});
+
+ruleSelect.addEventListener('change', updateConjFilterVisibility);
+conjLessonSelect.addEventListener('change', updateConjFilterVisibility);
+conjPosSelect.addEventListener('change', updateConjFilterVisibility);
+conjFormSelect.addEventListener('change', updateConjFilterVisibility);
+conjGuideLessonSelect.addEventListener('change', renderConjugationGuide);
+conjGuidePosSelect.addEventListener('change', renderConjugationGuide);
 
 vocabGuideToggleBtn.addEventListener('click', () => {
   vocabGuideBox.classList.toggle('open');

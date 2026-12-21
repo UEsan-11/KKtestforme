@@ -1,6 +1,6 @@
 // =====================================================
 // 發音規則分類、講義核心 5 大規則速查表、測驗題庫
-// （之後要加新的發音規則例字，直接改這支檔案即可）
+// （動作／形容詞變化式已獨立拆分至 conjugation.js）
 // =====================================================
 
 const RULE_CATEGORIES = [
@@ -10,7 +10,8 @@ const RULE_CATEGORIES = [
   { id: 'palatalization', zh: '基本⓸ 顎音化、口蓋音化', en: 'Rule ④ Palatalization',          ko: '기본⓸ 구개음화' },
   { id: 'liquidization',  zh: '基本⓹ 流音化、同化',     en: 'Rule ⑤ Liquidization',           ko: '기본⓹ 유음화' },
   { id: 'nasalization',   zh: '基本⓺ 鼻音化',           en: 'Rule ⑥ Nasalization',            ko: '기본⓺ 비음화' },
-  { id: 'h_weakening',    zh: '基本⓻ ㅎ的脫落與弱化',   en: 'Rule ⑦ ㅎ Deletion & Weakening', ko: '기본⓻ ㅎ 탈락 및 약화' }
+  { id: 'h_weakening',    zh: '基本⓻ ㅎ的脫落與弱化',   en: 'Rule ⑦ ㅎ Deletion & Weakening', ko: '기본⓻ ㅎ 탈락 및 약화' },
+  { id: 'conjugation',    zh: '動作變化式（-ㅂ/습니다・-아/어요）', en: 'Verb Conjugation (-ㅂ/습니다 · -아/어요)', ko: '동사·형용사 활용 (-ㅂ/습니다 · -아/어요)' }
 ];
 
 const CORE_5_GUIDE = {

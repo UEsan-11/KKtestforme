@@ -1,13 +1,11 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
-
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>韓文 40 音・發音規則・單字背誦・拼音查詢</title>
-  <link rel="stylesheet" href="style.css?v=6" />
+  <link rel="stylesheet" href="style.css?v=8" />
 </head>
-
 <body>
   <div class="app">
 
@@ -44,6 +42,23 @@
           <div class="guide-box" id="guideBox"></div>
         </div>
 
+        <!-- Tab 2 專用：動作／形容詞變化式速查表 -->
+        <div id="conjGuideWrapper" style="display: none;">
+          <button type="button" class="guide-toggle conj-toggle" id="conjGuideToggleBtn">
+            <span id="tConjGuideToggle"></span>
+            <span id="conjGuideArrow">▼</span>
+          </button>
+          <div class="guide-box" id="conjGuideBox">
+            <div class="conj-filter-bar">
+              <select id="conjGuideLessonSelect" class="mini-select" aria-label="Filter lesson"></select>
+              <select id="conjGuidePosSelect" class="mini-select" aria-label="Filter part of speech"></select>
+            </div>
+            <div id="conjGuideTip" class="conj-tip-box"></div>
+            <div id="conjGuideCount" class="conj-guide-count"></div>
+            <div id="conjGuideList"></div>
+          </div>
+        </div>
+
         <!-- Tab 3 專用：單字總表速查 -->
         <div id="vocabGuideWrapper" style="display: none;">
           <button type="button" class="guide-toggle" id="vocabGuideToggleBtn">
@@ -70,8 +85,7 @@
               <div class="mini-field">
                 <label for="addVocabCatSelect" id="tAddCatLabel"></label>
                 <select id="addVocabCatSelect"></select>
-                <input type="text" id="addVocabNewCatInput" class="mini-input"
-                  style="display: none; margin-top: 6px;" />
+                <input type="text" id="addVocabNewCatInput" class="mini-input" style="display: none; margin-top: 6px;" />
               </div>
               <div class="mini-grid-2">
                 <div class="mini-field">
@@ -101,8 +115,7 @@
               <div class="mini-field">
                 <label for="bulkVocabCatSelect" id="tBulkCatLabel"></label>
                 <select id="bulkVocabCatSelect"></select>
-                <input type="text" id="bulkVocabNewCatInput" class="mini-input"
-                  style="display: none; margin-top: 6px;" />
+                <input type="text" id="bulkVocabNewCatInput" class="mini-input" style="display: none; margin-top: 6px;" />
               </div>
               <div class="import-hint" id="tBulkFormatHint"></div>
               <textarea id="bulkVocabInput" class="bulk-textarea" autocomplete="off" spellcheck="false"></textarea>
@@ -141,6 +154,25 @@
         <div class="form-group" id="rulesPoolGroup" style="display: none;">
           <label for="ruleSelect" id="tRuleLabel"></label>
           <select id="ruleSelect"></select>
+
+          <!-- 選「動作／形容詞變化式」時顯示的細項篩選 -->
+          <div id="conjFilterPanel" class="conj-filter-panel" style="display: none;">
+            <div class="mini-grid-2">
+              <div class="mini-field">
+                <label for="conjLessonSelect" id="tConjLessonLabel"></label>
+                <select id="conjLessonSelect" class="mini-select"></select>
+              </div>
+              <div class="mini-field">
+                <label for="conjPosSelect" id="tConjPosLabel"></label>
+                <select id="conjPosSelect" class="mini-select"></select>
+              </div>
+            </div>
+            <div class="mini-field" style="margin-bottom: 6px;">
+              <label for="conjFormSelect" id="tConjFormLabel"></label>
+              <select id="conjFormSelect" class="mini-select"></select>
+            </div>
+            <div id="conjPoolSummary" class="selected-summary" style="margin-top: 4px;"></div>
+          </div>
         </div>
 
         <!-- Tab 3: 單字主題範圍（支援複選） -->
@@ -227,14 +259,22 @@
           </div>
 
           <div id="ruleQuestionView" style="display: none;">
+            <div id="qFormBadge" class="q-form-badge" style="display: none;"></div>
             <div class="question-word" id="qWord">한국어</div>
             <div class="question-meaning" id="qMeaning"></div>
           </div>
         </div>
 
         <div id="typingArea" class="input-row">
-          <input type="text" id="answerInput" class="answer-input" autocomplete="off" autocorrect="off"
-            autocapitalize="off" spellcheck="false" />
+          <input
+            type="text"
+            id="answerInput"
+            class="answer-input"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+          />
           <div class="btn-row">
             <button type="button" class="btn btn-ghost" id="dontKnowBtn"></button>
             <button type="button" class="btn btn-blue" id="submitBtn"></button>
@@ -300,8 +340,14 @@
         <p class="subtitle" id="tLookupSubtitle"></p>
 
         <div class="lookup-input-wrap">
-          <textarea id="lookupInput" class="lookup-textarea" lang="ko" autocomplete="off" autocorrect="off"
-            spellcheck="false"></textarea>
+          <textarea
+            id="lookupInput"
+            class="lookup-textarea"
+            lang="ko"
+            autocomplete="off"
+            autocorrect="off"
+            spellcheck="false"
+          ></textarea>
         </div>
 
         <div class="example-chips" id="exampleChips">
@@ -324,8 +370,7 @@
             <div id="lookupRulesBadges" style="margin-bottom: 10px;"></div>
             <div style="display:flex; justify-content:center; gap:8px;">
               <button type="button" class="speak-btn" id="lookupSpeakBtn" style="margin-bottom:0;"></button>
-              <button type="button" class="speak-btn" id="lookupClearBtn"
-                style="margin-bottom:0; color:#fca5a5;"></button>
+              <button type="button" class="speak-btn" id="lookupClearBtn" style="margin-bottom:0; color:#fca5a5;"></button>
             </div>
             <div class="jamo-breakdown" id="jamoBreakdown"></div>
           </div>
@@ -338,10 +383,10 @@
   <!-- 依相依順序載入各模組（附上版本參數避免 Safari 讀到舊快取） -->
   <script src="speech.js?v=4"></script>
   <script src="hangul-data.js?v=4"></script>
-  <script src="rules.js?v=4"></script>
+  <script src="rules.js?v=8"></script>
+  <script src="conjugation.js?v=8"></script>
   <script src="vocab.js?v=5"></script>
-  <script src="i18n.js?v=6"></script>
-  <script src="app.js?v=6"></script>
+  <script src="i18n.js?v=8"></script>
+  <script src="app.js?v=8"></script>
 </body>
-
 </html>
