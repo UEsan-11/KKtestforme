@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>韓文 40 音・發音規則・單字背誦・拼音查詢</title>
-  <link rel="stylesheet" href="style.css?v=9" />
+  <link rel="stylesheet" href="style.css?v=11" />
 </head>
 <body>
   <div class="app">
@@ -32,11 +32,12 @@
     </div>
     <div class="desktop-voice-warn" id="desktopVoiceWarn" style="display: none;"></div>
 
-    <!-- 主分頁切換列（4 Tab） -->
+    <!-- 主分頁切換列（5 Tab） -->
     <div class="tab-bar" role="tablist">
       <button type="button" class="tab-btn active" data-tab="hangul" id="tabHangul"></button>
       <button type="button" class="tab-btn" data-tab="rules" id="tabRules"></button>
       <button type="button" class="tab-btn" data-tab="vocab" id="tabVocab"></button>
+      <button type="button" class="tab-btn" data-tab="qa" id="tabQA"></button>
       <button type="button" class="tab-btn" data-tab="lookup" id="tabLookup"></button>
     </div>
 
@@ -348,7 +349,204 @@
       </div>
     </div>
 
-    <!-- 4. Tab 4：韓文查拼音畫面 -->
+    <!-- 4. Tab 4：問答反射練習（korean_sentences.js） -->
+    <div id="qaScreen" class="screen">
+      <!-- 4A. 設定畫面 -->
+      <div class="panel" id="qaSetupView" style="display: block;">
+        <h1 id="tQaTitle"></h1>
+        <p class="subtitle" id="tQaSubtitle"></p>
+
+        <!-- 第 3 課地點方位詞與變化速查表（p.64-65） -->
+        <button type="button" class="guide-toggle loc-toggle" id="qaLocGuideToggleBtn">
+          <span id="tQaLocGuideToggle"></span>
+          <span id="qaLocGuideArrow">▼</span>
+        </button>
+        <div class="guide-box" id="qaLocGuideBox"></div>
+
+        <!-- 疑問詞搶答對照表 -->
+        <button type="button" class="guide-toggle conj-toggle" id="qaQuickRefToggleBtn">
+          <span id="tQaQuickRefToggle"></span>
+          <span id="qaQuickRefArrow">▼</span>
+        </button>
+        <div class="guide-box" id="qaQuickRefBox"></div>
+
+        <!-- 課本對話與句型總表（含 p.69 對話、p.113 ㅡ불규칙、p.114 電話號碼） -->
+        <button type="button" class="guide-toggle" id="qaBrowseToggleBtn">
+          <span id="tQaBrowseToggle"></span>
+          <span id="qaBrowseArrow">▼</span>
+        </button>
+        <div class="guide-box" id="qaBrowseBox"></div>
+
+        <!-- 課別篩選 -->
+        <div class="form-group">
+          <div class="topic-header">
+            <label id="tQaLessonLabel" style="margin-bottom: 0;"></label>
+            <div class="topic-quick-actions">
+              <button type="button" class="topic-action-btn" id="qaLessonAllBtn"></button>
+              <button type="button" class="topic-action-btn" id="qaLessonClearBtn"></button>
+            </div>
+          </div>
+          <div id="qaLessonGrid" class="topic-grid"></div>
+          <div id="qaPoolSummary" class="selected-summary"></div>
+          <div id="qaLessonWarning" class="inline-warning" style="display: none;"></div>
+        </div>
+
+        <!-- 題型範圍 -->
+        <div class="form-group">
+          <label for="qaPoolTypeSelect" id="tQaPoolTypeLabel"></label>
+          <select id="qaPoolTypeSelect"></select>
+        </div>
+
+        <!-- 題數 -->
+        <div class="form-group">
+          <label for="qaCountInput" id="tQaCountLabel"></label>
+          <input type="number" id="qaCountInput" min="1" max="100" value="8" />
+          <div class="quick-counts">
+            <button type="button" class="chip" data-qa-count="5">5</button>
+            <button type="button" class="chip selected" data-qa-count="8">8</button>
+            <button type="button" class="chip" data-qa-count="10">10</button>
+            <button type="button" class="chip" data-qa-count="15">15</button>
+            <button type="button" class="chip" data-qa-count="all">ALL</button>
+          </div>
+        </div>
+
+        <!-- 練習模式 -->
+        <div class="form-group">
+          <label id="tQaModeLabel"></label>
+          <div class="mode-grid">
+            <button type="button" class="mode-btn selected" data-qa-mode="blind">
+              <span id="tQaModeBlind"></span>
+              <small id="tQaModeBlindSub"></small>
+            </button>
+            <button type="button" class="mode-btn" data-qa-mode="show">
+              <span id="tQaModeShow"></span>
+              <small id="tQaModeShowSub"></small>
+            </button>
+          </div>
+        </div>
+
+        <!-- 思考倒數秒數 -->
+        <div class="form-group">
+          <label id="tQaTimerLabel"></label>
+          <div class="quick-counts" style="margin-top: 0;">
+            <button type="button" class="chip selected" data-qa-timer="3" id="tQaTimer3"></button>
+            <button type="button" class="chip" data-qa-timer="5" id="tQaTimer5"></button>
+            <button type="button" class="chip" data-qa-timer="0" id="tQaTimer0"></button>
+          </div>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="qaAutoSpeakCheck" checked />
+          <span id="tQaAutoSpeak"></span>
+        </label>
+
+        <button type="button" class="btn btn-primary" id="qaStartBtn"></button>
+      </div>
+
+      <!-- 4B. 搶答進行畫面 -->
+      <div class="panel" id="qaQuizView" style="display: none;">
+        <div class="top-bar">
+          <span id="qaProgressText"></span>
+          <span id="qaLiveScoreText"></span>
+          <button type="button" class="quit-link" id="qaQuitBtn"></button>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="qaProgressFill"></div>
+        </div>
+
+        <!-- 視覺思考倒數條（純視覺計時，避免 iOS 非同步語音鎖死） -->
+        <div class="qa-countdown-wrap" id="qaCountdownWrap">
+          <div class="qa-countdown-circle" id="qaCountdownNum">3</div>
+          <div class="qa-countdown-body">
+            <div class="qa-countdown-label" id="qaCountdownLabel"></div>
+            <div class="qa-countdown-track">
+              <div class="qa-countdown-bar" id="qaCountdownBar"></div>
+            </div>
+          </div>
+          <div class="qa-countdown-actions">
+            <button type="button" class="mini-action-btn" id="qaPauseTimerBtn"></button>
+            <button type="button" class="mini-action-btn" id="qaRestartTimerBtn"></button>
+          </div>
+        </div>
+
+        <!-- 題目區 -->
+        <div class="question-box qa-question-box">
+          <div class="qa-meta-row">
+            <span class="lesson-badge" id="qaMetaBadge"></span>
+          </div>
+
+          <div id="qaBlindMsg" class="qa-blind-msg"></div>
+
+          <div id="qaPromptDetail" style="display: none;">
+            <div class="qa-question-ko" id="qaQuestionText"></div>
+            <div class="qa-question-pron" id="qaQuestionPron"></div>
+            <div class="qa-question-rom" id="qaQuestionRom"></div>
+            <div class="qa-question-zh" id="qaQuestionZh"></div>
+          </div>
+
+          <div class="qa-listen-row">
+            <button type="button" class="q-listen-btn" id="qaListenBtn"></button>
+            <button type="button" class="mini-speak qa-hint-btn" id="qaHintZhBtn"></button>
+          </div>
+          <div class="qa-zh-hint-box" id="qaHintZhBox" style="display: none;"></div>
+        </div>
+
+        <button type="button" class="btn btn-blue" id="qaRevealBtn"></button>
+
+        <!-- 揭曉答案區 -->
+        <div id="qaAnswerBox" class="qa-answer-box" style="display: none;">
+          <div id="qaListeningTip" class="conj-tip-box" style="display: none; margin-bottom: 10px;"></div>
+          <div id="qaBaseFormPill" class="q-form-badge" style="display: none;"></div>
+          <div id="qaAnswerTemplate" class="qa-template-box" style="display: none;"></div>
+
+          <div id="qaRefAnswerBlock" class="qa-ref-ans-block" style="display: none;">
+            <div class="qa-ref-ans-label" id="qaRefAnswerLabel"></div>
+            <div class="qa-ref-ans-ko" id="qaRefAnswerText"></div>
+            <div class="qa-ref-ans-reading" id="qaRefAnswerReading" style="display: none;"></div>
+            <div class="qa-ref-ans-pron" id="qaRefAnswerPron"></div>
+            <div class="qa-ref-ans-rom" id="qaRefAnswerRom"></div>
+            <button type="button" class="speak-btn" id="qaSpeakAnswerBtn" style="margin-top: 8px; margin-bottom: 0;"></button>
+          </div>
+
+          <div id="qaAltAnswerBlock" class="qa-alt-row" style="display: none;">
+            <span id="qaAltAnswerText"></span>
+            <button type="button" class="mini-speak" id="qaSpeakAltBtn"></button>
+          </div>
+
+          <div id="qaNoteBox" class="qa-note-box" style="display: none;"></div>
+        </div>
+
+        <div id="qaGradeRow" class="btn-row" style="display: none; margin-top: 14px;">
+          <button type="button" class="btn btn-primary" id="qaMissedBtn"></button>
+          <button type="button" class="btn btn-green" id="qaGotItBtn"></button>
+        </div>
+      </div>
+
+      <!-- 4C. 結算畫面 -->
+      <div class="panel" id="qaResultView" style="display: none;">
+        <h1 id="tQaResultTitle"></h1>
+        <p class="subtitle" id="qaResultComment"></p>
+
+        <div class="score-circle">
+          <div class="score-big" id="qaFinalScore">0 / 8</div>
+          <div class="score-sub" id="qaFinalRate"></div>
+        </div>
+
+        <div class="analysis-box">
+          <h2 id="tQaAnalysisTitle"></h2>
+          <div id="qaWeakSummary"></div>
+          <div id="qaWrongList" class="wrong-list"></div>
+        </div>
+
+        <div class="action-stack">
+          <button type="button" class="btn btn-blue" id="qaRetryWrongBtn" style="display: none;"></button>
+          <button type="button" class="btn btn-primary" id="qaPlayAgainBtn"></button>
+          <button type="button" class="btn btn-ghost" id="qaBackSetupBtn"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. Tab 5：韓文查拼音畫面 -->
     <div id="lookupScreen" class="screen">
       <div class="panel">
         <h1 id="tLookupTitle"></h1>
@@ -401,7 +599,9 @@
   <script src="rules.js?v=8"></script>
   <script src="conjugation.js?v=8"></script>
   <script src="vocab.js?v=5"></script>
-  <script src="i18n.js?v=9"></script>
-  <script src="app.js?v=9"></script>
+  <script src="korean_sentences.js?v=11"></script>
+  <script src="i18n.js?v=11"></script>
+  <script src="qa.js?v=11"></script>
+  <script src="app.js?v=10"></script>
 </body>
 </html>

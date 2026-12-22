@@ -172,6 +172,7 @@ const startScreen = document.getElementById('startScreen');
 const quizScreen = document.getElementById('quizScreen');
 const resultScreen = document.getElementById('resultScreen');
 const lookupScreen = document.getElementById('lookupScreen');
+const qaScreen = document.getElementById('qaScreen');
 
 const rulesGuideWrapper = document.getElementById('rulesGuideWrapper');
 const guideToggleBtn = document.getElementById('guideToggleBtn');
@@ -1068,7 +1069,7 @@ function selectMode(mode) {
 }
 
 function showScreen(screenEl) {
-  [startScreen, quizScreen, resultScreen, lookupScreen].forEach(s => s.classList.remove('active'));
+  [startScreen, quizScreen, resultScreen, lookupScreen, qaScreen].forEach(s => { if (s) s.classList.remove('active'); });
   screenEl.classList.add('active');
 }
 
@@ -1078,6 +1079,12 @@ function applyTabUI() {
     btn.classList.toggle('active', btn.dataset.tab === currentTab);
   });
 
+  if (currentTab === 'qa') {
+    showScreen(qaScreen);
+    if (typeof openQATab === 'function') openQATab();
+    return;
+  }
+  if (typeof stopQACountdown === 'function') stopQACountdown();
   if (currentTab === 'lookup') {
     showScreen(lookupScreen);
     renderLookup();
@@ -1183,6 +1190,7 @@ function applyLanguage(lang) {
   document.getElementById('tabHangul').textContent = dict.tabHangul;
   document.getElementById('tabRules').textContent = dict.tabRules;
   document.getElementById('tabVocab').textContent = dict.tabVocab;
+  document.getElementById('tabQA').textContent = dict.tabQA;
   document.getElementById('tabLookup').textContent = dict.tabLookup;
 
   document.getElementById('tPoolLabel').textContent = dict.poolLabel;
@@ -1260,6 +1268,7 @@ function applyLanguage(lang) {
   document.getElementById('lookupSpeakBtn').textContent = dict.lookupSpeak;
   document.getElementById('lookupClearBtn').textContent = dict.lookupClear;
 
+  if (typeof applyQALanguage === 'function') applyQALanguage();
   applyTabUI();
 
   if (quizScreen.classList.contains('active') && questions.length > 0) {
@@ -1822,7 +1831,7 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
   btn.addEventListener('click', () => {
     if (currentTab === btn.dataset.tab) return;
     currentTab = btn.dataset.tab;
-    if (currentTab === 'lookup') {
+    if (currentTab === 'lookup' || currentTab === 'qa') {
       applyTabUI();
     } else {
       showScreen(startScreen);
