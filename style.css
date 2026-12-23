@@ -1775,3 +1775,64 @@ select:focus, input:focus, textarea:focus { border-color: var(--blue); }
   color: #bfdbfe;
   font-weight: 600;
 }
+
+/* v12: Ch.4-10 topic cheat sheets */
+.guide-toggle.topics-toggle {
+  border-color: rgba(168, 85, 247, 0.45);
+  background: rgba(168, 85, 247, 0.14);
+  color: #e9d5ff;
+}
+
+.qa-topic-sheet {
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed var(--border);
+}
+
+.qa-topic-sheet:last-child {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.qa-topic-sheet-title {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #e9d5ff;
+  margin-bottom: 4px;
+}
+
+.qa-topic-sheet-formula {
+  font-size: 0.76rem;
+  color: #93c5fd;
+  line-height: 1.45;
+  margin-bottom: 7px;
+  background: rgba(59, 130, 246, 0.08);
+  border-radius: 8px;
+  padding: 6px 8px;
+}
+
+.qa-topic-sheet-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.qa-topic-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 9px;
+}
+
+.qa-topic-item-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.82rem;
+  color: #f3f4f6;
+  line-height: 1.4;
+}

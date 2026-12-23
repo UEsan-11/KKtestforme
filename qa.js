@@ -5,7 +5,7 @@
 // =====================================================
 
 (function () {
-  const QA_STORAGE_LESSONS_KEY = 'hangul_quiz_qa_lessons_v2';
+  const QA_STORAGE_LESSONS_KEY = 'hangul_quiz_qa_lessons_v3';
   const QA_STORAGE_MODE_KEY = 'hangul_quiz_qa_mode_v1';
   const QA_STORAGE_TIMER_KEY = 'hangul_quiz_qa_timer_v1';
   const QA_STORAGE_POOL_KEY = 'hangul_quiz_qa_pool_v1';
@@ -14,7 +14,7 @@
     mode: 'blind',       // 'blind' | 'show'
     timerSec: 3,         // 3 | 5 | 0
     poolType: 'qa_all',  // 'qa_all' | 'qa_answered' | 'all_audio'
-    selectedLessons: new Set(['3loc', '3', '5', '6', 'rp1']),
+    selectedLessons: new Set(['3loc', '3', '4', '5', '6', '7', '8', '9', '10', 'rp1']),
     questions: [],
     index: 0,
     correct: 0,
@@ -40,7 +40,7 @@
       if (rawLessons) {
         const parsed = JSON.parse(rawLessons);
         if (Array.isArray(parsed)) {
-          const valid = parsed.filter(id => ['3loc', '3', '5', '6', 'rp1'].includes(String(id))).map(String);
+          const valid = parsed.filter(id => ['3loc', '3', '4', '5', '6', '7', '8', '9', '10', 'rp1'].includes(String(id))).map(String);
           if (valid.length > 0) qaState.selectedLessons = new Set(valid);
         }
       }
@@ -91,7 +91,7 @@
     if (it.itemKind === 'phone') return cleanKoreanForSpeech(it.ko);
     if (it.itemKind === 'sentence') return cleanKoreanForSpeech(it.ko);
     if (it.itemKind === 'tf') return cleanKoreanForSpeech(it.statement);
-    return cleanKoreanForSpeech(it.question);
+    return cleanKoreanForSpeech(it.question, it.questionReading);
   }
 
   function getQAItemSpeakAnswer(it) {
@@ -113,7 +113,7 @@
         list.push({
           id: '3',
           lesson: 3,
-          pages: '68-69',
+          pages: '68-69 + 動作地點',
           title: '하고・대화'
         });
       } else {
@@ -339,6 +339,13 @@
       if (l.id === 'rp1') name = dict.qaLessonRP1;
       else if (l.id === '3loc') name = dict.qaLesson3Loc;
       else if (l.id === '3') name = dict.qaLesson3Ch;
+      else if (l.id === '4') name = dict.qaLesson4;
+      else if (l.id === '5') name = dict.qaLesson5;
+      else if (l.id === '6') name = dict.qaLesson6;
+      else if (l.id === '7') name = dict.qaLesson7;
+      else if (l.id === '8') name = dict.qaLesson8;
+      else if (l.id === '9') name = dict.qaLesson9;
+      else if (l.id === '10') name = dict.qaLesson10;
       else name = dict.qaLessonLabel(l.lesson, l.pages);
       return `
         <button type="button" class="topic-chip${isSel ? ' selected' : ''}" data-qa-lesson="${qaEsc(l.id)}" aria-pressed="${isSel}">
@@ -445,6 +452,39 @@
     });
   }
 
+  function formatPageBadge(p) {
+    if (p === undefined || p === null || p === '') return '';
+    const s = String(p).trim();
+    return /^\d/.test(s) ? `p.${s}` : s;
+  }
+
+  function renderQATopicsRef() {
+    const box = el('qaTopicsRefBox');
+    if (!box || typeof koreanSentences === 'undefined' || !Array.isArray(koreanSentences.topicCheatSheets)) return;
+    const dict = qaDict();
+    box.innerHTML = koreanSentences.topicCheatSheets.map(sheet => `
+      <div class="qa-topic-sheet">
+        <div class="qa-topic-sheet-title">${qaEsc(sheet.title)}</div>
+        <div class="qa-topic-sheet-formula">${qaEsc(sheet.formula)}</div>
+        <div class="qa-topic-sheet-list">
+          ${(sheet.items || []).map(it => `
+            <div class="qa-topic-item">
+              <div class="qa-topic-item-text">
+                <strong>${qaEsc(it.ko)}</strong>
+                <span class="qa-browse-pron">[${qaEsc(it.pron)}] · ${qaEsc(it.zh)}</span>
+              </div>
+              <button type="button" class="mini-speak" data-qa-speak="${qaEsc(it.speak || it.ko)}">${qaEsc(dict.qaMiniPlay)}</button>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `).join('');
+
+    box.querySelectorAll('[data-qa-speak]').forEach(btn => {
+      btn.addEventListener('click', () => speakKorean(btn.dataset.qaSpeak));
+    });
+  }
+
   function renderQABrowseGuide() {
     const box = el('qaBrowseBox');
     if (!box || typeof koreanSentences === 'undefined') return;
@@ -452,10 +492,10 @@
     const parts = [];
 
     (koreanSentences.lessons || []).forEach(les => {
-      parts.push(`<div class="qa-browse-lesson-title">${qaEsc(dict.qaLessonLabel(les.lesson, les.pages))} · ${qaEsc(les.title)}</div>`);
+      parts.push(`<div class="qa-browse-lesson-title">${qaEsc(les.lesson + '課')}（${qaEsc(les.pages)}） · ${qaEsc(les.title)}</div>`);
       (les.sections || []).forEach(sec => {
         parts.push(`<div class="qa-browse-sec">`);
-        parts.push(`<div class="qa-browse-sec-head">p.${qaEsc(sec.page)} ${qaEsc(sec.title)}</div>`);
+        parts.push(`<div class="qa-browse-sec-head">${qaEsc(formatPageBadge(sec.page))} ${qaEsc(sec.title)}</div>`);
         if (sec.grammar) {
           parts.push(`<div class="guide-formula" style="margin-bottom:6px;">${qaEsc(sec.grammar)}</div>`);
         }
@@ -481,7 +521,7 @@
         }
         (sec.items || []).forEach(it => {
           if (it.question) {
-            const qSpk = cleanKoreanForSpeech(it.question);
+            const qSpk = cleanKoreanForSpeech(it.question, it.questionReading);
             const aSpk = it.answer ? cleanKoreanForSpeech(it.answer, it.answerReading) : '';
             parts.push(`
               <div class="qa-browse-item">
@@ -597,6 +637,13 @@
     if (locText) locText.textContent = locOpen ? dict.qaLocGuideToggleOpen : dict.qaLocGuideToggle;
     if (locArrow) locArrow.textContent = locOpen ? '▲' : '▼';
 
+    const tpBox = el('qaTopicsRefBox');
+    const tpOpen = tpBox && tpBox.classList.contains('open');
+    const tpText = el('tQaTopicsRefToggle');
+    const tpArrow = el('qaTopicsRefArrow');
+    if (tpText) tpText.textContent = tpOpen ? dict.qaTopicsRefToggleOpen : dict.qaTopicsRefToggle;
+    if (tpArrow) tpArrow.textContent = tpOpen ? '▲' : '▼';
+
     const brBox = el('qaBrowseBox');
     const brOpen = brBox && brBox.classList.contains('open');
     const brText = el('tQaBrowseToggle');
@@ -661,6 +708,7 @@
     updateQAGuideToggleLabels();
     renderQALessonGrid();
     renderQALocationGuide();
+    renderQATopicsRef();
     renderQAQuickRef();
     renderQABrowseGuide();
 
@@ -712,7 +760,8 @@
     el('qaLiveScoreText').textContent = dict.liveScore(qaState.correct);
     el('qaProgressFill').style.width = `${(qaState.index / qaState.questions.length) * 100}%`;
 
-    const meta = it.page ? `${it.lessonLabel} · p.${it.page}` : it.lessonLabel;
+    const pgStr = formatPageBadge(it.page);
+    const meta = pgStr ? `${it.lessonLabel} · ${pgStr}` : it.lessonLabel;
     el('qaMetaBadge').textContent = meta;
 
     const showPrompt = (qaState.mode === 'show') || qaState.revealed;
@@ -930,7 +979,7 @@
       row.innerHTML = `
         <div class="wrong-detail" style="flex:1; min-width:0;">
           <div class="ans">${qaEsc(title)}</div>
-          <div class="rule-mini">${qaEsc(it.lessonLabel)}${it.page ? ` p.${qaEsc(it.page)}` : ''} · ${qaEsc(sub)}</div>
+          <div class="rule-mini">${qaEsc(it.lessonLabel)}${it.page ? ` ${qaEsc(formatPageBadge(it.page))}` : ''} · ${qaEsc(sub)}</div>
           ${it.questionPron ? `<div style="font-size:0.74rem; color:#93c5fd;">[${qaEsc(it.questionPron)}]</div>` : ''}
         </div>
         <div class="wrong-actions">
@@ -953,6 +1002,11 @@
 
     el('qaLocGuideToggleBtn').addEventListener('click', () => {
       el('qaLocGuideBox').classList.toggle('open');
+      updateQAGuideToggleLabels();
+    });
+
+    el('qaTopicsRefToggleBtn').addEventListener('click', () => {
+      el('qaTopicsRefBox').classList.toggle('open');
       updateQAGuideToggleLabels();
     });
 
