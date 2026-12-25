@@ -1,8 +1,8 @@
 /**
- * 中央韓國語 1 — 對話與句型練習資料集（v12：涵蓋第 3～10 課）
+ * 中央韓國語 1 — 對話與句型練習資料集（v13：涵蓋第 3～10 課 + 補齊 7 課 5 句行事曆問答）
  * - 原頁對照：第 3 課 p. 68-69、第 5 課 p. 101-105、第 6 課 p. 111-116
  * - vocab.js 補充練習：3課(p.64-65方位 + 動作地點)、4課(聽說讀寫跳舞學習)、5課(家族形容詞)、
- *   6課(購物買東西與設施)、7課(日期年月日星期)、8課(旅行料理量詞味道)、9課(時間)、10課(四季氣候)
+ *   6課(購物買東西與設施)、7課(日期年月日星期 + 5句行事曆問句)、8課(旅行料理量詞味道)、9課(時間)、10課(四季氣候)
  *
  * 欄位說明：
  * - question / answer / ko : 韓文原句
@@ -2869,6 +2869,92 @@ const koreanSentences = {
               "answerRom": "ne, jeong-mal pi-gon-hae-yo. geu-rae-seo ji-be-seo swi-eo-yo.",
               "answerTemplate": "네, 피곤해요. 그래서 쉬어요.",
               "zh": "今天很累嗎？／是的，真的很累，所以在家休息。"
+            },
+            {
+              "id": "l7_19",
+              "type": "practice",
+              "number": 19,
+              "focus": "언제 / 백화점에 (激音化＋連音)",
+              "question": "언제 백화점에 가요?",
+              "questionPron": "언제 배콰저메 가요?",
+              "questionRom": "eon-je bae-kwa-jeo-me ga-yo?",
+              "answer": "이번 주 토요일에 가요.",
+              "altAnswer": "주말에 백화점에 가요.",
+              "answerPron": "이번 쭈 토요이레 가요.",
+              "answerRom": "i-beon jju to-yo-i-re ga-yo.",
+              "answerTemplate": "[日期／星期]에 가요.",
+              "zh": "什麼時候去百貨公司？／這週六去。",
+              "listeningTip": "抓開頭「언제（何時）」＋「배콰저메（百貨公司）」→ 直接回時間＋에 가요！",
+              "note": "백(ㄱ) + 화(ㅎ) 激音化變「콰」，점(ㅁ) + 에 連音變「저메」→ [배콰저메]。"
+            },
+            {
+              "id": "l7_20",
+              "type": "practice",
+              "number": 20,
+              "focus": "몇 월 며칠에 / 명동에서",
+              "question": "몇 월 며칠에 명동에서 친구를 만나요?",
+              "questionPron": "며둴 며치레 명동에서 친구를 만나요?",
+              "questionRom": "myeo-dwol myeo-chi-re myeong-dong-e-seo chin-gu-reul man-na-yo?",
+              "answer": "12월 27일에 명동에서 친구를 만나요.",
+              "answerReading": "십이월 이십칠 일에 명동에서 친구를 만나요.",
+              "answerPron": "시비월 이십치리레 명동에서 친구를 만나요.",
+              "answerRom": "si-bi-wol i-sip-chi-ri-re myeong-dong-e-seo chin-gu-reul man-na-yo.",
+              "answerTemplate": "[數字]월 [數字]일에 만나요.",
+              "zh": "幾月幾號在明洞見朋友？／12 月 27 號在明洞見朋友。",
+              "listeningTip": "必背兩大音變：몇 월 → [며둴]（不是 며철）；며칠에 → [며치레]。",
+              "note": "몇(ㅊ) 在實質語素 월 前先變代表音 ㄷ(멷)，再連音成 [며둴]；며칠 本身就是 ㅊ 收尾，加 에 連音成 [며치레]；명동(ㅇ) 不連音。"
+            },
+            {
+              "id": "l7_21",
+              "type": "practice",
+              "number": 21,
+              "focus": "화요일에 무엇을 (連音)",
+              "question": "화요일에 무엇을 해요?",
+              "questionPron": "화요이레 무어슬 해요?",
+              "questionRom": "hwa-yo-i-re mu-eo-seul hae-yo?",
+              "answer": "화요일에 한국어를 공부해요.",
+              "altAnswer": "화요일에 영화를 봐요.",
+              "answerPron": "화요이레 한구거를 공부해요.",
+              "answerRom": "hwa-yo-i-re han-gu-geo-reul gong-bu-hae-yo.",
+              "answerTemplate": "화요일에 [動作 -아요/어요/해요].",
+              "zh": "星期二做什麼？／星期二學韓文。",
+              "listeningTip": "抓「화요이레（週二）」＋「무어슬 해요（做什麼）」，回答直接接動作即可。",
+              "note": "連音兩處：화요일(ㄹ)+에 → [화요이레]；무엇(ㅅ)+을 → [무어슬]（口語常簡化成 뭐 해요?）。"
+            },
+            {
+              "id": "l7_22",
+              "type": "practice",
+              "number": 22,
+              "focus": "무슨 요일에 집에 있어요?",
+              "question": "무슨 요일에 집에 있어요?",
+              "questionPron": "무슨 요이레 지베 이써요?",
+              "questionRom": "mu-seun yo-i-re ji-be is-seo-yo?",
+              "answer": "일요일에 집에 있어요.",
+              "altAnswer": "주말에 집에 있어요.",
+              "answerPron": "이료이레 지베 이써요.",
+              "answerRom": "i-ryo-i-re ji-be is-seo-yo.",
+              "answerTemplate": "[월/화/수/목/금/토/일]요일에 집에 있어요.",
+              "zh": "星期幾在家？／星期日在家。",
+              "listeningTip": "抓「무슨 요일（星期幾）」，快讀時「무슨 요일」有時會帶點黏音感。",
+              "note": "三處連音：요일(ㄹ)+에 → [요이레]；집(ㅂ)+에 → [지베]；있(ㅆ)+어요 → [이써요]。回答 일요일에 唸 [이료이레]。"
+            },
+            {
+              "id": "l7_23",
+              "type": "practice",
+              "number": 23,
+              "focus": "며칠에 운동을 해요?",
+              "question": "며칠에 운동을 해요?",
+              "questionPron": "며치레 운동을 해요?",
+              "questionRom": "myeo-chi-re un-dong-eul hae-yo?",
+              "answer": "15일에 운동을 해요.",
+              "answerReading": "십오 일에 운동을 해요.",
+              "answerPron": "시보이레 운동을 해요.",
+              "answerRom": "si-bo-i-re un-dong-eul hae-yo.",
+              "altAnswer": "수요일에 운동을 해요.",
+              "answerTemplate": "[數字]일에 운동을 해요.",
+              "zh": "幾號做運動？／15 號做運動。",
+              "listeningTip": "聽到「며치레」就是問「幾號」，直接回「[漢字數字]일에」；口語快讀「운동을 해요」有時會略微黏音。",
+              "note": "며칠(ㄹ)+에 → [며치레]；운동(ㅇ) 不連音 → [운동을]。"
             }
           ]
         }
@@ -4370,6 +4456,18 @@ const koreanSentences = {
           "pron": "주중(평일) ↔ 주말",
           "zh": "平日 ↔ 週末",
           "speak": "평일, 주말"
+        },
+        {
+          "ko": "몇 월 며칠에",
+          "pron": "며둴 며치레",
+          "zh": "幾月幾號（몇+월→[며둴]，不是 며철；며칠+에→[며치레]）",
+          "speak": "몇 월 며칠에 명동에서 친구를 만나요?"
+        },
+        {
+          "ko": "백화점에 / 집에 있어요",
+          "pron": "배콰저메 / 지베 이써요",
+          "zh": "去百貨公司（ㄱ+ㅎ→ㅋ）／在家（ㅂ+에、ㅆ+어 連音）",
+          "speak": "언제 백화점에 가요? 무슨 요일에 집에 있어요?"
         }
       ]
     },
