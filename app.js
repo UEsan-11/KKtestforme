@@ -528,7 +528,11 @@ function renderConjugationGuide() {
     return matchL && matchP;
   });
 
-  conjGuideTip.innerHTML = dict.conjTip;
+  const missingPast = rawList.length > 0 && !rawList[0].formalPast;
+  const staleWarn = missingPast
+    ? '<div class="inline-warning" style="margin-bottom:8px;">⚠️ 偵測到舊版 conjugation.js（缺少過去式欄位）。請確認 GitHub 已覆蓋上傳新版 conjugation.js（檔名必須是 conjugation.js），並強制重新整理網頁。</div>'
+    : '';
+  conjGuideTip.innerHTML = staleWarn + dict.conjTip;
   conjGuideCount.textContent = dict.conjGuideCount(filtered.length);
 
   const fmtAlt = (it, key) => {
@@ -542,15 +546,20 @@ function renderConjugationGuide() {
     const lessonText = Array.isArray(it.cats) ? it.cats.join(' / ') : it.cat;
     const isN = it.pos === 'n';
     const posCls = isN ? 'pos-n' : (it.pos === 'a' ? 'pos-a' : (it.pos === 'va' ? 'pos-va' : 'pos-v'));
-    const pill = (label, ko, pron, cls = '') => `
+    const pill = (label, ko, pron, cls = '') => {
+      const safeKo = ko ? String(ko) : '—';
+      const safePron = pron ? `[${pron}]` : '';
+      const speakKo = ko ? String(ko).split(' (')[0] : '';
+      return `
       <div class="conj-form-pill ${cls}">
         <div class="conj-form-text">
           <span class="conj-form-label">${escapeHtml(label)}</span>
-          <span class="conj-form-ko">${escapeHtml(ko)}</span>
-          <span class="conj-form-pron">[${escapeHtml(pron)}]</span>
+          <span class="conj-form-ko">${escapeHtml(safeKo)}</span>
+          ${safePron ? `<span class="conj-form-pron">${escapeHtml(safePron)}</span>` : ''}
         </div>
-        <button type="button" class="mini-speak" data-speak="${escapeHtml(ko.split(' (')[0])}">🔊</button>
+        ${speakKo ? `<button type="button" class="mini-speak" data-speak="${escapeHtml(speakKo)}">🔊</button>` : ''}
       </div>`;
+    };
     return `
       <div class="conj-card">
         <div class="conj-card-top">
@@ -564,17 +573,17 @@ function renderConjugationGuide() {
         </div>
         <div class="conj-tense-label">${escapeHtml(dict.conjTensePresent)}</div>
         <div class="conj-forms-grid">
-          ${pill(isN ? dict.conjNFormalLabel : dict.conjFormalLabel, it.formal + fmtAlt(it, 'formal'), it.formalPron)}
-          ${pill(isN ? dict.conjNPoliteLabel : dict.conjPoliteLabel, it.polite + fmtAlt(it, 'polite'), it.politePron)}
-          ${pill(isN ? dict.conjNNegFormalLabel : dict.conjNegFormalLabel, it.negFormal + fmtAlt(it, 'negFormal'), it.negFormalPron, 'neg')}
-          ${pill(isN ? dict.conjNNegPoliteLabel : dict.conjNegPoliteLabel, it.negPolite + fmtAlt(it, 'negPolite'), it.negPolitePron, 'neg')}
+          ${pill(isN ? dict.conjNFormalLabel : dict.conjFormalLabel, it.formal ? it.formal + fmtAlt(it, 'formal') : '', it.formalPron)}
+          ${pill(isN ? dict.conjNPoliteLabel : dict.conjPoliteLabel, it.polite ? it.polite + fmtAlt(it, 'polite') : '', it.politePron)}
+          ${pill(isN ? dict.conjNNegFormalLabel : dict.conjNegFormalLabel, it.negFormal ? it.negFormal + fmtAlt(it, 'negFormal') : '', it.negFormalPron, 'neg')}
+          ${pill(isN ? dict.conjNNegPoliteLabel : dict.conjNegPoliteLabel, it.negPolite ? it.negPolite + fmtAlt(it, 'negPolite') : '', it.negPolitePron, 'neg')}
         </div>
         <div class="conj-tense-label past">${escapeHtml(dict.conjTensePast)}</div>
         <div class="conj-forms-grid">
-          ${pill(isN ? dict.conjNFormalPastLabel : dict.conjFormalPastLabel, it.formalPast + fmtAlt(it, 'formalPast'), it.formalPastPron, 'past')}
-          ${pill(isN ? dict.conjNPolitePastLabel : dict.conjPolitePastLabel, it.politePast + fmtAlt(it, 'politePast'), it.politePastPron, 'past')}
-          ${pill(isN ? dict.conjNNegFormalPastLabel : dict.conjNegFormalPastLabel, it.negFormalPast + fmtAlt(it, 'negFormalPast'), it.negFormalPastPron, 'neg past')}
-          ${pill(isN ? dict.conjNNegPolitePastLabel : dict.conjNegPolitePastLabel, it.negPolitePast + fmtAlt(it, 'negPolitePast'), it.negPolitePastPron, 'neg past')}
+          ${pill(isN ? dict.conjNFormalPastLabel : dict.conjFormalPastLabel, it.formalPast ? it.formalPast + fmtAlt(it, 'formalPast') : '', it.formalPastPron, 'past')}
+          ${pill(isN ? dict.conjNPolitePastLabel : dict.conjPolitePastLabel, it.politePast ? it.politePast + fmtAlt(it, 'politePast') : '', it.politePastPron, 'past')}
+          ${pill(isN ? dict.conjNNegFormalPastLabel : dict.conjNegFormalPastLabel, it.negFormalPast ? it.negFormalPast + fmtAlt(it, 'negFormalPast') : '', it.negFormalPastPron, 'neg past')}
+          ${pill(isN ? dict.conjNNegPolitePastLabel : dict.conjNegPolitePastLabel, it.negPolitePast ? it.negPolitePast + fmtAlt(it, 'negPolitePast') : '', it.negPolitePastPron, 'neg past')}
         </div>
         <div class="conj-note">${escapeHtml(it.note[currentLang] || it.note.zh)}</div>
       </div>
@@ -1101,7 +1110,7 @@ function updateQuizHints() {
 
 function selectMode(mode) {
   quizMode = mode;
-  document.querySelectorAll('.mode-btn').forEach(b => {
+  document.querySelectorAll('.mode-btn[data-mode]').forEach(b => {
     b.classList.toggle('selected', b.dataset.mode === mode);
   });
   updateQuizHints();
@@ -1276,7 +1285,7 @@ function applyLanguage(lang) {
   updateGuideToggleText();
 
   document.getElementById('tCountLabel').textContent = dict.countLabel;
-  document.querySelectorAll('.chip').forEach(c => {
+  document.querySelectorAll('.chip[data-count]').forEach(c => {
     c.textContent = dict.countUnit(c.dataset.count);
   });
   document.getElementById('tModeLabel').textContent = dict.modeLabel;
@@ -1988,21 +1997,21 @@ vocabClearAllBtn.addEventListener('click', () => {
   populateVocabSelect();
 });
 
-document.querySelectorAll('.chip').forEach(btn => {
+document.querySelectorAll('.chip[data-count]').forEach(btn => {
   btn.addEventListener('click', () => {
     countInput.value = btn.dataset.count;
-    document.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+    document.querySelectorAll('.chip[data-count]').forEach(c => c.classList.remove('selected'));
     btn.classList.add('selected');
   });
 });
 
 countInput.addEventListener('input', () => {
-  document.querySelectorAll('.chip').forEach(c => {
+  document.querySelectorAll('.chip[data-count]').forEach(c => {
     c.classList.toggle('selected', c.dataset.count === countInput.value);
   });
 });
 
-document.querySelectorAll('.mode-btn').forEach(btn => {
+document.querySelectorAll('.mode-btn[data-mode]').forEach(btn => {
   btn.addEventListener('click', () => selectMode(btn.dataset.mode));
 });
 

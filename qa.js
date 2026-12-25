@@ -697,7 +697,13 @@
     el('qaPlayAgainBtn').textContent = dict.qaPlayAgain;
     el('qaBackSetupBtn').textContent = dict.qaBackSetup;
 
-    // sync selected buttons
+    // sync count chips & selected buttons
+    const curQaCount = el('qaCountInput') ? el('qaCountInput').value.trim() : '8';
+    document.querySelectorAll('[data-qa-count]').forEach(b => {
+      const val = b.dataset.qaCount;
+      b.textContent = (val === 'all') ? 'ALL' : dict.countUnit(val);
+      b.classList.toggle('selected', (curQaCount === '' && val === 'all') || val === curQaCount);
+    });
     document.querySelectorAll('[data-qa-mode]').forEach(b => {
       b.classList.toggle('selected', b.dataset.qaMode === qaState.mode);
     });
