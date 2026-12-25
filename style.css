@@ -1836,3 +1836,53 @@ select:focus, input:focus, textarea:focus { border-color: var(--blue); }
   color: #f3f4f6;
   line-height: 1.4;
 }
+
+/* v14: 8-form conjugation (present/past) & noun badge */
+.pos-badge.pos-n {
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  color: #6ee7b7;
+}
+
+.conj-tense-label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #93c5fd;
+  margin: 6px 0 4px;
+  letter-spacing: 0.5px;
+}
+
+.conj-tense-label.past {
+  color: #e9d5ff;
+  margin-top: 8px;
+}
+
+.conj-form-pill.past {
+  border-color: rgba(168, 85, 247, 0.38);
+  background: rgba(168, 85, 247, 0.08);
+}
+
+.conj-form-pill.past .conj-form-ko {
+  color: #d8b4fe;
+}
+
+.conj-form-pill.neg.past {
+  border-color: rgba(239, 68, 68, 0.45);
+  background: rgba(239, 68, 68, 0.08);
+}
+
+.conj-form-pill.neg.past .conj-form-ko {
+  color: #fca5a5;
+}
+
+.q-form-badge.past {
+  border-color: rgba(168, 85, 247, 0.55);
+  background: rgba(168, 85, 247, 0.18);
+  color: #e9d5ff;
+}
+
+.q-form-badge.neg.past {
+  border-color: rgba(239, 68, 68, 0.55);
+  background: var(--red-soft);
+  color: #fca5a5;
+}

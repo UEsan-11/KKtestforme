@@ -352,23 +352,58 @@ function getPosLabel(pos) {
   const dict = t();
   if (pos === 'a') return dict.posA;
   if (pos === 'va') return dict.posVA;
+  if (pos === 'n') return dict.posN;
   return dict.posV;
 }
 
-function getConjBadgeInfo(targetForm) {
+function getConjBadgeInfo(targetForm, pos) {
   const dict = t();
-  if (targetForm === 'formal')    return { text: dict.conjBadgeFormal, isNeg: false };
-  if (targetForm === 'polite')    return { text: dict.conjBadgePolite, isNeg: false };
-  if (targetForm === 'negFormal') return { text: dict.conjBadgeNegFormal, isNeg: true };
-  return { text: dict.conjBadgeNegPolite, isNeg: true };
+  const isN = pos === 'n';
+  const map = isN ? {
+    formal:        { text: dict.conjNBadgeFormal,        isNeg: false, isPast: false },
+    negFormal:     { text: dict.conjNBadgeNegFormal,     isNeg: true,  isPast: false },
+    formalPast:    { text: dict.conjNBadgeFormalPast,    isNeg: false, isPast: true  },
+    negFormalPast: { text: dict.conjNBadgeNegFormalPast, isNeg: true,  isPast: true  },
+    polite:        { text: dict.conjNBadgePolite,        isNeg: false, isPast: false },
+    negPolite:     { text: dict.conjNBadgeNegPolite,     isNeg: true,  isPast: false },
+    politePast:    { text: dict.conjNBadgePolitePast,    isNeg: false, isPast: true  },
+    negPolitePast: { text: dict.conjNBadgeNegPolitePast, isNeg: true,  isPast: true  },
+  } : {
+    formal:        { text: dict.conjBadgeFormal,        isNeg: false, isPast: false },
+    negFormal:     { text: dict.conjBadgeNegFormal,     isNeg: true,  isPast: false },
+    formalPast:    { text: dict.conjBadgeFormalPast,    isNeg: false, isPast: true  },
+    negFormalPast: { text: dict.conjBadgeNegFormalPast, isNeg: true,  isPast: true  },
+    polite:        { text: dict.conjBadgePolite,        isNeg: false, isPast: false },
+    negPolite:     { text: dict.conjBadgeNegPolite,     isNeg: true,  isPast: false },
+    politePast:    { text: dict.conjBadgePolitePast,    isNeg: false, isPast: true  },
+    negPolitePast: { text: dict.conjBadgeNegPolitePast, isNeg: true,  isPast: true  },
+  };
+  return map[targetForm] || map.polite;
 }
 
-function getConjHintText(targetForm) {
+function getConjHintText(targetForm, pos) {
   const dict = t();
-  if (targetForm === 'formal')    return dict.conjHintFormal;
-  if (targetForm === 'polite')    return dict.conjHintPolite;
-  if (targetForm === 'negFormal') return dict.conjHintNegFormal;
-  return dict.conjHintNegPolite;
+  const isN = pos === 'n';
+  const map = isN ? {
+    formal:        dict.conjNHintFormal,
+    negFormal:     dict.conjNHintNegFormal,
+    formalPast:    dict.conjNHintFormalPast,
+    negFormalPast: dict.conjNHintNegFormalPast,
+    polite:        dict.conjNHintPolite,
+    negPolite:     dict.conjNHintNegPolite,
+    politePast:    dict.conjNHintPolitePast,
+    negPolitePast: dict.conjNHintNegPolitePast,
+  } : {
+    formal:        dict.conjHintFormal,
+    negFormal:     dict.conjHintNegFormal,
+    formalPast:    dict.conjHintFormalPast,
+    negFormalPast: dict.conjHintNegFormalPast,
+    polite:        dict.conjHintPolite,
+    negPolite:     dict.conjHintNegPolite,
+    politePast:    dict.conjHintPolitePast,
+    negPolitePast: dict.conjHintNegPolitePast,
+  };
+  return map[targetForm] || map.polite;
 }
 
 function populateConjFilters() {
@@ -399,6 +434,7 @@ function populateConjFilters() {
     <option value="all">${escapeHtml(dict.conjPosAll)}</option>
     <option value="v">${escapeHtml(dict.conjPosV)}</option>
     <option value="a">${escapeHtml(dict.conjPosA)}</option>
+    <option value="n">${escapeHtml(dict.conjPosN)}</option>
   `;
   conjPosSelect.innerHTML = posOpts;
   conjGuidePosSelect.innerHTML = posOpts;
@@ -407,10 +443,18 @@ function populateConjFilters() {
 
   conjFormSelect.innerHTML = `
     <option value="all">${escapeHtml(dict.conjFormAll)}</option>
+    <option value="present">${escapeHtml(dict.conjFormPresent)}</option>
+    <option value="past">${escapeHtml(dict.conjFormPast)}</option>
+    <option value="formal_group">${escapeHtml(dict.conjFormFormalGroup)}</option>
+    <option value="polite_group">${escapeHtml(dict.conjFormPoliteGroup)}</option>
     <option value="formal">${escapeHtml(dict.conjFormFormal)}</option>
-    <option value="polite">${escapeHtml(dict.conjFormPolite)}</option>
     <option value="negFormal">${escapeHtml(dict.conjFormNegFormal)}</option>
+    <option value="formalPast">${escapeHtml(dict.conjFormFormalPast)}</option>
+    <option value="negFormalPast">${escapeHtml(dict.conjFormNegFormalPast)}</option>
+    <option value="polite">${escapeHtml(dict.conjFormPolite)}</option>
     <option value="negPolite">${escapeHtml(dict.conjFormNegPolite)}</option>
+    <option value="politePast">${escapeHtml(dict.conjFormPolitePast)}</option>
+    <option value="negPolitePast">${escapeHtml(dict.conjFormNegPolitePast)}</option>
   `;
   conjFormSelect.value = prevForm;
 
@@ -480,18 +524,33 @@ function renderConjugationGuide() {
 
   const filtered = rawList.filter(it => {
     const matchL = lFilter === 'all' || it.cat === lFilter || (Array.isArray(it.cats) && it.cats.includes(lFilter));
-    const matchP = pFilter === 'all' || it.pos === 'va' || it.pos === pFilter;
+    const matchP = pFilter === 'all' || (it.pos === 'va' && (pFilter === 'v' || pFilter === 'a')) || it.pos === pFilter;
     return matchL && matchP;
   });
 
   conjGuideTip.innerHTML = dict.conjTip;
   conjGuideCount.textContent = dict.conjGuideCount(filtered.length);
 
+  const fmtAlt = (it, key) => {
+    const fromMap = (it.altForms && Array.isArray(it.altForms[key])) ? it.altForms[key] : [];
+    const fromLegacy = (key === 'polite' && Array.isArray(it.altPolite)) ? it.altPolite : [];
+    const merged = Array.from(new Set([...fromMap, ...fromLegacy]));
+    return merged.length > 0 ? ` (${merged.join('/')})` : '';
+  };
+
   conjGuideList.innerHTML = `<div class="conj-card-list">` + filtered.map(it => {
     const lessonText = Array.isArray(it.cats) ? it.cats.join(' / ') : it.cat;
-    const posCls = it.pos === 'a' ? 'pos-a' : (it.pos === 'va' ? 'pos-va' : 'pos-v');
-    const politeAlt = Array.isArray(it.altPolite) && it.altPolite.length > 0
-      ? ` (${it.altPolite.join('/')})` : '';
+    const isN = it.pos === 'n';
+    const posCls = isN ? 'pos-n' : (it.pos === 'a' ? 'pos-a' : (it.pos === 'va' ? 'pos-va' : 'pos-v'));
+    const pill = (label, ko, pron, cls = '') => `
+      <div class="conj-form-pill ${cls}">
+        <div class="conj-form-text">
+          <span class="conj-form-label">${escapeHtml(label)}</span>
+          <span class="conj-form-ko">${escapeHtml(ko)}</span>
+          <span class="conj-form-pron">[${escapeHtml(pron)}]</span>
+        </div>
+        <button type="button" class="mini-speak" data-speak="${escapeHtml(ko.split(' (')[0])}">🔊</button>
+      </div>`;
     return `
       <div class="conj-card">
         <div class="conj-card-top">
@@ -503,39 +562,19 @@ function renderConjugationGuide() {
           </div>
           <span class="conj-mean">${escapeHtml(it.meaning[currentLang] || it.meaning.zh)}</span>
         </div>
+        <div class="conj-tense-label">${escapeHtml(dict.conjTensePresent)}</div>
         <div class="conj-forms-grid">
-          <div class="conj-form-pill">
-            <div class="conj-form-text">
-              <span class="conj-form-label">${escapeHtml(dict.conjFormalLabel)}</span>
-              <span class="conj-form-ko">${escapeHtml(it.formal)}</span>
-              <span class="conj-form-pron">[${escapeHtml(it.formalPron)}]</span>
-            </div>
-            <button type="button" class="mini-speak" data-speak="${escapeHtml(it.formal)}">🔊</button>
-          </div>
-          <div class="conj-form-pill">
-            <div class="conj-form-text">
-              <span class="conj-form-label">${escapeHtml(dict.conjPoliteLabel)}</span>
-              <span class="conj-form-ko">${escapeHtml(it.polite)}${escapeHtml(politeAlt)}</span>
-              <span class="conj-form-pron">[${escapeHtml(it.politePron)}]</span>
-            </div>
-            <button type="button" class="mini-speak" data-speak="${escapeHtml(it.polite)}">🔊</button>
-          </div>
-          <div class="conj-form-pill neg">
-            <div class="conj-form-text">
-              <span class="conj-form-label">${escapeHtml(dict.conjNegFormalLabel)}</span>
-              <span class="conj-form-ko">${escapeHtml(it.negFormal)}</span>
-              <span class="conj-form-pron">[${escapeHtml(it.negFormalPron)}]</span>
-            </div>
-            <button type="button" class="mini-speak" data-speak="${escapeHtml(it.negFormal)}">🔊</button>
-          </div>
-          <div class="conj-form-pill neg">
-            <div class="conj-form-text">
-              <span class="conj-form-label">${escapeHtml(dict.conjNegPoliteLabel)}</span>
-              <span class="conj-form-ko">${escapeHtml(it.negPolite)}</span>
-              <span class="conj-form-pron">[${escapeHtml(it.negPolitePron)}]</span>
-            </div>
-            <button type="button" class="mini-speak" data-speak="${escapeHtml(it.negPolite)}">🔊</button>
-          </div>
+          ${pill(isN ? dict.conjNFormalLabel : dict.conjFormalLabel, it.formal + fmtAlt(it, 'formal'), it.formalPron)}
+          ${pill(isN ? dict.conjNPoliteLabel : dict.conjPoliteLabel, it.polite + fmtAlt(it, 'polite'), it.politePron)}
+          ${pill(isN ? dict.conjNNegFormalLabel : dict.conjNegFormalLabel, it.negFormal + fmtAlt(it, 'negFormal'), it.negFormalPron, 'neg')}
+          ${pill(isN ? dict.conjNNegPoliteLabel : dict.conjNegPoliteLabel, it.negPolite + fmtAlt(it, 'negPolite'), it.negPolitePron, 'neg')}
+        </div>
+        <div class="conj-tense-label past">${escapeHtml(dict.conjTensePast)}</div>
+        <div class="conj-forms-grid">
+          ${pill(isN ? dict.conjNFormalPastLabel : dict.conjFormalPastLabel, it.formalPast + fmtAlt(it, 'formalPast'), it.formalPastPron, 'past')}
+          ${pill(isN ? dict.conjNPolitePastLabel : dict.conjPolitePastLabel, it.politePast + fmtAlt(it, 'politePast'), it.politePastPron, 'past')}
+          ${pill(isN ? dict.conjNNegFormalPastLabel : dict.conjNegFormalPastLabel, it.negFormalPast + fmtAlt(it, 'negFormalPast'), it.negFormalPastPron, 'neg past')}
+          ${pill(isN ? dict.conjNNegPolitePastLabel : dict.conjNegPolitePastLabel, it.negPolitePast + fmtAlt(it, 'negPolitePast'), it.negPolitePastPron, 'neg past')}
         </div>
         <div class="conj-note">${escapeHtml(it.note[currentLang] || it.note.zh)}</div>
       </div>
@@ -1032,7 +1071,7 @@ function updateQuizHints() {
       if (quizMode === 'listen_ko') {
         document.getElementById('tQuestionHint').textContent = dict.conjHintListen;
       } else {
-        document.getElementById('tQuestionHint').textContent = getConjHintText(curQ.targetForm);
+        document.getElementById('tQuestionHint').textContent = getConjHintText(curQ.targetForm, curQ.pos);
       }
       answerInput.placeholder = dict.conjInputPlaceholder;
       answerInput.setAttribute('lang', 'ko');
@@ -1281,9 +1320,9 @@ function applyLanguage(lang) {
       qMeaning.textContent = q.meaning[currentLang];
       ruleBadge.textContent = getRuleLabel(q.rule);
       if (q.rule === 'conjugation') {
-        const bInfo = getConjBadgeInfo(q.targetForm);
+        const bInfo = getConjBadgeInfo(q.targetForm, q.pos);
         qFormBadge.textContent = `${getPosLabel(q.pos)} · ${bInfo.text}`;
-        qFormBadge.className = 'q-form-badge' + (bInfo.isNeg ? ' neg' : '');
+        qFormBadge.className = 'q-form-badge' + (bInfo.isNeg ? ' neg' : '') + (bInfo.isPast ? ' past' : '');
         qFormBadge.style.display = 'inline-block';
         const formsText = q.allForms ? ` | ${dict.conjAllFormsLabel(q.allForms)}` : '';
         ruleNote.textContent = `${q.meaning[currentLang]}｜${q.note[currentLang]}${formsText}`;
@@ -1469,9 +1508,9 @@ function renderQuestion() {
     } else {
       ruleQuestionView.style.display = 'block';
       if (q.rule === 'conjugation') {
-        const bInfo = getConjBadgeInfo(q.targetForm);
+        const bInfo = getConjBadgeInfo(q.targetForm, q.pos);
         qFormBadge.textContent = `${getPosLabel(q.pos)} · ${bInfo.text}`;
-        qFormBadge.className = 'q-form-badge' + (bInfo.isNeg ? ' neg' : '');
+        qFormBadge.className = 'q-form-badge' + (bInfo.isNeg ? ' neg' : '') + (bInfo.isPast ? ' past' : '');
         qFormBadge.style.display = 'inline-block';
         qBaseSpeakBtn.textContent = dict.speakBaseWord(q.word);
         qBaseSpeakBtn.style.display = 'inline-block';

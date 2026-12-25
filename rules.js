@@ -11,7 +11,7 @@ const RULE_CATEGORIES = [
   { id: 'liquidization',  zh: '基本⓹ 流音化、同化',     en: 'Rule ⑤ Liquidization',           ko: '기본⓹ 유음화' },
   { id: 'nasalization',   zh: '基本⓺ 鼻音化',           en: 'Rule ⑥ Nasalization',            ko: '기본⓺ 비음화' },
   { id: 'h_weakening',    zh: '基本⓻ ㅎ的脫落與弱化',   en: 'Rule ⑦ ㅎ Deletion & Weakening', ko: '기본⓻ ㅎ 탈락 및 약화' },
-  { id: 'conjugation',    zh: '動作變化式（-ㅂ/습니다・-아/어요）', en: 'Verb Conjugation (-ㅂ/습니다 · -아/어요)', ko: '동사·형용사 활용 (-ㅂ/습니다 · -아/어요)' }
+  { id: 'conjugation',    zh: '動／形／名詞變化（現在・過去・正式・日常）', en: 'Conjugation (Present/Past · V/Adj/N)', ko: '동·형·명사 활용 (현재·과거·격식·해요체)' }
 ];
 
 const CORE_5_GUIDE = {
