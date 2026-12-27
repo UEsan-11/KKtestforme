@@ -1886,3 +1886,56 @@ select:focus, input:focus, textarea:focus { border-color: var(--blue); }
   background: var(--red-soft);
   color: #fca5a5;
 }
+
+/* v15: Q&A yes/no vs direct WH-question indicator badges */
+.qa-anstype-badge {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+
+.qa-anstype-badge.yesno {
+  background: rgba(16, 185, 129, 0.18);
+  border: 1px solid rgba(16, 185, 129, 0.5);
+  color: #6ee7b7;
+}
+
+.qa-anstype-badge.direct {
+  background: rgba(59, 130, 246, 0.2);
+  border: 1px solid rgba(59, 130, 246, 0.55);
+  color: #93c5fd;
+}
+
+.qa-anstype-badge.both {
+  background: rgba(168, 85, 247, 0.2);
+  border: 1px solid rgba(168, 85, 247, 0.5);
+  color: #e9d5ff;
+}
+
+.qa-anstype-mini {
+  display: inline-block;
+  font-size: 0.64rem;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 4px;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+
+.qa-anstype-mini.yesno {
+  background: rgba(16, 185, 129, 0.2);
+  color: #6ee7b7;
+}
+
+.qa-anstype-mini.direct {
+  background: rgba(59, 130, 246, 0.22);
+  color: #93c5fd;
+}
+
+.qa-anstype-mini.both {
+  background: rgba(168, 85, 247, 0.22);
+  color: #e9d5ff;
+}

@@ -5,7 +5,7 @@
 // =====================================================
 
 (function () {
-  const QA_STORAGE_LESSONS_KEY = 'hangul_quiz_qa_lessons_v3';
+  const QA_STORAGE_LESSONS_KEY = 'hangul_quiz_qa_lessons_v4';
   const QA_STORAGE_MODE_KEY = 'hangul_quiz_qa_mode_v1';
   const QA_STORAGE_TIMER_KEY = 'hangul_quiz_qa_timer_v1';
   const QA_STORAGE_POOL_KEY = 'hangul_quiz_qa_pool_v1';
@@ -14,7 +14,7 @@
     mode: 'blind',       // 'blind' | 'show'
     timerSec: 3,         // 3 | 5 | 0
     poolType: 'qa_all',  // 'qa_all' | 'qa_answered' | 'all_audio'
-    selectedLessons: new Set(['3loc', '3', '4', '5', '6', '7', '8', '9', '10', 'rp1']),
+    selectedLessons: new Set(['0', '3loc', '3', '4', '5', '6', '7', '8', '9', '10', 'rp1']),
     questions: [],
     index: 0,
     correct: 0,
@@ -35,12 +35,12 @@
       const sec = parseInt(localStorage.getItem(QA_STORAGE_TIMER_KEY), 10);
       if ([0, 3, 5].includes(sec)) qaState.timerSec = sec;
       const p = localStorage.getItem(QA_STORAGE_POOL_KEY);
-      if (p === 'qa_all' || p === 'qa_answered' || p === 'all_audio') qaState.poolType = p;
+      if (p === 'qa_all' || p === 'qa_answered' || p === 'qa_yesno' || p === 'qa_direct' || p === 'all_audio') qaState.poolType = p;
       const rawLessons = localStorage.getItem(QA_STORAGE_LESSONS_KEY);
       if (rawLessons) {
         const parsed = JSON.parse(rawLessons);
         if (Array.isArray(parsed)) {
-          const valid = parsed.filter(id => ['3loc', '3', '4', '5', '6', '7', '8', '9', '10', 'rp1'].includes(String(id))).map(String);
+          const valid = parsed.filter(id => ['0', '3loc', '3', '4', '5', '6', '7', '8', '9', '10', 'rp1'].includes(String(id))).map(String);
           if (valid.length > 0) qaState.selectedLessons = new Set(valid);
         }
       }
@@ -92,6 +92,20 @@
     if (it.itemKind === 'sentence') return cleanKoreanForSpeech(it.ko);
     if (it.itemKind === 'tf') return cleanKoreanForSpeech(it.statement);
     return cleanKoreanForSpeech(it.question, it.questionReading);
+  }
+
+  function getQAItemAnswerType(it) {
+    if (!it || it.itemKind !== 'qa') return '';
+    if (it.answerType === 'yesno' || it.answerType === 'direct' || it.answerType === 'both') {
+      return it.answerType;
+    }
+    const a = String(it.answer || '').trim();
+    if (/^(네|아니요)(\s|,|\.)/.test(a)) return 'yesno';
+    const q = String(it.question || '');
+    if (/(누가|누구|무엇|뭐|무슨|어디|언제|몇|며칠|얼마|어때|어떻|어느|왜)/.test(q)) {
+      return 'direct';
+    }
+    return 'yesno';
   }
 
   function getQAItemSpeakAnswer(it) {
@@ -211,17 +225,25 @@
     return out;
   }
 
+  function matchQAPoolType(it, poolType) {
+    if (poolType === 'qa_answered') return it.itemKind === 'qa' && it.hasAnswer;
+    if (poolType === 'qa_yesno') {
+      const tp = getQAItemAnswerType(it);
+      return it.itemKind === 'qa' && (tp === 'yesno' || tp === 'both');
+    }
+    if (poolType === 'qa_direct') {
+      const tp = getQAItemAnswerType(it);
+      return it.itemKind === 'qa' && (tp === 'direct' || tp === 'both');
+    }
+    if (poolType === 'qa_all') return it.itemKind === 'qa';
+    return true; // all_audio
+  }
+
   function filterQAPool() {
     const all = getAllNormalizedQAItems();
     return all.filter(it => {
       if (!qaState.selectedLessons.has(it.lessonId)) return false;
-      if (qaState.poolType === 'qa_answered') {
-        return it.itemKind === 'qa' && it.hasAnswer;
-      }
-      if (qaState.poolType === 'qa_all') {
-        return it.itemKind === 'qa';
-      }
-      return true; // all_audio (includes sentence, phone, tf)
+      return matchQAPoolType(it, qaState.poolType);
     });
   }
 
@@ -329,14 +351,10 @@
 
     grid.innerHTML = lessons.map(l => {
       const isSel = qaState.selectedLessons.has(l.id);
-      const cnt = allItems.filter(it => {
-        if (it.lessonId !== l.id) return false;
-        if (qaState.poolType === 'qa_answered') return it.itemKind === 'qa' && it.hasAnswer;
-        if (qaState.poolType === 'qa_all') return it.itemKind === 'qa';
-        return true;
-      }).length;
+      const cnt = allItems.filter(it => it.lessonId === l.id && matchQAPoolType(it, qaState.poolType)).length;
       let name = '';
       if (l.id === 'rp1') name = dict.qaLessonRP1;
+      else if (l.id === '0') name = dict.qaLesson0;
       else if (l.id === '3loc') name = dict.qaLesson3Loc;
       else if (l.id === '3') name = dict.qaLesson3Ch;
       else if (l.id === '4') name = dict.qaLesson4;
@@ -523,11 +541,17 @@
           if (it.question) {
             const qSpk = cleanKoreanForSpeech(it.question, it.questionReading);
             const aSpk = it.answer ? cleanKoreanForSpeech(it.answer, it.answerReading) : '';
+            const aType = getQAItemAnswerType({ ...it, itemKind: 'qa' });
+            const aTypeTag = aType === 'yesno'
+              ? `<span class="qa-anstype-mini yesno">${qaEsc(dict.qaAnsTagYesNo)}</span> `
+              : (aType === 'direct'
+                ? `<span class="qa-anstype-mini direct">${qaEsc(dict.qaAnsTagDirect)}</span> `
+                : (aType === 'both' ? `<span class="qa-anstype-mini both">${qaEsc(dict.qaAnsTagBoth)}</span> ` : ''));
             parts.push(`
               <div class="qa-browse-item">
                 <div class="qa-browse-row">
                   <div class="qa-browse-text">
-                    <span class="qa-tag-q">Q</span> <strong>${qaEsc(it.question)}</strong>
+                    ${aTypeTag}<span class="qa-tag-q">Q</span> <strong>${qaEsc(it.question)}</strong>
                     ${it.questionPron ? `<span class="qa-browse-pron">[${qaEsc(it.questionPron)}]</span>` : ''}
                   </div>
                   <button type="button" class="mini-speak" data-qa-speak="${qaEsc(qSpk)}">🔊</button>
@@ -669,6 +693,8 @@
       poolSel.innerHTML = `
         <option value="qa_all">${qaEsc(dict.qaPoolAll)}</option>
         <option value="qa_answered">${qaEsc(dict.qaPoolAnswered)}</option>
+        <option value="qa_yesno">${qaEsc(dict.qaPoolYesNo)}</option>
+        <option value="qa_direct">${qaEsc(dict.qaPoolDirect)}</option>
         <option value="all_audio">${qaEsc(dict.qaPoolAllAudio)}</option>
       `;
       poolSel.value = qaState.poolType;
@@ -828,6 +854,26 @@
       revealBtn.style.display = 'none';
       ansBox.style.display = 'block';
       gradeRow.style.display = 'grid';
+
+      const typeEl = el('qaAnsTypeBadge');
+      if (typeEl) {
+        const aType = getQAItemAnswerType(it);
+        if (aType === 'yesno') {
+          typeEl.textContent = dict.qaAnsTypeYesNo;
+          typeEl.className = 'qa-anstype-badge yesno';
+          typeEl.style.display = 'inline-block';
+        } else if (aType === 'direct') {
+          typeEl.textContent = dict.qaAnsTypeDirect;
+          typeEl.className = 'qa-anstype-badge direct';
+          typeEl.style.display = 'inline-block';
+        } else if (aType === 'both') {
+          typeEl.textContent = dict.qaAnsTypeBoth;
+          typeEl.className = 'qa-anstype-badge both';
+          typeEl.style.display = 'inline-block';
+        } else {
+          typeEl.style.display = 'none';
+        }
+      }
 
       const tipEl = el('qaListeningTip');
       if (it.listeningTip) {
@@ -1130,6 +1176,7 @@
 
   // Expose minimal global hooks for app.js
   window.applyQALanguage = applyQALanguage;
+  window.getQAItemAnswerType = getQAItemAnswerType;
   window.stopQACountdown = stopQACountdown;
   window.cleanKoreanForSpeech = cleanKoreanForSpeech;
   window.openQATab = function () {

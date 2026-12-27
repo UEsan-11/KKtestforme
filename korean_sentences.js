@@ -1,10 +1,11 @@
 /**
- * 中央韓國語 1 — 對話與句型練習資料集（v13：涵蓋第 3～10 課 + 補齊 7 課 5 句行事曆問答）
+ * 中央韓國語 1 — 對話與句型練習資料集（v15：新增 0課超簡單對話＋是非vs疑問詞判斷＋寫作積木）
  * - 原頁對照：第 3 課 p. 68-69、第 5 課 p. 101-105、第 6 課 p. 111-116
- * - vocab.js 補充練習：3課(p.64-65方位 + 動作地點)、4課(聽說讀寫跳舞學習)、5課(家族形容詞)、
- *   6課(購物買東西與設施)、7課(日期年月日星期 + 5句行事曆問句)、8課(旅行料理量詞味道)、9課(時間)、10課(四季氣候)
+ * - 補充練習：0課(最簡配對對話＆一句寫作積木)、3課(p.64-65方位 + 動作地點)、4課、5課、
+ *   6課、7課(+5句行事曆問句)、8課、9課、10課
  *
  * 欄位說明：
+ * - answerType : 'yesno' (先回 네/아니요) | 'direct' (直接答重點) | 'both' (複合問句)
  * - question / answer / ko : 韓文原句
  * - questionReading / answerReading : 韓語 TTS 專用純韓文讀音（避免數字／括號唸錯）
  * - questionPron / answerPron / pron : 實際連音／變音唸法
@@ -12,11 +13,7 @@
  * - zh : 中文意思
  * - altAnswer / answerTemplate / note / listeningTip / focus : 替換寫法、回答模板或文法備註
  * - locationReference : 第 3 課方位詞速查與變化說明
- * - topicCheatSheets : 第 4、5、7、8、9、10 課核心文法與讀音速查
- *
- * 使用方式：
- * - 瀏覽器：<script src="korean_sentences.js"></script> 後直接使用 `koreanSentences`
- * - Node.js：`const koreanSentences = require('./korean_sentences.js');`
+ * - topicCheatSheets : 第 0、4、5、7、8、9、10 課核心文法與讀音速查
  */
 
 const koreanSentences = {
@@ -24,6 +21,7 @@ const koreanSentences = {
     "title": "中央韓國語 1 — 對話與句型練習資料集",
     "textbook": "중앙 한국어 1",
     "coveredLessons": [
+      0,
       3,
       4,
       5,
@@ -34,6 +32,7 @@ const koreanSentences = {
       10
     ],
     "coveredPages": [
+      "入門",
       "64-65",
       "68-69",
       "4課",
@@ -44,9 +43,526 @@ const koreanSentences = {
       "9課",
       "10課"
     ],
-    "updatedAt": "2026-12-23"
+    "updatedAt": "2026-12-25"
   },
   "lessons": [
+    {
+      "lesson": 0,
+      "title": "超簡單對話・是非 vs 疑問詞・一句寫作積木",
+      "pages": "入門",
+      "sections": [
+        {
+          "id": "basic_yn_vs_wh",
+          "page": "入門",
+          "title": "是非問句 vs 疑問詞直答（同主題成對練習）",
+          "grammar": "有疑問詞(뭐/누구/어디/언제/무슨 요일/몇 시/어때요) → 直接答重點 ｜ 無疑問詞 → 先回 네 / 아니요",
+          "sourceNote": "註：專為初學寫作與口語反射設計的 24 句超短配對對話（含「每週幾運動」＋現在／過去式）。",
+          "items": [
+            {
+              "id": "basic_1",
+              "type": "practice",
+              "number": 1,
+              "answerType": "direct",
+              "focus": "疑問詞直答：무슨 요일 (每週幾)",
+              "question": "매주 무슨 요일에 운동해요?",
+              "questionPron": "매주 무슨 요이레 운동해요?",
+              "questionRom": "mae-ju mu-seun yo-i-re un-dong-hae-yo?",
+              "answer": "목요일에 운동해요.",
+              "altAnswer": "매주 목요일에 해요.",
+              "answerPron": "모교이레 운동해요.",
+              "answerRom": "mo-gyo-i-re un-dong-hae-yo.",
+              "answerTemplate": "[星期]에 운동해요.",
+              "zh": "每週星期幾運動？／星期四運動。",
+              "listeningTip": "聽到「무슨 요일（星期幾）」→ 直接回答星期幾，不用加 네/아니요！",
+              "note": "「每週」= 매주；把疑問詞「무슨 요일」直接換成「목요일」就完成回答！목요일에 連音唸 [모교이레]。"
+            },
+            {
+              "id": "basic_2",
+              "type": "practice",
+              "number": 2,
+              "answerType": "yesno",
+              "focus": "是非問句：先回 네 / 아니요",
+              "question": "목요일에 운동해요?",
+              "questionPron": "모교이레 운동해요?",
+              "questionRom": "mo-gyo-i-re un-dong-hae-yo?",
+              "answer": "네, 목요일에 운동해요.",
+              "altAnswer": "아니요, 금요일에 운동해요.",
+              "answerPron": "네, 모교이레 운동해요.",
+              "answerRom": "ne, mo-gyo-i-re un-dong-hae-yo.",
+              "answerTemplate": "네, [照抄]. / 아니요, [改正確星期]에 운동해요.",
+              "zh": "星期四運動嗎？／是的，星期四運動。",
+              "listeningTip": "整句沒有疑問詞（沒問幾／什麼／哪），先喊 네 或 아니요！",
+              "note": "跟上一題對比：把「무슨 요일」換成確定的「목요일」，就變成是非問句。"
+            },
+            {
+              "id": "basic_3",
+              "type": "practice",
+              "number": 3,
+              "answerType": "direct",
+              "focus": "疑問詞直答：名詞結尾 -이에요",
+              "question": "운동하는 날이 무슨 요일이에요?",
+              "questionPron": "운동하는 나리 무슨 요이리에요?",
+              "questionRom": "un-dong-ha-neun na-ri mu-seun yo-i-ri-e-yo?",
+              "answer": "목요일이에요.",
+              "altAnswer": "매주 목요일이에요.",
+              "answerPron": "모교이리에요.",
+              "answerRom": "mo-gyo-i-ri-e-yo.",
+              "answerTemplate": "[星期]이에요.",
+              "zh": "運動的日子是星期幾？／是星期四。",
+              "listeningTip": "問「무슨 요일이에요?」可直接短回「목요일이에요.」，不用加 네/아니요。",
+              "note": "想講得更短：不用重複「운동」，直接答「목요일이에요 [모교이리에요]」即可。"
+            },
+            {
+              "id": "basic_4",
+              "type": "practice",
+              "number": 4,
+              "answerType": "yesno",
+              "focus": "是非問句：오늘 운동해요?",
+              "question": "오늘 운동해요?",
+              "questionPron": "오늘 운동해요?",
+              "questionRom": "o-neul un-dong-hae-yo?",
+              "answer": "네, 운동해요.",
+              "altAnswer": "아니요, 오늘은 쉬어요.",
+              "answerPron": "네, 운동해요.",
+              "answerRom": "ne, un-dong-hae-yo.",
+              "answerTemplate": "네, 운동해요. / 아니요, 쉬어요.",
+              "zh": "今天運動嗎？／是的，要運動。",
+              "listeningTip": "無疑問詞，先回 네 / 아니요。",
+              "note": "不想重複句子時，最低限度回「네, 해요. / 아니요, 안 해요.」也可以。"
+            },
+            {
+              "id": "basic_5",
+              "type": "practice",
+              "number": 5,
+              "answerType": "direct",
+              "focus": "疑問詞直答：뭐 먹어요?",
+              "question": "오늘 뭐 먹어요?",
+              "questionPron": "오늘 뭐 머거요?",
+              "questionRom": "o-neul mwo meo-geo-yo?",
+              "answer": "김밥을 먹어요.",
+              "altAnswer": "라면을 먹어요.",
+              "answerPron": "김빠블 머거요.",
+              "answerRom": "gim-ppa-beul meo-geo-yo.",
+              "answerTemplate": "[食物]을/를 먹어요.",
+              "zh": "今天吃什麼？／吃紫菜包飯。",
+              "listeningTip": "抓「뭐（什麼）」→ 直接換成食物名稱，不用加 네/아니요。",
+              "note": "把「뭐」替換成食物＋을/를（김밥 標準音常唸 [김빱]，加 을 唸 [김빠블]）。"
+            },
+            {
+              "id": "basic_6",
+              "type": "practice",
+              "number": 6,
+              "answerType": "yesno",
+              "focus": "是非問句：김밥을 먹어요?",
+              "question": "김밥을 먹어요?",
+              "questionPron": "김빠블 머거요?",
+              "questionRom": "gim-ppa-beul meo-geo-yo?",
+              "answer": "네, 김밥을 먹어요.",
+              "altAnswer": "아니요, 라면을 먹어요.",
+              "answerPron": "네, 김빠블 머거요.",
+              "answerRom": "ne, gim-ppa-beul meo-geo-yo.",
+              "answerTemplate": "네, 먹어요. / 아니요, [其他食物]을/를 먹어요.",
+              "zh": "吃紫菜包飯嗎？／是的，吃紫菜包飯。",
+              "listeningTip": "已把「什麼」換成「김밥」，所以變是非題 → 先回 네/아니요。",
+              "note": "只要回答「是」，也可以短答「네, 먹어요.」"
+            },
+            {
+              "id": "basic_7",
+              "type": "practice",
+              "number": 7,
+              "answerType": "direct",
+              "focus": "疑問詞直答：어디에서",
+              "question": "어디에서 커피를 마셔요?",
+              "questionPron": "어디에서 커피를 마셔요?",
+              "questionRom": "eo-di-e-seo keo-pi-reul ma-syeo-yo?",
+              "answer": "카페에서 마셔요.",
+              "altAnswer": "집에서 마셔요.",
+              "answerPron": "카페에서 마셔요.",
+              "answerRom": "ka-pe-e-seo ma-syeo-yo.",
+              "answerTemplate": "[地點]에서 마셔요.",
+              "zh": "在哪裡喝咖啡？／在咖啡廳喝。",
+              "listeningTip": "聽到「어디에서（在哪裡做動作）」→ 直接回地點＋에서，不用加 네/아니요。",
+              "note": "做動作（喝、吃、讀、運動）的地點固定用 에서。"
+            },
+            {
+              "id": "basic_8",
+              "type": "practice",
+              "number": 8,
+              "answerType": "yesno",
+              "focus": "是非問句：집에서 커피를 마셔요?",
+              "question": "집에서 커피를 마셔요?",
+              "questionPron": "지베서 커피를 마셔요?",
+              "questionRom": "ji-be-seo keo-pi-reul ma-syeo-yo?",
+              "answer": "아니요, 카페에서 마셔요.",
+              "altAnswer": "네, 집에서 마셔요.",
+              "answerPron": "아니요, 카페에서 마셔요.",
+              "answerRom": "a-ni-yo, ka-pe-e-seo ma-syeo-yo.",
+              "answerTemplate": "네, 집에서 마셔요. / 아니요, [地點]에서 마셔요.",
+              "zh": "在家喝咖啡嗎？／不，在咖啡廳喝。",
+              "listeningTip": "無疑問詞，先喊 아니요 或 네！",
+              "note": "否定答案直接套：아니요, ＋正確地點＋에서＋同樣動詞。"
+            },
+            {
+              "id": "basic_9",
+              "type": "practice",
+              "number": 9,
+              "answerType": "direct",
+              "focus": "疑問詞直答：어디에 가요?",
+              "question": "오늘 어디에 가요?",
+              "questionPron": "오늘 어디에 가요?",
+              "questionRom": "o-neul eo-di-e ga-yo?",
+              "answer": "학교에 가요.",
+              "altAnswer": "집에 가요.",
+              "answerPron": "학꾜에 가요.",
+              "answerRom": "hak-gyo-e ga-yo.",
+              "answerTemplate": "[地點]에 가요.",
+              "zh": "今天去哪裡？／去學校。",
+              "listeningTip": "聽到「어디에（去哪裡）」→ 把 어디 換成地點即可，不用加 네/아니요。",
+              "note": "移動目的地用 에（학교에 가요），和做動作用 에서 不同。"
+            },
+            {
+              "id": "basic_10",
+              "type": "practice",
+              "number": 10,
+              "answerType": "yesno",
+              "focus": "是非問句：오늘 학교에 가요?",
+              "question": "오늘 학교에 가요?",
+              "questionPron": "오늘 학꾜에 가요?",
+              "questionRom": "o-neul hak-gyo-e ga-yo?",
+              "answer": "네, 학교에 가요.",
+              "altAnswer": "아니요, 집에 있어요.",
+              "answerPron": "네, 학꾜에 가요.",
+              "answerRom": "ne, hak-gyo-e ga-yo.",
+              "answerTemplate": "네, 학교에 가요. / 아니요, 안 가요.",
+              "zh": "今天去學校嗎？／是的，去學校。",
+              "listeningTip": "無疑問詞，先答 네 / 아니요。",
+              "note": "最簡否定也能說：아니요, 안 가요.（不，不去。）"
+            },
+            {
+              "id": "basic_11",
+              "type": "practice",
+              "number": 11,
+              "answerType": "direct",
+              "focus": "疑問詞直答：몇 시에",
+              "question": "몇 시에 일어나요?",
+              "questionPron": "멷 씨에 이러나요?",
+              "questionRom": "myeot ssi-e i-reo-na-yo?",
+              "answer": "7시에 일어나요.",
+              "answerReading": "일곱 시에 일어나요.",
+              "answerPron": "일곱 씨에 이러나요.",
+              "answerRom": "il-gop ssi-e i-reo-na-yo.",
+              "answerTemplate": "[固有詞]시에 일어나요.",
+              "zh": "幾點起床？／7 點起床。",
+              "listeningTip": "聽到「몇 시（幾點）」→ 直接回時間，不用加 네/아니요。",
+              "note": "幾點用固有詞數字（한/두/세/네/다섯/여섯/일곱…）＋시에。"
+            },
+            {
+              "id": "basic_12",
+              "type": "practice",
+              "number": 12,
+              "answerType": "yesno",
+              "focus": "是非問句：아침에 일찍 일어나요?",
+              "question": "아침에 일찍 일어나요?",
+              "questionPron": "아치메 일찍 이러나요?",
+              "questionRom": "a-chi-me il-jjik i-reo-na-yo?",
+              "answer": "네, 일찍 일어나요.",
+              "altAnswer": "아니요, 늦게 일어나요.",
+              "answerPron": "네, 일찍 이러나요.",
+              "answerRom": "ne, il-jjik i-reo-na-yo.",
+              "answerTemplate": "네, 일찍 일어나요. / 아니요, 늦게 일어나요.",
+              "zh": "早上早起嗎？／是的，早起。",
+              "listeningTip": "無疑問詞（沒問幾點）→ 先回 네 / 아니요。",
+              "note": "일찍（早）↔ 늦게（晚）。"
+            },
+            {
+              "id": "basic_13",
+              "type": "practice",
+              "number": 13,
+              "answerType": "direct",
+              "focus": "疑問詞直答（過去式）：어제 뭐 했어요?",
+              "question": "어제 뭐 했어요?",
+              "questionPron": "어제 뭐 해써요?",
+              "questionRom": "eo-je mwo hae-sseo-yo?",
+              "answer": "친구를 만났어요.",
+              "altAnswer": "집에서 쉬었어요.",
+              "answerPron": "친구를 만나써요.",
+              "answerRom": "chin-gu-reul man-na-sseo-yo.",
+              "answerTemplate": "[過去式動作 -았/었어요].",
+              "zh": "昨天做了什麼？／見了朋友。",
+              "listeningTip": "問過去「어제 뭐 했어요?」→ 回答直接用過去式，不用加 네/아니요。",
+              "note": "最簡作文句：어제 ＋ 動詞過去式（만났어요 / 먹었어요 / 갔어요 / 쉬었어요）。"
+            },
+            {
+              "id": "basic_14",
+              "type": "practice",
+              "number": 14,
+              "answerType": "yesno",
+              "focus": "是非問句（過去式）：만났어요?",
+              "question": "어제 친구를 만났어요?",
+              "questionPron": "어제 친구를 만나써요?",
+              "questionRom": "eo-je chin-gu-reul man-na-sseo-yo?",
+              "answer": "네, 만났어요.",
+              "altAnswer": "아니요, 집에 있었어요.",
+              "answerPron": "네, 만나써요.",
+              "answerRom": "ne, man-na-sseo-yo.",
+              "answerTemplate": "네, 만났어요. / 아니요, 안 만났어요.",
+              "zh": "昨天見了朋友嗎？／是的，見了。",
+              "listeningTip": "無疑問詞 → 先回 네 / 아니요，動詞維持過去式。",
+              "note": "把 v14 學到的過去式直接拿來練短答：네, 갔어요 / 봤어요 / 먹었어요。"
+            },
+            {
+              "id": "basic_15",
+              "type": "practice",
+              "number": 15,
+              "answerType": "direct",
+              "focus": "疑問詞直答（過去式）：어디에 갔어요?",
+              "question": "어제 어디에 갔어요?",
+              "questionPron": "어제 어디에 가써요?",
+              "questionRom": "eo-je eo-di-e ga-sseo-yo?",
+              "answer": "명동에 갔어요.",
+              "altAnswer": "백화점에 갔어요.",
+              "answerPron": "명동에 가써요.",
+              "answerRom": "myeong-dong-e ga-sseo-yo.",
+              "answerTemplate": "[地點]에 갔어요.",
+              "zh": "昨天去了哪裡？／去了明洞。",
+              "listeningTip": "抓「어디에 갔어요」→ 直接回地點＋에 갔어요，不用加 네/아니요。",
+              "note": "把問句裡的「어디」換成地點名稱就完成。"
+            },
+            {
+              "id": "basic_16",
+              "type": "practice",
+              "number": 16,
+              "answerType": "yesno",
+              "focus": "是非問句（過去式）：영화 봤어요?",
+              "question": "어제 영화 봤어요?",
+              "questionPron": "어제 영화 봐써요?",
+              "questionRom": "eo-je yeong-hwa bwa-sseo-yo?",
+              "answer": "네, 봤어요.",
+              "altAnswer": "아니요, 안 봤어요.",
+              "answerPron": "네, 봐써요.",
+              "answerRom": "ne, bwa-sseo-yo.",
+              "answerTemplate": "네, 봤어요. / 아니요, 안 봤어요.",
+              "zh": "昨天看電影了嗎？／是的，看了。",
+              "listeningTip": "無疑問詞 → 先回 네 / 아니요；動詞直接回 봤어요 / 안 봤어요。",
+              "note": "口語否定常用「안＋動詞」（안 봤어요），書面常用「보지 않았어요」。"
+            },
+            {
+              "id": "basic_17",
+              "type": "practice",
+              "number": 17,
+              "answerType": "direct",
+              "focus": "疑問詞直答：이거 뭐예요?",
+              "question": "이거 뭐예요?",
+              "questionPron": "이거 뭐예요?",
+              "questionRom": "i-geo mwo-ye-yo?",
+              "answer": "우산이에요.",
+              "altAnswer": "책이에요.",
+              "answerPron": "우사니에요.",
+              "answerRom": "u-sa-ni-e-yo.",
+              "answerTemplate": "[名詞]이에요 / 예요.",
+              "zh": "這是什麼？／是雨傘。",
+              "listeningTip": "聽到「뭐예요（是什麼）」→ 直接回名詞＋이에요/예요，不用加 네/아니요。",
+              "note": "名詞有收尾音接 이에요（우산이에요 [우사니에요]），無收尾音接 예요（모자예요）。"
+            },
+            {
+              "id": "basic_18",
+              "type": "practice",
+              "number": 18,
+              "answerType": "yesno",
+              "focus": "是非問句：이거 책이에요?",
+              "question": "이거 책이에요?",
+              "questionPron": "이거 채기에요?",
+              "questionRom": "i-geo chae-gi-e-yo?",
+              "answer": "네, 책이에요.",
+              "altAnswer": "아니요, 공책이에요.",
+              "answerPron": "네, 채기에요.",
+              "answerRom": "ne, chae-gi-e-yo.",
+              "answerTemplate": "네, 책이에요. / 아니요, [名詞]이에요·예요.",
+              "zh": "這是書嗎？／是的，是書。",
+              "listeningTip": "無疑問詞 → 先回 네 / 아니요。",
+              "note": "對比上一題：뭐예요（直答） vs 책이에요?（先答 네/아니요）。"
+            },
+            {
+              "id": "basic_19",
+              "type": "practice",
+              "number": 19,
+              "answerType": "direct",
+              "focus": "疑問詞直答：누구하고",
+              "question": "누구하고 가요?",
+              "questionPron": "누구하고 가요?",
+              "questionRom": "nu-gu-ha-go ga-yo?",
+              "answer": "친구하고 가요.",
+              "altAnswer": "혼자 가요.",
+              "answerPron": "친구하고 가요.",
+              "answerRom": "chin-gu-ha-go ga-yo.",
+              "answerTemplate": "[對象]하고 가요 / 혼자 가요.",
+              "zh": "跟誰一起去？／跟朋友去。",
+              "listeningTip": "抓「누구하고（跟誰）」→ 直接回對象，不用加 네/아니요。",
+              "note": "自己一個人去只要說「혼자 가요」（不需要加 하고）。"
+            },
+            {
+              "id": "basic_20",
+              "type": "practice",
+              "number": 20,
+              "answerType": "yesno",
+              "focus": "是非問句：혼자 가요?",
+              "question": "혼자 가요?",
+              "questionPron": "혼자 가요?",
+              "questionRom": "hon-ja ga-yo?",
+              "answer": "아니요, 친구하고 가요.",
+              "altAnswer": "네, 혼자 가요.",
+              "answerPron": "아니요, 친구하고 가요.",
+              "answerRom": "a-ni-yo, chin-gu-ha-go ga-yo.",
+              "answerTemplate": "네, 혼자 가요. / 아니요, [對象]하고 가요.",
+              "zh": "一個人去嗎？／不，跟朋友去。",
+              "listeningTip": "無疑問詞 → 先回 아니요 / 네。",
+              "note": "口語超常用的兩字問句！"
+            },
+            {
+              "id": "basic_21",
+              "type": "practice",
+              "number": 21,
+              "answerType": "direct",
+              "focus": "疑問詞直答：어때요?",
+              "question": "오늘 날씨가 어때요?",
+              "questionPron": "오늘 날씨가 어때요?",
+              "questionRom": "o-neul nal-ssi-ga eo-ttae-yo?",
+              "answer": "좋아요.",
+              "altAnswer": "조금 추워요.",
+              "answerPron": "조아요.",
+              "answerRom": "jo-a-yo.",
+              "answerTemplate": "[形容詞：좋아요 / 더워요 / 추워요 / 맑아요].",
+              "zh": "今天天氣怎麼樣？／很好。",
+              "listeningTip": "聽到「어때요（怎麼樣）」→ 直接回形容詞，不用加 네/아니요。",
+              "note": "一個形容詞就是完整句子：좋아요 [조아요] / 추워요 / 더워요。"
+            },
+            {
+              "id": "basic_22",
+              "type": "practice",
+              "number": 22,
+              "answerType": "yesno",
+              "focus": "是非問句：오늘 추워요?",
+              "question": "오늘 추워요?",
+              "questionPron": "오늘 추워요?",
+              "questionRom": "o-neul chu-wo-yo?",
+              "answer": "네, 추워요.",
+              "altAnswer": "아니요, 따뜻해요.",
+              "answerPron": "네, 추워요.",
+              "answerRom": "ne, chu-wo-yo.",
+              "answerTemplate": "네, 추워요. / 아니요, 안 추워요.",
+              "zh": "今天冷嗎？／是的，很冷。",
+              "listeningTip": "無疑問詞 → 先回 네 / 아니요。",
+              "note": "춥다（ㅂ 不規則）→ 추워요；따뜻하다 → 따뜻해요 [따뜨태요]。"
+            },
+            {
+              "id": "basic_23",
+              "type": "practice",
+              "number": 23,
+              "answerType": "direct",
+              "focus": "疑問詞直答：음식이 어때요?",
+              "question": "음식이 어때요?",
+              "questionPron": "음시기 어때요?",
+              "questionRom": "eum-si-gi eo-ttae-yo?",
+              "answer": "맛있어요.",
+              "altAnswer": "조금 매워요.",
+              "answerPron": "마시써요.",
+              "answerRom": "ma-si-sseo-yo.",
+              "answerTemplate": "[味道形容詞：맛있어요 / 매워요 / 달아요 / 짜요].",
+              "zh": "食物怎麼樣？／很好吃。",
+              "listeningTip": "問「어때요（怎麼樣）」→ 直接丟形容詞，不用加 네/아니요。",
+              "note": "맛있다 標準讀音 [마시써요]（亦許 [마디써요]）。"
+            },
+            {
+              "id": "basic_24",
+              "type": "practice",
+              "number": 24,
+              "answerType": "yesno",
+              "focus": "是非問句：매워요?",
+              "question": "매워요?",
+              "questionPron": "매워요?",
+              "questionRom": "mae-wo-yo?",
+              "answer": "네, 조금 매워요.",
+              "altAnswer": "아니요, 안 매워요.",
+              "answerPron": "네, 조금 매워요.",
+              "answerRom": "ne, jo-geum mae-wo-yo.",
+              "answerTemplate": "네, 매워요. / 아니요, 안 매워요.",
+              "zh": "辣嗎？／是的，有點辣。",
+              "listeningTip": "只有一個形容詞＋問號 → 絕對是非問句，先回 네 / 아니요！",
+              "note": "맵다（ㅂ 不規則）→ 매워요。"
+            }
+          ]
+        },
+        {
+          "id": "basic_diary_builder",
+          "page": "寫作積木",
+          "title": "一句話寫作積木（從 2 字短句慢慢疊成長句）",
+          "grammar": "積木公式：[時間]에 ＋ [地點]에서 ＋ [對象/東西]을/를 ＋ [動作]（＋ 그래서 [第二句]）",
+          "sourceNote": "註：從 Q&A 過渡到小作文的練習句，在「題型範圍 → 全部可聽句子」或總表中皆可點聽。",
+          "items": [
+            {
+              "id": "bd_1",
+              "type": "sentence",
+              "number": 1,
+              "ko": "목요일에 운동해요.",
+              "pron": "모교이레 운동해요.",
+              "rom": "mo-gyo-i-re un-dong-hae-yo.",
+              "zh": "（積木第 1 層：時間＋動作）星期四運動。",
+              "listeningTip": "先寫最短 2 塊積木：[時間]에 ＋ [動詞]。"
+            },
+            {
+              "id": "bd_2",
+              "type": "sentence",
+              "number": 2,
+              "ko": "매주 목요일에 공원에서 운동해요.",
+              "pron": "매주 모교이레 공워네서 운동해요.",
+              "rom": "mae-ju mo-gyo-i-re gong-wo-ne-seo un-dong-hae-yo.",
+              "zh": "（積木第 2 層：＋地點）每週四在公園運動。",
+              "listeningTip": "在時間和動作中間，插進 [地點]에서。"
+            },
+            {
+              "id": "bd_3",
+              "type": "sentence",
+              "number": 3,
+              "ko": "토요일에 명동에서 친구를 만나요.",
+              "pron": "토요이레 명동에서 친구를 만나요.",
+              "rom": "to-yo-i-re myeong-dong-e-seo chin-gu-reul man-na-yo.",
+              "zh": "（積木第 3 層：＋對象）星期六在明洞見朋友。",
+              "listeningTip": "時間(토요일에) ＋ 地點(명동에서) ＋ 對象(친구를) ＋ 動詞(만나요)。"
+            },
+            {
+              "id": "bd_4",
+              "type": "sentence",
+              "number": 4,
+              "ko": "어제 집에서 한국어를 공부했어요.",
+              "pron": "어제 지베서 한구거를 공부해써요.",
+              "rom": "eo-je ji-be-seo han-gu-geo-reul gong-bu-hae-sseo-yo.",
+              "zh": "（過去式套用）昨天在家讀了韓文。",
+              "listeningTip": "只要換成 어제 和句尾過去式 -았/었어요，就變日記句！"
+            },
+            {
+              "id": "bd_5",
+              "type": "sentence",
+              "number": 5,
+              "ko": "오늘 날씨가 좋아요. 그래서 기분이 좋아요.",
+              "pron": "오늘 날씨가 조아요. 그래서 기부니 조아요.",
+              "rom": "o-neul nal-ssi-ga jo-a-yo. geu-rae-seo gi-bu-ni jo-a-yo.",
+              "zh": "（兩句接成短文）今天天氣很好，所以心情很好。",
+              "listeningTip": "用「그래서（所以）」把兩句短句連起來，就開始像作文了！"
+            },
+            {
+              "id": "bd_6",
+              "type": "sentence",
+              "number": 6,
+              "ko": "주말에 피곤해요. 그래서 집에서 쉬어요.",
+              "pron": "주마레 피곤해요. 그래서 지베서 쉬어요.",
+              "rom": "ju-ma-re pi-gon-hae-yo. geu-rae-seo ji-be-seo swi-eo-yo.",
+              "zh": "（兩句接成短文）週末很累，所以在家休息。",
+              "listeningTip": "狀態句 ＋ 그래서 ＋ 行動句，最實用的初級作文萬用模板。"
+            }
+          ]
+        }
+      ]
+    },
     {
       "lesson": 3,
       "title": "地點、相對位置、動作地點與 하고",
@@ -961,7 +1477,8 @@ const koreanSentences = {
               "answerTemplate": "네, [公司/學校]에 다녀요. 거기에서 일해요.",
               "zh": "在哪裡上班／上學？在公司工作嗎？／是的，在公司上班，在那裡工作。",
               "listeningTip": "다니다（來往／上班上學）接 에；일하다（工作）接 에서。",
-              "note": "다니다 → 다닙니다 / 다녀요 / 다니지 않아요。"
+              "note": "다니다 → 다닙니다 / 다녀요 / 다니지 않아요。",
+              "answerType": "both"
             },
             {
               "id": "l4_14",
@@ -1530,7 +2047,8 @@ const koreanSentences = {
               "answerRom": "jeo-neun o-ppa-ha-go eon-ni-ga is-seo-yo.",
               "answerTemplate": "저는 [兄姊弟妹]가 있어요.",
               "zh": "有哥哥或姊姊嗎？／（女生）我有哥哥和姊姊。（男生用 형 / 누나）",
-              "note": "男生叫 형（哥）/ 누나（姊）；女生叫 오빠（哥）/ 언니（姊）。"
+              "note": "男生叫 형（哥）/ 누나（姊）；女生叫 오빠（哥）/ 언니（姊）。",
+              "answerType": "yesno"
             },
             {
               "id": "l5a_3",
@@ -2527,7 +3045,8 @@ const koreanSentences = {
               "answerRom": "eum-nyo-su-neun ma-syeo-yo. geu-reo-chi-man su-reun ma-si-ji a-na-yo.",
               "answerTemplate": "[A]는 마셔요. 그렇지만 [B]은/는 마시지 않아요.",
               "zh": "喝飲料嗎？也喝酒嗎？／喝飲料，不過不喝酒。",
-              "listeningTip": "음료수 ㅁ+ㄹ 鼻音化唸 [음뇨수]。"
+              "listeningTip": "음료수 ㅁ+ㄹ 鼻音化唸 [음뇨수]。",
+              "answerType": "yesno"
             },
             {
               "id": "l6s_10",
@@ -2542,7 +3061,8 @@ const koreanSentences = {
               "answerRom": "ne, gam-sa-ham-ni-da. da-ri-ga a-pa-seo jam-kkan an-ja-yo.",
               "answerTemplate": "네, 앉아요 / 감사합니다.",
               "zh": "要走到哪裡呢？請坐這裡的椅子。／好的謝謝，腳有點痛，先坐一下。",
-              "listeningTip": "걷다 ㄷ不規則 → [거러요]；앉다 ㄵ → [안자요]。"
+              "listeningTip": "걷다 ㄷ不規則 → [거러요]；앉다 ㄵ → [안자요]。",
+              "answerType": "both"
             },
             {
               "id": "l6s_11",
@@ -3152,7 +3672,8 @@ const koreanSentences = {
               "answerRom": "ne, cheo-eu-mi-e-yo. gap-tto ssa-yo. geu-reom ja-ju ol-ge-yo!",
               "answerTemplate": "네, 처음이에요. 값이 싸요 / 비싸요.",
               "zh": "第一次吃韓式料理嗎？價格怎麼樣？／是的，第一次，價格也便宜！那我常來！",
-              "listeningTip": "값（價格）雙收尾 ㅄ：單唸 [갑]，接도 [갑또]，接이 [갑씨]。"
+              "listeningTip": "값（價格）雙收尾 ㅄ：單唸 [갑]，接도 [갑또]，接이 [갑씨]。",
+              "answerType": "both"
             },
             {
               "id": "l8_13",
@@ -3259,7 +3780,8 @@ const koreanSentences = {
               "answerRom": "jo-geum eo-ryeo-wo-yo. geu-reo-chi-man yeol-ssi-mi gong-bu-hae-yo.",
               "answerTemplate": "어려워요 / 쉬워요.",
               "zh": "最近韓文難嗎？／有點難，不過我有認真讀。",
-              "listeningTip": "어렵다 → [어려워요]；쉽다 → [쉬워요]；열심히 → [열씨미]。"
+              "listeningTip": "어렵다 → [어려워요]；쉽다 → [쉬워요]；열심히 → [열씨미]。",
+              "answerType": "yesno"
             },
             {
               "id": "l8_20",
@@ -3827,7 +4349,8 @@ const koreanSentences = {
               "answerRom": "ne, geon-mu-ri man-ko jo-geum bok-jja-pae-yo.",
               "answerTemplate": "복잡해요 / 복잡하지 않아요.",
               "zh": "首爾怎麼樣？建築物多嗎？／是的，建築物很多，而且有點擁擠。",
-              "listeningTip": "복잡해요 雙音變：ㄱ+ㅈ→ㅉ、ㅂ+ㅎ→ㅍ → [복짜패요]。"
+              "listeningTip": "복잡해요 雙音變：ㄱ+ㅈ→ㅉ、ㅂ+ㅎ→ㅍ → [복짜패요]。",
+              "answerType": "both"
             },
             {
               "id": "l10_15",
@@ -4288,6 +4811,37 @@ const koreanSentences = {
     ]
   },
   "topicCheatSheets": [
+    {
+      "id": "ch0_yesno_wh",
+      "title": "0課・是非(네/아니요) vs 疑問詞直答 判斷表",
+      "formula": "無疑問詞 → ⭕ 先回 네/아니요 ｜ 有疑問詞(누구/뭐/어디/언제/무슨 요일/몇/얼마/어때요/왜) → 🎯 直接答重點（不用加 네/아니요）",
+      "items": [
+        {
+          "ko": "목요일에 운동해요? → 네, 목요일에 운동해요.",
+          "pron": "모교이레 운동해요? → 네, 모교이레 운동해요.",
+          "zh": "⭕ 是非問句（沒有疑問詞）→ 一定要先回 네 / 아니요！",
+          "speak": "목요일에 운동해요? 네, 목요일에 운동해요."
+        },
+        {
+          "ko": "매주 무슨 요일에 운동해요? → 목요일에 운동해요.",
+          "pron": "매주 무슨 요이레 운동해요? → 모교이레 운동해요.",
+          "zh": "🎯 疑問詞問句（含 무슨 요일）→ 直接換成答案，不用加 네/아니요！",
+          "speak": "매주 무슨 요일에 운동해요? 목요일에 운동해요."
+        },
+        {
+          "ko": "이거 책이에요? vs 이거 뭐예요?",
+          "pron": "이거 채기에요? vs 이거 뭐예요?",
+          "zh": "前句 ⭕ 先回 네/아니요；後句 🎯 直接答「우산이에요.」",
+          "speak": "이거 책이에요? 네, 책이에요. 이거 뭐예요? 우산이에요."
+        },
+        {
+          "ko": "作文積木：[時間]에 ＋ [地點]에서 ＋ [東西]을/를 ＋ [動作]",
+          "pron": "매주 모교이레 공워네서 운동해요.",
+          "zh": "先疊 1 句短句，再用 그래서（所以）/ 그리고（然後）接第 2 句！",
+          "speak": "매주 목요일에 공원에서 운동해요."
+        }
+      ]
+    },
     {
       "id": "ch4_verbs",
       "title": "4課・核心對話動詞（聽說讀寫・跳舞・學習）",
