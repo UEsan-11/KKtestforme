@@ -1,8 +1,8 @@
 /**
- * 中央韓國語 1 — 對話與句型練習資料集（v15：新增 0課超簡單對話＋是非vs疑問詞判斷＋寫作積木）
- * - 原頁對照：第 3 課 p. 68-69、第 5 課 p. 101-105、第 6 課 p. 111-116
+ * 中央韓國語 1 — 對話與句型練習資料集（v15.3：補齊 7課 p.88-89 '-고' 11題＋《읽어 봅시다》短文與 O/X＋15句週末過去式問答＋修正 l7_5 時態）
+ * - 原頁對照：第 3 課 p. 68-69、第 5 課 p. 101-105、第 6 課 p. 111-116、第 7 課 p. 88-89 &《읽어 봅시다》
  * - 補充練習：0課(最簡配對對話＆一句寫作積木)、3課(p.64-65方位 + 動作地點)、4課、5課、
- *   6課、7課(+5句行事曆問句)、8課、9課、10課
+ *   6課、7課(日期＋週末活動過去式)、8課、9課、10課
  *
  * 欄位說明：
  * - answerType : 'yesno' (先回 네/아니요) | 'direct' (直接答重點) | 'both' (複合問句)
@@ -38,12 +38,12 @@ const koreanSentences = {
       "4課",
       "101-105",
       "111-116",
-      "7課",
+      "7課 (p.88-89, 읽어 봅시다)",
       "8課",
       "9課",
       "10課"
     ],
-    "updatedAt": "2026-12-25"
+    "updatedAt": "2026-12-27"
   },
   "lessons": [
     {
@@ -3100,8 +3100,8 @@ const koreanSentences = {
     },
     {
       "lesson": 7,
-      "title": "日期、年月日與星期",
-      "pages": "7課",
+      "title": "日期、年月日、星期與週末活動",
+      "pages": "p.88-89, 읽어 봅시다 (+補充)",
       "sections": [
         {
           "id": "l7_dates_week",
@@ -3185,12 +3185,12 @@ const koreanSentences = {
               "question": "어제하고 그제가 무슨 요일이었어요?",
               "questionPron": "어제하고 그제가 무슨 요이리어써요?",
               "questionRom": "eo-je-ha-go geu-je-ga mu-seun yo-i-ri-eo-sseo-yo?",
-              "answer": "어제는 화요일, 그제는 월요일이에요.",
-              "answerPron": "어제는 화요일, 그제는 워료이리에요.",
-              "answerRom": "eo-je-neun hwa-yo-il, geu-je-neun wo-ryo-i-ri-e-yo.",
-              "answerTemplate": "어제는 [星期], 그제는 [星期].",
+              "answer": "어제는 화요일, 그제는 월요일이었어요.",
+              "answerPron": "어제는 화요일, 그제는 워료이리어써요.",
+              "answerRom": "eo-je-neun hwa-yo-il, geu-je-neun wo-ryo-i-ri-eo-sseo-yo.",
+              "answerTemplate": "어제는 [星期], 그제는 [星期]이었어요/였어요.",
               "zh": "昨天和前天是星期幾？／昨天星期二、前天星期一。",
-              "note": "前天 그제(그저께) → 昨天 어제(어저께) → 今天 오늘 → 明天 내일 → 後天 모레。"
+              "note": "時態對齊：問句是過去式「요일이었어요?」，回答也用「-이었어요（有收尾音）/ -였어요（無收尾音）」。前天 그제(그저께) → 昨天 어제(어저께) → 今天 오늘 → 明天 내일 → 後天 모레。"
             },
             {
               "id": "l7_6",
@@ -3475,6 +3475,550 @@ const koreanSentences = {
               "zh": "幾號做運動？／15 號做運動。",
               "listeningTip": "聽到「며치레」就是問「幾號」，直接回「[漢字數字]일에」；口語快讀「운동을 해요」有時會略微黏音。",
               "note": "며칠(ㄹ)+에 → [며치레]；운동(ㅇ) 不連音 → [운동을]。"
+            }
+          ]
+        },
+        {
+          "id": "p88_89_go",
+          "page": "88-89",
+          "title": "‘-고’ 연결 연습（課本原頁 p.88–89：看圖用 -고 回答）",
+          "grammar": "V/A-고（然後／而且）｜ N이고（名詞無收尾音可簡作 -고）｜ 連接兩個動作或狀態時，時態標在句尾",
+          "sourceNote": "依課本第 7 課《7과 영화를 보고 운동했어요》p.88–89 原頁照片整理；問句與 <보기> 為原頁印製，1)～10) 回答依插圖與提示詞編寫擬答（7、8 題提示詞為原頁印製）。聽力頁 Track 01/02 因無音檔與解答，暫不納入測驗。",
+          "items": [
+            {
+              "id": "p88_ex",
+              "type": "example",
+              "number": 0,
+              "answerType": "direct",
+              "focus": "보기（課本例句・過去式 -고）",
+              "question": "어제 무엇을 했어요?",
+              "questionPron": "어제 무어슬 해써요?",
+              "questionRom": "eo-je mu-eo-seul hae-sseo-yo?",
+              "answer": "공부를 하고 식사를 했어요.",
+              "answerPron": "공부를 하고 식싸를 해써요.",
+              "answerRom": "gong-bu-reul ha-go sik-sa-reul hae-sseo-yo.",
+              "answerTemplate": "[動作1]-고 [動作2]-았/었어요.",
+              "zh": "昨天做了什麼？／讀了書，然後吃了飯。",
+              "listeningTip": "聽到「무엇을 했어요?（過去式）」直接答動作，時態只放最後一個動詞（했어요）。",
+              "note": "課本 p.88 <보기> 原句：過去式用 하고 … 했어요，前面不用重複過去式（不寫 공부를 했고）。"
+            },
+            {
+              "id": "p88_1",
+              "type": "practice",
+              "number": 1,
+              "answerType": "direct",
+              "focus": "p.88 #1（現在式・主詞對比 -고）",
+              "question": "준수 씨와 수연 씨는 지금 뭐 해요?",
+              "questionPron": "준수 씨와 수연 씨는 지금 뭐 해요?",
+              "questionRom": "jun-su ssi-wa su-yeon ssi-neun ji-geum mwo hae-yo?",
+              "answer": "준수 씨는 신문을 읽고 수연 씨는 음악을 들어요.",
+              "answerPron": "준수 씨는 신무늘 일꼬 수연 씨는 으마글 드러요.",
+              "answerRom": "jun-su ssi-neun sin-mu-neul il-kko su-yeon ssi-neun eu-ma-geul deu-reo-yo.",
+              "answerTemplate": "[人1]은/는 [動作1]-고 [人2]은/는 [動作2]-아/어요.",
+              "zh": "俊秀和秀妍現在在做什麼？／俊秀在看報紙，秀妍在聽音樂。",
+              "listeningTip": "「지금（現在）」配現在式；雙收尾音 읽고 唸 [일꼬]，듣다 ㄷ不規則變 [드러요]。",
+              "note": "筆記提醒：수연 有收尾音接「수연 씨는 / 수연은」（非 수연는）；음악을（非 음의을）；신문을（非 신운을）。"
+            },
+            {
+              "id": "p88_2",
+              "type": "practice",
+              "number": 2,
+              "answerType": "direct",
+              "focus": "p.88 #2（過去式・主詞對比 -고）",
+              "question": "아내와 남편은 어제 뭐 했어요?",
+              "questionPron": "아내와 남펴는 어제 뭐 해써요?",
+              "questionRom": "a-nae-wa nam-pyeo-neun eo-je mwo hae-sseo-yo?",
+              "answer": "아내는 텔레비전을 보고 남편은 빨래를 했어요.",
+              "altAnswer": "아내는 텔레비전을 보고 남편은 세탁을 했어요.",
+              "answerPron": "아내는 텔레비저늘 보고 남펴는 빨래를 해써요.",
+              "answerRom": "a-nae-neun tel-le-bi-jeo-neul bo-go nam-pyeo-neun ppal-lae-reul hae-sseo-yo.",
+              "answerTemplate": "아내는 [動作1]-고 남편은 [動作2]-았/었어요.",
+              "zh": "太太和先生昨天做了什麼？／太太看了電視，先生洗了衣服。",
+              "listeningTip": "問「어제 뭐 했어요?」句尾用過去式 했어요；前面 보고 維持原詞幹＋고。",
+              "note": "빨래를 하다（洗衣服）口語最常用；亦可用漢字詞 세탁을 하다。"
+            },
+            {
+              "id": "p88_3",
+              "type": "practice",
+              "number": 3,
+              "answerType": "direct",
+              "focus": "p.88 #3（現在式・平時習慣）",
+              "question": "주말에 보통 뭐 해요?",
+              "questionPron": "주마레 보통 뭐 해요?",
+              "questionRom": "ju-ma-re bo-tong mwo hae-yo?",
+              "answer": "보통 집에서 쉬고 텔레비전을 봐요.",
+              "altAnswer": "쉬고 텔레비전을 봐요.",
+              "answerPron": "보통 지베서 쉬고 텔레비저늘 봐요.",
+              "answerRom": "bo-tong ji-be-seo swi-go tel-le-bi-jeo-neul bwa-yo.",
+              "answerTemplate": "보통 집에서 [動作1]-고 [動作2]-아/어요.",
+              "zh": "週末通常做什麼？／通常在家休息，然後看電視。",
+              "listeningTip": "聽到「보통（通常）」＋現在式「뭐 해요?」→ 回答用現在式。"
+            },
+            {
+              "id": "p88_4",
+              "type": "practice",
+              "number": 4,
+              "answerType": "direct",
+              "focus": "p.88 #4（過去式・連續動作）",
+              "question": "어제 뭐 했어요?",
+              "questionPron": "어제 뭐 해써요?",
+              "questionRom": "eo-je mwo hae-sseo-yo?",
+              "answer": "커피를 마시고 운동했어요.",
+              "altAnswer": "친구하고 커피를 마시고 운동했어요.",
+              "answerPron": "커피를 마시고 운동해써요.",
+              "answerRom": "keo-pi-reul ma-si-go un-dong-hae-sseo-yo.",
+              "answerTemplate": "[動作1]-고 [動作2]-았/었어요.",
+              "zh": "昨天做了什麼？／喝了咖啡，然後運動了。",
+              "listeningTip": "問過去式時，一樣只有句尾的 운동했어요 加過去式，前面寫 마시고。"
+            },
+            {
+              "id": "p88_5",
+              "type": "practice",
+              "number": 5,
+              "answerType": "direct",
+              "focus": "p.88 #5（過去式・上週六）",
+              "question": "선호 씨는 지난주 토요일에 뭐 했어요?",
+              "questionPron": "선호 씨는 지난주 토요이레 뭐 해써요?",
+              "questionRom": "seon-ho ssi-neun ji-nan-ju to-yo-i-re mwo hae-sseo-yo?",
+              "answer": "식사를 하고 학교에 갔어요.",
+              "answerPron": "식싸를 하고 학꾜에 가써요.",
+              "answerRom": "sik-sa-reul ha-go hak-gyo-e ga-sseo-yo.",
+              "answerTemplate": "[動作1]-고 [地點]에 갔어요.",
+              "zh": "善浩上週六做了什麼？／吃了飯，然後去了學校。",
+              "listeningTip": "「지난주 토요일에」配過去式 갔어요；식사 緊音化 [식싸]、학교 緊音化 [학꾜]。",
+              "note": "插圖右側建築無招牌，先擬為 학교（若課堂解讀為 도서관 等其他地點可直接替換）。"
+            },
+            {
+              "id": "p89_6",
+              "type": "practice",
+              "number": 6,
+              "answerType": "yesno",
+              "focus": "p.89 #6（是非題・過去式）",
+              "question": "금요일에 학교에 갔어요?",
+              "questionPron": "그묘이레 학꾜에 가써요?",
+              "questionRom": "geu-myo-i-re hak-gyo-e ga-sseo-yo?",
+              "answer": "아니요, 쇼핑을 하고 영화를 봤어요.",
+              "answerPron": "아니요, 쇼핑을 하고 영화를 봐써요.",
+              "answerRom": "a-ni-yo, syo-ping-eul ha-go yeong-hwa-reul bwa-sseo-yo.",
+              "answerTemplate": "아니요, [動作1]-고 [動作2]-았/었어요.",
+              "zh": "星期五去學校了嗎？／沒有，去逛街然後看電影了。",
+              "listeningTip": "沒有疑問詞 → 是非問句，先接 아니요, 再說實際做了什麼！",
+              "note": "금요일에 連音唸 [그묘이레]；보다 過去式 봐요 → 봤어요 [봐써요]（亦可用 보았어요）。"
+            },
+            {
+              "id": "p89_7",
+              "type": "practice",
+              "number": 7,
+              "answerType": "yesno",
+              "focus": "p.89 #7（是非題・形容詞 -고）",
+              "question": "제인 씨가 예뻐요?",
+              "questionPron": "제인 씨가 예뻐요?",
+              "questionRom": "je-in ssi-ga ye-ppeo-yo?",
+              "answer": "네, 제인 씨는 예쁘고 날씬해요.",
+              "answerPron": "네, 제인 씨는 예쁘고 날씬해요.",
+              "answerRom": "ne, je-in ssi-neun ye-ppeu-go nal-ssin-hae-yo.",
+              "answerTemplate": "네, [主詞]은/는 [形容詞1]-고 [形容詞2]-아/어요.",
+              "zh": "珍漂亮嗎？／是的，珍又漂亮又苗條。",
+              "listeningTip": "課本提示詞：예쁘다 / 날씬하다；접속 -고 接詞幹 예쁘-（不用先刪 ㅡ！）。"
+            },
+            {
+              "id": "p89_8",
+              "type": "practice",
+              "number": 8,
+              "answerType": "yesno",
+              "focus": "p.89 #8（是非題・形容詞 -고）",
+              "question": "운동화가 좋아요?",
+              "questionPron": "운동화가 조아요?",
+              "questionRom": "un-dong-hwa-ga jo-a-yo?",
+              "answer": "네, 싸고 편해요.",
+              "altAnswer": "네, 운동화는 싸고 편해요.",
+              "answerPron": "네, 싸고 편해요.",
+              "answerRom": "ne, ssa-go pyeon-hae-yo.",
+              "answerTemplate": "네, [形容詞1]-고 [形容詞2]-아/어요.",
+              "zh": "運動鞋好嗎？／是的，又便宜又舒服。",
+              "listeningTip": "課本提示詞：싸다 / 편하다（圖片標價 5,000원）；無疑問詞先回 네,。"
+            },
+            {
+              "id": "p89_9",
+              "type": "practice",
+              "number": 9,
+              "answerType": "direct",
+              "focus": "p.89 #9（直答・名詞 -이고）",
+              "question": "두 사람은 어느 나라 사람이에요?",
+              "questionPron": "두 사라믄 어느 나라 사라미에요?",
+              "questionRom": "du sa-ra-meun eo-neu na-ra sa-ra-mi-e-yo?",
+              "answer": "요코 씨는 일본 사람이고 세실 씨는 프랑스 사람이에요.",
+              "answerPron": "요코 씨는 일본 사라미고 세실 씨는 프랑스 사라미에요.",
+              "answerRom": "yo-ko ssi-neun il-bon sa-ra-mi-go se-sil ssi-neun peu-rang-seu sa-ra-mi-e-yo.",
+              "answerTemplate": "[人1]은/는 [國家1] 사람이고 [人2]은/는 [國家2] 사람이에요.",
+              "zh": "這兩個人是哪國人？／陽子是日本人，塞西爾是法國人。",
+              "listeningTip": "聽到「어느 나라 사람」直接答國籍，不加 네/아니요；사람 有收尾音接 이고。"
+            },
+            {
+              "id": "p89_10",
+              "type": "practice",
+              "number": 10,
+              "answerType": "direct",
+              "focus": "p.89 #10（直答・名詞 -이고/-고）",
+              "question": "두 사람은 직업이 뭐예요?",
+              "questionPron": "두 사라믄 지거비 뭐예요?",
+              "questionRom": "du sa-ra-meun ji-geo-bi mwo-ye-yo?",
+              "answer": "수지 씨는 가수이고 지용 씨는 영화배우예요.",
+              "altAnswer": "수지 씨는 가수고 지용 씨는 영화배우예요.",
+              "answerPron": "수지 씨는 가수이고 지용 씨는 영화배우예요.",
+              "answerRom": "su-ji ssi-neun ga-su-i-go ji-yong ssi-neun yeong-hwa-bae-u-ye-yo.",
+              "answerTemplate": "[人1]은/는 [職業1](이)고 [人2]은/는 [職業2]예요/이에요.",
+              "zh": "這兩個人的職業是什麼？／秀智是歌手，志龍是電影演員。",
+              "listeningTip": "聽到「직업이 뭐예요?」直接答職業，不加 네/아니요；가수 無收尾音，이고 或 고 皆可；영화배우 無收尾音接 예요。"
+            }
+          ]
+        },
+        {
+          "id": "l7_weekend_reading",
+          "page": "7課 閱讀",
+          "title": "읽어 봅시다（課本原頁：호앙 씨 的週末活動短文＋O/X）",
+          "grammar": "V-았/었습니다（過去式）｜ 주중(平日) ↔ 주말(週末) ｜ -고（然後／而且）｜ 그래서（所以）",
+          "sourceNote": "依課本第 7 課《읽어 봅시다》原頁照片抄錄（右下頁碼被截斷，未標頁數）。文章中重點詞彙：피곤하다 / 아름답다 / 끝나다 / 막걸리 / 쉬다。第一張照片模糊無法辨識，未納入。",
+          "dialogue": [
+            {
+              "speaker": "1段",
+              "ko": "저는 호앙입니다. 베트남 사람입니다. 저는 회사원입니다. 한국 회사에서 일합니다. 그래서 주중에는 많이 바쁩니다. 피곤합니다. 주말에는 보통 영화를 보고 쇼핑을 합니다.",
+              "pron": "저는 호앙임니다. 베트남 사라밈니다. 저는 회사워님니다. 한국 회사에서 일함니다. 그래서 주중에는 마니 바쁨니다. 피곤함니다. 주마레는 보통 영화를 보고 쇼핑을 함니다.",
+              "rom": "jeo-neun ho-ang-im-ni-da. be-teu-nam sa-ra-mim-ni-da. jeo-neun hoe-sa-wo-nim-ni-da. han-guk hoe-sa-e-seo il-ham-ni-da. geu-rae-seo ju-jung-e-neun ma-ni ba-ppeum-ni-da. pi-gon-ham-ni-da. ju-ma-re-neun bo-tong yeong-hwa-reul bo-go syo-ping-eul ham-ni-da.",
+              "zh": "我是黃（Hoang）。我是越南人。我是上班族，在韓國公司工作。所以平日非常忙，很累。週末通常看電影和逛街。"
+            },
+            {
+              "speaker": "2段",
+              "ko": "지난주 토요일에는 회사 사람들을 만났습니다. 우리는 등산을 했습니다. 북한산에 갔습니다. 북한산이 아름답고 깨끗했습니다. 한국 사람들은 산을 좋아합니다. 그래서 등산을 많이 합니다.",
+              "pron": "지난주 토요이레는 회사 사람드를 만낟씀니다. 우리는 등사늘 핻씀니다. 부칸사네 갇씀니다. 부칸사니 아름답꼬 깨끄탣씀니다. 한국 사람드른 사늘 조아함니다. 그래서 등사늘 마니 함니다.",
+              "rom": "ji-nan-ju to-yo-i-re-neun hoe-sa sa-ram-deu-reul man-nat-seum-ni-da. u-ri-neun deung-sa-neul haet-seum-ni-da. bu-kan-sa-ne gat-seum-ni-da. bu-kan-sa-ni a-reum-dap-kko kkae-kkeu-taet-seum-ni-da. han-guk sa-ram-deu-reun sa-neul jo-a-ham-ni-da. geu-rae-seo deung-sa-neul ma-ni ham-ni-da.",
+              "zh": "上週六我見了公司同事，我們去爬山，去了北漢山。北漢山很美麗又乾淨。韓國人喜歡山，所以經常爬山。"
+            },
+            {
+              "speaker": "3段",
+              "ko": "등산이 끝나고 우리는 식당에 갔습니다. 북한산 근처에 식당이 정말 많았습니다. 우리는 거기에서 막걸리를 마셨습니다. 한국 음식도 많이 먹었습니다. 맛있었습니다.",
+              "pron": "등사니 끈나고 우리는 식땅에 갇씀니다. 부칸산 근처에 식땅이 정말 마낟씀니다. 우리는 거기에서 막껄리를 마셛씀니다. 한국 음식또 마니 머걷씀니다. 마시썯씀니다.",
+              "rom": "deung-sa-ni kkeun-na-go u-ri-neun sik-dang-e gat-seum-ni-da. bu-kan-san geun-cheo-e sik-dang-i jeong-mal ma-nat-seum-ni-da. u-ri-neun geo-gi-e-seo mak-kkeol-li-reul ma-syeot-seum-ni-da. han-guk eum-sik-tto ma-ni meo-geot-seum-ni-da. ma-si-sseot-seum-ni-da.",
+              "zh": "爬山結束後，我們去了餐廳。北漢山附近真的有很多餐廳。我們在那裡喝了馬格利酒，也吃了很多韓國食物，很好吃。"
+            },
+            {
+              "speaker": "4段",
+              "ko": "식사를 하고 우리는 노래방에 갔습니다. 한국 사람들은 노래를 좋아합니다. 그래서 노래방에 많이 갑니다. 저는 노래방에서 베트남 노래를 하고 한국 사람들은 한국 노래를 했습니다. 일요일에는 조금 피곤했습니다. 그래서 집에서 텔레비전을 보고 쉬었습니다.",
+              "pron": "식싸를 하고 우리는 노래방에 갇씀니다. 한국 사람드른 노래를 조아함니다. 그래서 노래방에 마니 감니다. 저는 노래방에서 베트남 노래를 하고 한국 사람드른 한국 노래를 핻씀니다. 이료이레는 조금 피곤핻씀니다. 그래서 지베서 텔레비저늘 보고 쉬얻씀니다.",
+              "rom": "sik-sa-reul ha-go u-ri-neun no-rae-bang-e gat-seum-ni-da. han-guk sa-ram-deu-reun no-rae-reul jo-a-ham-ni-da. geu-rae-seo no-rae-bang-e ma-ni gam-ni-da. jeo-neun no-rae-bang-e-seo be-teu-nam no-rae-reul ha-go han-guk sa-ram-deu-reun han-guk no-rae-reul haet-seum-ni-da. i-ryo-i-re-neun jo-geum pi-gon-haet-seum-ni-da. geu-rae-seo ji-be-seo tel-le-bi-jeo-neul bo-go swi-eot-seum-ni-da.",
+              "zh": "吃完飯後我們去了練歌房。韓國人喜歡唱歌，所以常去練歌房。我在練歌房唱越南歌，韓國同事唱韓文歌。星期天有點累，所以在家看電視休息了。"
+            }
+          ],
+          "items": [
+            {
+              "id": "l7r_ox1",
+              "type": "true_false",
+              "number": 1,
+              "statement": "호앙 씨는 주말에 많이 바쁩니다.",
+              "pron": "호앙 씨는 주마레 마니 바쁨니다.",
+              "rom": "ho-ang ssi-neun ju-ma-re ma-ni ba-ppeum-ni-da.",
+              "zh": "黃週末非常忙。",
+              "note": "答案：×｜忙的是平日（주중에는 많이 바쁩니다）；週末通常看電影和逛街。"
+            },
+            {
+              "id": "l7r_ox2",
+              "type": "true_false",
+              "number": 2,
+              "statement": "호앙 씨는 지난 주말에 영화를 봤습니다.",
+              "pron": "호앙 씨는 지난 주마레 영화를 봗씀니다.",
+              "rom": "ho-ang ssi-neun ji-nan ju-ma-re yeong-hwa-reul bwat-seum-ni-da.",
+              "zh": "黃上週末看了電影。",
+              "note": "答案：×｜平常（보통）週末才看電影；上週末是去爬山、吃飯喝馬格利酒、唱 KTV 和在家看電視休息。"
+            },
+            {
+              "id": "l7r_ox3",
+              "type": "true_false",
+              "number": 3,
+              "statement": "호앙 씨와 호앙 씨 회사 사람들은 지난주 토요일에 등산을 했습니다.",
+              "pron": "호앙 씨와 호앙 씨 회사 사람드른 지난주 토요이레 등사늘 핻씀니다.",
+              "rom": "ho-ang ssi-wa ho-ang ssi hoe-sa sa-ram-deu-reun ji-nan-ju to-yo-i-re deung-sa-neul haet-seum-ni-da.",
+              "zh": "黃和黃的公司同事上週六去爬山了。",
+              "note": "答案：○｜原文：「지난주 토요일에는 회사 사람들을 만났습니다. 우리는 등산을 했습니다.」"
+            },
+            {
+              "id": "l7r_ox4",
+              "type": "true_false",
+              "number": 4,
+              "statement": "호앙 씨는 일요일에 노래방에 갔습니다.",
+              "pron": "호앙 씨는 이료이레 노래방에 갇씀니다.",
+              "rom": "ho-ang ssi-neun i-ryo-i-re no-rae-bang-e gat-seum-ni-da.",
+              "zh": "黃星期天去了練歌房。",
+              "note": "答案：×｜去練歌房是在星期六吃完飯後；星期天因為累了在家看電視休息。"
+            },
+            {
+              "id": "l7r_ox5",
+              "type": "true_false",
+              "number": 5,
+              "statement": "한국 사람들은 산과 노래를 좋아합니다.",
+              "pron": "한국 사람드른 산과 노래를 조아함니다.",
+              "rom": "han-guk sa-ram-deu-reun san-gwa no-rae-reul jo-a-ham-ni-da.",
+              "zh": "韓國人喜歡山和歌唱。",
+              "note": "答案：○｜原文：「한국 사람들은 산을 좋아합니다.」以及「한국 사람들은 노래를 좋아합니다.」"
+            }
+          ]
+        },
+        {
+          "id": "l7_weekend_past",
+          "page": "7課 週末活動",
+          "title": "주말 활동과 과거형（週末活動問答：過去式 -았/었어요 ＋ 現在式）",
+          "grammar": "平時習慣 → 보통 주말에 무엇을 해요? ｜ 上週末 → 지난 주말에 무엇을 했어요? (V-았/었어요 / -았/었습니다)",
+          "sourceNote": "前 2 題為課本《읽어 봅시다》頁首原題，其餘為搭配 호앙 씨 短文與個人遷移練習編寫的週末過去式問答。",
+          "items": [
+            {
+              "id": "l7w_1",
+              "type": "practice",
+              "number": 1,
+              "answerType": "direct",
+              "focus": "週末習慣（課本頁首原題）",
+              "question": "여러분은 주말에 무엇을 합니까?",
+              "questionPron": "여러부른 주마레 무어슬 함니까?",
+              "questionRom": "yeo-reo-bu-neun ju-ma-re mu-eo-seul ham-ni-kka?",
+              "answer": "주말에는 보통 영화를 보고 쇼핑을 합니다.",
+              "altAnswer": "집에서 쉬어요.",
+              "answerPron": "주마레는 보통 영화를 보고 쇼핑을 함니다.",
+              "answerRom": "ju-ma-re-neun bo-tong yeong-hwa-reul bo-go syo-ping-eul ham-ni-da.",
+              "answerTemplate": "주말에는 보통 [動作1]-고 [動作2]-ㅂ/습니다(해요).",
+              "zh": "各位週末做什麼？／週末通常看電影和逛街。",
+              "listeningTip": "聽到「주말에 무엇을 합니까?（現在式）」問的是平時週末習慣，回答用現在式。",
+              "note": "課本頁首原題；「-고」用來連接兩個動作（看電影「然後」逛街）。"
+            },
+            {
+              "id": "l7w_2",
+              "type": "practice",
+              "number": 2,
+              "answerType": "direct",
+              "focus": "上週末活動（課本頁首原題・過去式）",
+              "question": "지난 주말에 무엇을 했습니까?",
+              "questionPron": "지난 주마레 무어슬 핻씀니까?",
+              "questionRom": "ji-nan ju-ma-re mu-eo-seul haet-seum-ni-kka?",
+              "answer": "지난주 토요일에 등산을 하고, 일요일에는 집에서 쉬었습니다.",
+              "altAnswer": "친구를 만났어요.",
+              "answerPron": "지난주 토요이레 등사늘 하고, 이료이레는 지베서 쉬얻씀니다.",
+              "answerRom": "ji-nan-ju to-yo-i-re deung-sa-neul ha-go, i-ryo-i-re-neun ji-be-seo swi-eot-seum-ni-da.",
+              "answerTemplate": "지난 주말에 [動作]-았/었습니다(었어요).",
+              "zh": "上週末做了什麼？／上週六去爬山，星期天在家休息了。",
+              "listeningTip": "聽到「지난（上個）」＋「했습니까（過去式）」→ 回答句尾一定要用過去式 -았/었습니다 或 -았/었어요！",
+              "note": "課本頁首原題；只用一個「-고」時，時態只要標在最後一個動詞（쉬었습니다）。"
+            },
+            {
+              "id": "l7w_3",
+              "type": "practice",
+              "number": 3,
+              "answerType": "direct",
+              "focus": "주중(平日)狀態",
+              "question": "호앙 씨는 주중에 어때요?",
+              "questionPron": "호앙 씨는 주중에 어때요?",
+              "questionRom": "ho-ang ssi-neun ju-jung-e eo-ttae-yo?",
+              "answer": "주중에는 많이 바쁘고 피곤해요.",
+              "answerPron": "주중에는 마니 바쁘고 피곤해요.",
+              "answerRom": "ju-jung-e-neun ma-ni ba-ppeu-go pi-gon-hae-yo.",
+              "answerTemplate": "주중에는 [形容詞1]-고 [形容詞2]-아/어요.",
+              "zh": "黃平日怎麼樣？／平日很忙又很累。",
+              "listeningTip": "抓「주중（平日）」＋「어때요（怎麼樣）」→ 直接丟形容詞，不加 네/아니요。",
+              "note": "많이 ㅎ 脫落唸 [마니]；바쁘다 → 바쁘고 / 바빠요。"
+            },
+            {
+              "id": "l7w_4",
+              "type": "practice",
+              "number": 4,
+              "answerType": "direct",
+              "focus": "過去式：누구를 만났어요?",
+              "question": "호앙 씨는 지난주 토요일에 누구를 만났어요?",
+              "questionPron": "호앙 씨는 지난주 토요이레 누구를 만나써요?",
+              "questionRom": "ho-ang ssi-neun ji-nan-ju to-yo-i-re nu-gu-reul man-na-sseo-yo?",
+              "answer": "회사 사람들을 만났어요.",
+              "answerPron": "회사 사람드를 만나써요.",
+              "answerRom": "hoe-sa sa-ram-deu-reul man-na-sseo-yo.",
+              "answerTemplate": "[對象]을/를 만났어요.",
+              "zh": "黃上週六見了誰？／見了公司同事們。",
+              "listeningTip": "抓疑問詞「누구를（誰）」＋過去式「만났어요 [만나써요]」→ 直接回對象＋만났어요。"
+            },
+            {
+              "id": "l7w_5",
+              "type": "practice",
+              "number": 5,
+              "answerType": "direct",
+              "focus": "過去式：어디에 갔어요?",
+              "question": "지난주 토요일에 어디에 갔어요?",
+              "questionPron": "지난주 토요이레 어디에 가써요?",
+              "questionRom": "ji-nan-ju to-yo-i-re eo-di-e ga-sseo-yo?",
+              "answer": "북한산에 갔어요. 거기에서 등산을 했어요.",
+              "answerPron": "부칸사네 가써요. 거기에서 등사늘 해써요.",
+              "answerRom": "bu-kan-sa-ne ga-sseo-yo. geo-gi-e-seo deung-sa-neul hae-sseo-yo.",
+              "answerTemplate": "[地點]에 갔어요.",
+              "zh": "上週六去了哪裡？／去了北漢山，在那裡爬了山。",
+              "listeningTip": "북한산 ㄱ+ㅎ 激音化唸 [부칸산]；移動目的地用 에 갔어요。"
+            },
+            {
+              "id": "l7w_6",
+              "type": "practice",
+              "number": 6,
+              "answerType": "direct",
+              "focus": "形容詞過去式：어땠어요?",
+              "question": "북한산이 어땠어요?",
+              "questionPron": "부칸사니 어때써요?",
+              "questionRom": "bu-kan-sa-ni eo-ttae-sseo-yo?",
+              "answer": "아름답고 깨끗했어요.",
+              "altAnswer": "아름다웠어요.",
+              "answerPron": "아름답꼬 깨끄태써요.",
+              "answerRom": "a-reum-dap-kko kkae-kkeu-tae-sseo-yo.",
+              "answerTemplate": "[形容詞]-았/었어요.",
+              "zh": "北漢山怎麼樣（當時）？／又美麗又乾淨。",
+              "listeningTip": "對比：어때요（現在怎麼樣） vs 어땠어요（當時怎麼樣）→ 回答改成過去式！",
+              "note": "아름답다（ㅂ不規則）單獨過去式是 아름다웠어요；接 -고 維持 아름답고，把過去式放後面的 깨끗했어요。"
+            },
+            {
+              "id": "l7w_7",
+              "type": "practice",
+              "number": 7,
+              "answerType": "direct",
+              "focus": "끝나다＋-고（結束之後）",
+              "question": "등산이 끝나고 어디에 갔어요?",
+              "questionPron": "등사니 끈나고 어디에 가써요?",
+              "questionRom": "deung-sa-ni kkeun-na-go eo-di-e ga-sseo-yo?",
+              "answer": "북한산 근처 식당에 갔어요.",
+              "answerPron": "부칸산 근처 식땅에 가써요.",
+              "answerRom": "bu-kan-san geun-cheo sik-dang-e ga-sseo-yo.",
+              "answerTemplate": "[地點]에 갔어요.",
+              "zh": "爬山結束後去了哪裡？／去了北漢山附近的餐廳。",
+              "listeningTip": "끝나고 鼻音化唸 [끈나고]；식당 緊音化唸 [식땅]。"
+            },
+            {
+              "id": "l7w_8",
+              "type": "practice",
+              "number": 8,
+              "answerType": "direct",
+              "focus": "過去式：막걸리 / 음식",
+              "question": "식당에서 무엇을 마시고 먹었어요?",
+              "questionPron": "식땅에서 무어슬 마시고 머거써요?",
+              "questionRom": "sik-dang-e-seo mu-eo-seul ma-si-go meo-geo-sseo-yo?",
+              "answer": "막걸리를 마시고 한국 음식도 많이 먹었어요.",
+              "answerPron": "막껄리를 마시고 한국 음식또 마니 머거써요.",
+              "answerRom": "mak-kkeol-li-reul ma-si-go han-guk eum-sik-tto ma-ni meo-geo-sseo-yo.",
+              "answerTemplate": "[飲料]을/를 마시고 [食物]도 먹었어요.",
+              "zh": "在餐廳喝了什麼、吃了什麼？／喝了馬格利酒，也吃了很多韓國食物。",
+              "listeningTip": "막걸리 緊音化唸 [막껄리]；마셨어요 / 먹었어요。"
+            },
+            {
+              "id": "l7w_9",
+              "type": "practice",
+              "number": 9,
+              "answerType": "direct",
+              "focus": "식사를 하고（吃完飯後）",
+              "question": "식사를 하고 어디에 갔어요?",
+              "questionPron": "식싸를 하고 어디에 가써요?",
+              "questionRom": "sik-sa-reul ha-go eo-di-e ga-sseo-yo?",
+              "answer": "노래방에 갔어요.",
+              "answerPron": "노래방에 가써요.",
+              "answerRom": "no-rae-bang-e ga-sseo-yo.",
+              "answerTemplate": "[地點]에 갔어요.",
+              "zh": "吃完飯後去了哪裡？／去了練歌房（KTV）。"
+            },
+            {
+              "id": "l7w_10",
+              "type": "practice",
+              "number": 10,
+              "answerType": "direct",
+              "focus": "過去式：무슨 노래를 했어요?",
+              "question": "호앙 씨는 노래방에서 무슨 노래를 했어요?",
+              "questionPron": "호앙 씨는 노래방에서 무슨 노래를 해써요?",
+              "questionRom": "ho-ang ssi-neun no-rae-bang-e-seo mu-seun no-rae-reul hae-sseo-yo?",
+              "answer": "베트남 노래를 했어요.",
+              "altAnswer": "한국 사람들은 한국 노래를 했어요.",
+              "answerPron": "베트남 노래를 해써요.",
+              "answerRom": "be-teu-nam no-rae-reul hae-sseo-yo.",
+              "answerTemplate": "[歌曲／國家] 노래를 했어요.",
+              "zh": "黃在練歌房唱了什麼歌？／唱了越南歌。",
+              "listeningTip": "韓文「唱歌」除了 노래를 부르다，口語也常直接說 노래를 하다 → 노래를 했어요。"
+            },
+            {
+              "id": "l7w_11",
+              "type": "practice",
+              "number": 11,
+              "answerType": "direct",
+              "focus": "過去式：일요일에 뭐 했어요?",
+              "question": "호앙 씨는 일요일에 뭐 했어요?",
+              "questionPron": "호앙 씨는 이료이레 뭐 해써요?",
+              "questionRom": "ho-ang ssi-neun i-ryo-i-re mwo hae-sseo-yo?",
+              "answer": "조금 피곤했어요. 그래서 집에서 텔레비전을 보고 쉬었어요.",
+              "altAnswer": "집에서 쉬었어요.",
+              "answerPron": "조금 피곤해써요. 그래서 지베서 텔레비저늘 보고 쉬어써요.",
+              "answerRom": "jo-geum pi-gon-hae-sseo-yo. geu-rae-seo ji-be-seo tel-le-bi-jeo-neul bo-go swi-eo-sseo-yo.",
+              "answerTemplate": "집에서 [動作]-고 쉬었어요.",
+              "zh": "黃星期天做了什麼？／有點累，所以在家看電視休息了。",
+              "listeningTip": "寫週末日記超實用句型：조금 피곤했어요. 그래서 집에서 쉬었어요."
+            },
+            {
+              "id": "l7w_12",
+              "type": "practice",
+              "number": 12,
+              "answerType": "yesno",
+              "focus": "是非問句（過去式・對應 O/X #2）",
+              "question": "호앙 씨는 지난 주말에 영화를 봤어요?",
+              "questionPron": "호앙 씨는 지난 주마레 영화를 봐써요?",
+              "questionRom": "ho-ang ssi-neun ji-nan ju-ma-re yeong-hwa-reul bwa-sseo-yo?",
+              "answer": "아니요, 등산을 하고 노래방에 갔어요.",
+              "altAnswer": "아니요, 영화를 보지 않았어요.",
+              "answerPron": "아니요, 등사늘 하고 노래방에 가써요.",
+              "answerRom": "a-ni-yo, deung-sa-neul ha-go no-rae-bang-e ga-sseo-yo.",
+              "answerTemplate": "네, 봤어요. / 아니요, [實際活動]-았/었어요.",
+              "zh": "黃上週末看了電影嗎？／不，去爬山然後去了練歌房。",
+              "listeningTip": "無疑問詞 → 先回 아니요 或 네！"
+            },
+            {
+              "id": "l7w_13",
+              "type": "practice",
+              "number": 13,
+              "answerType": "yesno",
+              "focus": "是非問句（過去式・對應 O/X #4）",
+              "question": "호앙 씨는 일요일에 노래방에 갔어요?",
+              "questionPron": "호앙 씨는 이료이레 노래방에 가써요?",
+              "questionRom": "ho-ang ssi-neun i-ryo-i-re no-rae-bang-e ga-sseo-yo?",
+              "answer": "아니요, 토요일에 갔어요. 일요일에는 집에서 쉬었어요.",
+              "answerPron": "아니요, 토요이레 가써요. 이료이레는 지베서 쉬어써요.",
+              "answerRom": "a-ni-yo, to-yo-i-re ga-sseo-yo. i-ryo-i-re-neun ji-be-seo swi-eo-sseo-yo.",
+              "answerTemplate": "아니요, [正確星期]에 갔어요.",
+              "zh": "黃星期天去了練歌房嗎？／不，是星期六去的，星期天在家休息了。",
+              "listeningTip": "無疑問詞 → 先否認 아니요, 再改正星期！"
+            },
+            {
+              "id": "l7w_14",
+              "type": "practice",
+              "number": 14,
+              "answerType": "yesno",
+              "focus": "是非問句（過去式：感受遷移）",
+              "question": "지난 주말이 재미있었어요?",
+              "questionPron": "지난 주마리 재미이써써요?",
+              "questionRom": "ji-nan ju-ma-ri jae-mi-i-sseo-sseo-yo?",
+              "answer": "네, 정말 재미있었어요!",
+              "altAnswer": "아니요, 조금 피곤했어요.",
+              "answerPron": "네, 정말 재미이써써요!",
+              "answerRom": "ne, jeong-mal jae-mi-i-sseo-sseo-yo!",
+              "answerTemplate": "네, 재미있었어요. / 아니요, 피곤했어요.",
+              "zh": "上週末好玩嗎？／是的，真的很好玩！",
+              "listeningTip": "재미있다 過去式唸 [재미이써써요]（formal：재미있었습니다 [재미이썯씀니다]）。"
+            },
+            {
+              "id": "l7w_15",
+              "type": "practice",
+              "number": 15,
+              "answerType": "yesno",
+              "focus": "是非問句（平時習慣遷移）",
+              "question": "주말에 보통 집에서 쉬어요?",
+              "questionPron": "주마레 보통 지베서 쉬어요?",
+              "questionRom": "ju-ma-re bo-tong ji-be-seo swi-eo-yo?",
+              "answer": "네, 보통 집에서 쉬어요.",
+              "altAnswer": "아니요, 보통 친구를 만나고 쇼핑해요.",
+              "answerPron": "네, 보통 지베서 쉬어요.",
+              "answerRom": "ne, bo-tong ji-be-seo swi-eo-yo.",
+              "answerTemplate": "네, 집에서 쉬어요. / 아니요, [活動]-아/어요.",
+              "zh": "週末通常在家休息嗎？／是的，通常在家休息。",
+              "listeningTip": "練習回答自己的週末習慣，把問句換成「네, … / 아니요, …」。"
             }
           ]
         }
@@ -4966,7 +5510,7 @@ const koreanSentences = {
     },
     {
       "id": "ch7_dates",
-      "title": "7課・日期年月日與星期（必記 유월・시월）",
+      "title": "7課・日期年月日・星期・週末活動（含過去式）",
       "formula": "年/月/日 全用漢字詞數字 ｜ 6월 = 유월、10월 = 시월（不可唸 육월/십월）｜ 몇 월 [며둴]・며칠 [며칠]",
       "items": [
         {
@@ -5022,6 +5566,24 @@ const koreanSentences = {
           "pron": "배콰저메 / 지베 이써요",
           "zh": "去百貨公司（ㄱ+ㅎ→ㅋ）／在家（ㅂ+에、ㅆ+어 連音）",
           "speak": "언제 백화점에 가요? 무슨 요일에 집에 있어요?"
+        },
+        {
+          "ko": "지난 주말에 뭐 했어요?",
+          "pron": "지난 주마레 뭐 해써요?",
+          "zh": "上週末做了什麼？（過去式：등산을 했어요 / 집에서 쉬었어요）",
+          "speak": "지난 주말에 뭐 했어요? 등산을 하고 집에서 쉬었어요."
+        },
+        {
+          "ko": "북한산이 어땠어요? / 재미있었어요?",
+          "pron": "부칸사니 어때써요? / 재미이써써요?",
+          "zh": "北漢山當時如何？（아름답고 깨끗했어요）/ 好玩嗎？（네, 재미있었어요!）",
+          "speak": "북한산이 어땠어요? 아름답고 깨끗했어요."
+        },
+        {
+          "ko": "공부를 하고 식사를 했어요 / 가수이고 영화배우예요",
+          "pron": "공부를 하고 식싸를 해써요 / 가수이고 영화배우예요",
+          "zh": "連接詞 -고：時態只標在最後一個動詞；名詞接 -이고（無收尾音可簡作 -고）",
+          "speak": "공부를 하고 식사를 했어요."
         }
       ]
     },

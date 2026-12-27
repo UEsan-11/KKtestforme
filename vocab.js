@@ -1,28 +1,28 @@
 // =====================================================
-// 中央韓國語 1（중앙 한국어 1）1과～10과 單字分類清單（v15.1：新增詞性色彩分類 pos）
+// 中央韓國語 1（중앙 한국어 1）1과～10과 單字分類清單（v15.3：補齊 p.88–89 與聽力頁出現之 9 詞，共 444 個）
 // pos 值：v(動詞/藍)、n(名詞/橘)、a(形容詞/綠)、va(動形共用/紫，配 posUsage 分開用法)、
 //         adv(副詞/灰)、conj(連接詞/灰)、interrog(疑問詞/灰)、pron(代名詞/灰)；
 //         量詞/單位詞標 pos:'n', posSub:'counter'。
 // =====================================================
 const VOCAB_CATEGORIES = [
-  { id: "1과", zh: "1과（自我介紹・職業・國家）（25個）", en: "Ch.1 (Intro, Jobs & Countries) (25)", ko: "1과 (자기소개·직업·나라) (25개)" },
+  { id: "1과", zh: "1과（自我介紹・職業・國家）（27個）", en: "Ch.1 (Intro, Jobs & Countries) (27)", ko: "1과 (자기소개·직업·나라) (27개)" },
   { id: "2과", zh: "2과（日常物品・學校）（31個）", en: "Ch.2 (Everyday Items & School) (31)", ko: "2과 (물건·학교) (31개)" },
   { id: "3과", zh: "3과（場所・位置方位）（33個）", en: "Ch.3 (Places & Locations) (33)", ko: "3과 (장소·위치) (33개)" },
-  { id: "4과", zh: "4과（動作・日常生活）（60個）", en: "Ch.4 (Actions & Daily Life) (60)", ko: "4과 (동작·일상생활) (60개)" },
+  { id: "4과", zh: "4과（動作・日常生活）（63個）", en: "Ch.4 (Actions & Daily Life) (63)", ko: "4과 (동작·일상생활) (63개)" },
   { id: "5과", zh: "5과（家人・興趣・形容詞）（54個）", en: "Ch.5 (Family, Hobbies & Adjectives) (54)", ko: "5과 (가족·취미·형용사) (54개)" },
   { id: "6과", zh: "6과（購物・食物・服飾）（44個）", en: "Ch.6 (Shopping, Food & Clothes) (44)", ko: "6과 (쇼핑·음식·옷) (44개)" },
-  { id: "7과", zh: "7과（日期・時間・週末活動）（38個）", en: "Ch.7 (Dates, Time & Weekend) (38)", ko: "7과 (날짜·시간·주말) (38개)" },
+  { id: "7과", zh: "7과（日期・時間・週末活動）（42個）", en: "Ch.7 (Dates, Time & Weekend) (42)", ko: "7과 (날짜·시간·주말) (42개)" },
   { id: "8과", zh: "8과（餐廳點餐・味道・量詞）（80個）", en: "Ch.8 (Ordering, Tastes & Counters) (80)", ko: "8과 (주문·맛·단위명사) (80개)" },
   { id: "9과", zh: "9과（一天作息・時間表達）（33個）", en: "Ch.9 (Daily Routine & Time) (33)", ko: "9과 (하루 일과·시간) (33개)" },
   { id: "10과", zh: "10과（季節・天氣・休閒）（37個）", en: "Ch.10 (Seasons, Weather & Leisure) (37)", ko: "10과 (계절·날씨·여가) (37개)" },
 ];
 
 // =====================================================
-// 單字題庫（共 435 個單字，依課別整理）
+// 單字題庫（共 444 個單字，依課別整理）
 // =====================================================
 const VOCAB_QUESTIONS = [
 
-  // ---------- 1과（共 25 個）----------
+  // ---------- 1과（共 27 個）----------
   { cat: "1과", word: "가수", rom: "gasu", pos: "n", meaning: {"zh": "歌手", "en": "Singer", "ko": "노래를 부르는 사람 (歌手)"} },
   { cat: "1과", word: "간호사", rom: "ganhosa", pos: "n", meaning: {"zh": "護理師／護士", "en": "Nurse", "ko": "환자를 돌보는 사람 (護理師／護士)"} },
   { cat: "1과", word: "경찰", rom: "gyeongchal", pos: "n", meaning: {"zh": "警察", "en": "Police officer", "ko": "치안을 지키는 사람 (警察)"} },
@@ -41,7 +41,9 @@ const VOCAB_QUESTIONS = [
   { cat: "1과", word: "의사", rom: "uisa", pos: "n", meaning: {"zh": "醫生", "en": "Doctor", "ko": "병을 고치는 사람 (醫生)"} },
   { cat: "1과", word: "이탈리아", rom: "itallia", pos: "n", meaning: {"zh": "義大利", "en": "Italy", "ko": "이탈리아 (義大利)"} },
   { cat: "1과", word: "인도", rom: "indo", pos: "n", meaning: {"zh": "印度", "en": "India", "ko": "인도 (印度)"} },
+  { cat: "1과", word: "일본", rom: "ilbon", pos: "n", meaning: {"zh": "日本", "en": "Japan", "ko": "일본 (日本)"} },
   { cat: "1과", word: "중국", rom: "jungguk", pos: "n", meaning: {"zh": "中國", "en": "China", "ko": "중국 (中國)"} },
+  { cat: "1과", word: "직업", rom: "jigeop", pos: "n", meaning: {"zh": "職業", "en": "Job / Occupation", "ko": "생계를 위해 하는 일 (職業)"} },
   { cat: "1과", word: "캐나다", rom: "kaenada", pos: "n", meaning: {"zh": "加拿大", "en": "Canada", "ko": "캐나다 (加拿大)"} },
   { cat: "1과", word: "프랑스", rom: "peurangseu", pos: "n", meaning: {"zh": "法國", "en": "France", "ko": "프랑스 (法國)"} },
   { cat: "1과", word: "학생", rom: "haksaeng", pos: "n", meaning: {"zh": "學生", "en": "Student", "ko": "공부하는 사람 (學生)"} },
@@ -117,7 +119,7 @@ const VOCAB_QUESTIONS = [
   { cat: "3과", word: "커피숍", rom: "keopisyop", pos: "n", meaning: {"zh": "咖啡廳", "en": "Coffee shop", "ko": "커피를 파는 가게 (咖啡廳)"} },
   { cat: "3과", word: "학교", rom: "hakgyo", pos: "n", meaning: {"zh": "學校", "en": "School", "ko": "학생이 공부하는 곳 (學校)"} },
 
-  // ---------- 4과（共 60 個）----------
+  // ---------- 4과（共 63 個）----------
   { cat: "4과", word: "가다", rom: "gada", pos: "v", meaning: {"zh": "去", "en": "To go", "ko": "가다 (去)"} },
   { cat: "4과", word: "가르치다", rom: "gareuchida", pos: "v", meaning: {"zh": "教", "en": "To teach", "ko": "지식을 알려 주다 (教)"} },
   { cat: "4과", word: "거기", rom: "geogi", pos: "pron", meaning: {"zh": "那裡", "en": "There", "ko": "듣는 사람과 가까운 곳 (那裡)"} },
@@ -142,6 +144,7 @@ const VOCAB_QUESTIONS = [
   { cat: "4과", word: "박물관", rom: "bangmulgwan", pos: "n", meaning: {"zh": "博物館", "en": "Museum", "ko": "유물을 전시하는 곳 (博物館)"} },
   { cat: "4과", word: "받다", rom: "batda", pos: "v", meaning: {"zh": "收到／接", "en": "To receive", "ko": "남이 주는 것을 가지다 (收到／接)"} },
   { cat: "4과", word: "배우다", rom: "baeuda", pos: "v", meaning: {"zh": "學習", "en": "To learn", "ko": "새로운 지식이나 기술을 익히다 (學習)"} },
+  { cat: "4과", word: "보다", rom: "boda", pos: "v", meaning: {"zh": "看", "en": "To see / watch", "ko": "눈으로 보다 (看)"} },
   { cat: "4과", word: "비행기", rom: "bihaenggi", pos: "n", meaning: {"zh": "飛機", "en": "Airplane", "ko": "하늘을 나는 교통수단 (飛機)"} },
   { cat: "4과", word: "빵", rom: "ppang", pos: "n", meaning: {"zh": "麵包", "en": "Bread", "ko": "밀가루로 구운 음식 (麵包)"} },
   { cat: "4과", word: "사다", rom: "sada", pos: "v", meaning: {"zh": "買", "en": "To buy", "ko": "돈을 주고 물건을 가지다 (買)"} },
@@ -153,6 +156,7 @@ const VOCAB_QUESTIONS = [
   { cat: "4과", word: "식사하다", rom: "siksahada", pos: "v", meaning: {"zh": "用餐／吃飯", "en": "To have a meal", "ko": "밥을 먹다 (用餐／吃飯)"} },
   { cat: "4과", word: "쓰다", rom: "sseuda", pos: "va", posUsage: "v", meaning: {"zh": "寫／使用", "en": "To write / use", "ko": "글씨를 쓰다 / 물건을 사용하다 (寫／使用)"} },
   { cat: "4과", word: "여기", rom: "yeogi", pos: "pron", meaning: {"zh": "這裡", "en": "Here", "ko": "말하는 사람과 가까운 곳 (這裡)"} },
+  { cat: "4과", word: "영화", rom: "yeonghwa", pos: "n", meaning: {"zh": "電影", "en": "Movie / Film", "ko": "극장 등에서 보는 영상물 (電影)"} },
   { cat: "4과", word: "오늘", rom: "oneul", pos: "adv", meaning: {"zh": "今天", "en": "Today", "ko": "지금 지나가고 있는 날 (今天)"} },
   { cat: "4과", word: "오다", rom: "oda", pos: "v", meaning: {"zh": "來", "en": "To come", "ko": "이쪽으로 움직이다 (來)"} },
   { cat: "4과", word: "옷 가게", rom: "ot gage", pos: "n", meaning: {"zh": "服裝店", "en": "Clothing store", "ko": "옷을 파는 가게 (服裝店)"} },
@@ -173,6 +177,7 @@ const VOCAB_QUESTIONS = [
   { cat: "4과", word: "체육관", rom: "cheyukgwan", pos: "n", meaning: {"zh": "體育館", "en": "Gymnasium", "ko": "실내에서 운동하는 곳 (體育館)"} },
   { cat: "4과", word: "춤추다", rom: "chumchuda", pos: "v", meaning: {"zh": "跳舞", "en": "To dance", "ko": "음악에 맞춰 몸을 움직이다 (跳舞)"} },
   { cat: "4과", word: "친구들", rom: "chingudeul", pos: "n", meaning: {"zh": "朋友們", "en": "Friends", "ko": "여러 친구 (朋友們)"} },
+  { cat: "4과", word: "커피", rom: "keopi", pos: "n", meaning: {"zh": "咖啡", "en": "Coffee", "ko": "원두로 만든 음료 (咖啡)"} },
   { cat: "4과", word: "타다", rom: "tada", pos: "v", meaning: {"zh": "搭乘", "en": "To ride / take", "ko": "차나 비행기에 오르다 (搭乘)"} },
   { cat: "4과", word: "팔다", rom: "palda", pos: "v", meaning: {"zh": "賣", "en": "To sell", "ko": "돈을 받고 물건을 주다 (賣)"} },
   { cat: "4과", word: "편의점", rom: "pyeonuijeom", pos: "n", meaning: {"zh": "便利商店", "en": "Convenience store", "ko": "24시간 운영하는 작은 가게 (便利商店)"} },
@@ -281,16 +286,17 @@ const VOCAB_QUESTIONS = [
   { cat: "6과", word: "호선", rom: "hoseon", pos: "n", posSub: "counter", meaning: {"zh": "號線（地鐵）", "en": "Subway line number", "ko": "지하철 노선 번호 (號線（地鐵）)"} },
   { cat: "6과", word: "화장실", rom: "hwajangsil", pos: "n", meaning: {"zh": "洗手間／廁所", "en": "Restroom / Bathroom", "ko": "볼일을 보거나 손을 씻는 곳 (洗手間／廁所)"} },
 
-  // ---------- 7과（共 38 個）----------
+  // ---------- 7과（共 42 個）----------
+  { cat: "7과", word: "게임", rom: "geim", pos: "n", meaning: {"zh": "遊戲", "en": "Game", "ko": "규칙을 정해 즐기는 놀이 (遊戲)"} },
   { cat: "7과", word: "그제", rom: "geuje", pos: "adv", meaning: {"zh": "前天（그저께）", "en": "The day before yesterday", "ko": "어제의 전날 (그저께) (前天（그저께）)"} },
   { cat: "7과", word: "끝나다", rom: "kkeunnada", pos: "v", meaning: {"zh": "結束", "en": "To end / finish", "ko": "일이 마무리되다 (結束)"} },
   { cat: "7과", word: "날짜", rom: "naljja", pos: "n", meaning: {"zh": "日期", "en": "Date", "ko": "며칠인지 나타내는 날 (日期)"} },
+  { cat: "7과", word: "내년", rom: "naenyeon", pos: "n", meaning: {"zh": "明年（다음 해）", "en": "Next year", "ko": "올해의 다음 해 (다음 해) (明年（다음 해）)"} },
   { cat: "7과", word: "내일", rom: "naeil", pos: "adv", meaning: {"zh": "明天", "en": "Tomorrow", "ko": "오늘의 다음 날 (明天)"} },
   { cat: "7과", word: "년", rom: "nyeon", pos: "n", posSub: "counter", meaning: {"zh": "年", "en": "Year", "ko": "해를 세는 단위 (年)"} },
   { cat: "7과", word: "놀이공원", rom: "norigongwon", pos: "n", meaning: {"zh": "遊樂園", "en": "Amusement park", "ko": "놀이기구가 있는 공원 (遊樂園)"} },
   { cat: "7과", word: "다음 달", rom: "daeum dal", pos: "n", meaning: {"zh": "下個月", "en": "Next month", "ko": "이번 달의 다음 달 (下個月)"} },
   { cat: "7과", word: "다음 주", rom: "daeum ju", pos: "n", meaning: {"zh": "下週", "en": "Next week", "ko": "이번 주의 다음 주 (下週)"} },
-  { cat: "7과", word: "내년", rom: "naenyeon", pos: "n", meaning: {"zh": "明年（다음 해）", "en": "Next year", "ko": "올해의 다음 해 (다음 해) (明年（다음 해）)"} },
   { cat: "7과", word: "달력", rom: "dallyeok", pos: "n", meaning: {"zh": "月曆／日曆", "en": "Calendar", "ko": "날짜와 요일을 적은 표 (月曆／日曆)"} },
   { cat: "7과", word: "듣기", rom: "deutgi", pos: "n", meaning: {"zh": "聽力", "en": "Listening", "ko": "소리를 듣고 이해하는 것 (聽力)"} },
   { cat: "7과", word: "막걸리", rom: "makgeolli", pos: "n", meaning: {"zh": "馬格利酒（韓國米酒）", "en": "Makgeolli (Korean rice wine)", "ko": "한국의 전통 술 (馬格利酒（韓國米酒）)"} },
@@ -298,26 +304,29 @@ const VOCAB_QUESTIONS = [
   { cat: "7과", word: "모레", rom: "more", pos: "adv", meaning: {"zh": "後天", "en": "The day after tomorrow", "ko": "내일의 다음 날 (後天)"} },
   { cat: "7과", word: "방학", rom: "banghak", pos: "n", meaning: {"zh": "放假（寒暑假）", "en": "School vacation", "ko": "학교에서 일정 기간 쉬는 일 (放假（寒暑假）)"} },
   { cat: "7과", word: "북한산", rom: "bukansan", pos: "n", meaning: {"zh": "北漢山", "en": "Bukhansan Mountain", "ko": "서울에 있는 산 (北漢山)"} },
+  { cat: "7과", word: "빨래하다", rom: "ppallaehada", pos: "v", meaning: {"zh": "洗衣服", "en": "To do laundry", "ko": "더러운 옷을 빨다 (洗衣服)"} },
   { cat: "7과", word: "생일", rom: "saengil", pos: "n", meaning: {"zh": "生日", "en": "Birthday", "ko": "태어난 날 (生日)"} },
   { cat: "7과", word: "수영장", rom: "suyeongjang", pos: "n", meaning: {"zh": "游泳池", "en": "Swimming pool", "ko": "수영을 하는 곳 (游泳池)"} },
   { cat: "7과", word: "쉬다", rom: "swida", pos: "v", meaning: {"zh": "休息", "en": "To rest", "ko": "피로를 풀다 (休息)"} },
   { cat: "7과", word: "시험", rom: "siheom", pos: "n", meaning: {"zh": "考試", "en": "Exam / Test", "ko": "실력을 평가하는 일 (考試)"} },
+  { cat: "7과", word: "신문", rom: "sinmun", pos: "n", meaning: {"zh": "報紙", "en": "Newspaper", "ko": "소식을 실어 발행하는 종이 (報紙)"} },
   { cat: "7과", word: "아름답다", rom: "areumdapda", pos: "a", meaning: {"zh": "美麗", "en": "Beautiful", "ko": "보기에 매우 곱고 훌륭하다 (美麗)"} },
   { cat: "7과", word: "어제", rom: "eoje", pos: "adv", meaning: {"zh": "昨天（어저께）", "en": "Yesterday", "ko": "오늘의 바로 전날 (어저께) (昨天（어저께）)"} },
   { cat: "7과", word: "언제", rom: "eonje", pos: "interrog", meaning: {"zh": "什麼時候", "en": "When", "ko": "어느 때 (什麼時候)"} },
   { cat: "7과", word: "오늘", rom: "oneul", pos: "adv", meaning: {"zh": "今天", "en": "Today", "ko": "지금 지나가고 있는 날 (今天)"} },
   { cat: "7과", word: "올해", rom: "olhae", pos: "n", meaning: {"zh": "今年（금년）", "en": "This year", "ko": "지금의 해 (금년) (今年（금년）)"} },
   { cat: "7과", word: "요일", rom: "yoil", pos: "n", meaning: {"zh": "星期", "en": "Day of the week", "ko": "월요일~일요일 (星期)"} },
+  { cat: "7과", word: "운동화", rom: "undonghwa", pos: "n", meaning: {"zh": "運動鞋", "en": "Sneakers / Sports shoes", "ko": "운동할 때 신는 신발 (運動鞋)"} },
   { cat: "7과", word: "월", rom: "wol", pos: "n", posSub: "counter", meaning: {"zh": "月", "en": "Month", "ko": "달을 나타내는 말 (月)"} },
   { cat: "7과", word: "이번 달", rom: "ibeon dal", pos: "n", meaning: {"zh": "這個月", "en": "This month", "ko": "지금 지나가고 있는 달 (這個月)"} },
   { cat: "7과", word: "이번 주", rom: "ibeon ju", pos: "n", meaning: {"zh": "這週", "en": "This week", "ko": "지금 지나가고 있는 주 (這週)"} },
   { cat: "7과", word: "읽기", rom: "ikgi", pos: "n", meaning: {"zh": "閱讀", "en": "Reading", "ko": "글을 읽고 이해하는 것 (閱讀)"} },
+  { cat: "7과", word: "작년", rom: "jangnyeon", pos: "n", meaning: {"zh": "去年（지난해）", "en": "Last year", "ko": "올해의 전 해 (지난해) (去年（지난해）)"} },
   { cat: "7과", word: "정말", rom: "jeongmal", pos: "adv", meaning: {"zh": "真的", "en": "Really / Truly", "ko": "거짓이 없이 진짜로 (真的)"} },
   { cat: "7과", word: "주말", rom: "jumal", pos: "n", meaning: {"zh": "週末", "en": "Weekend", "ko": "토요일과 일요일 (週末)"} },
   { cat: "7과", word: "주중", rom: "jujung", pos: "n", meaning: {"zh": "平日／週中", "en": "Weekdays", "ko": "월요일부터 금요일까지 (平日／週中)"} },
   { cat: "7과", word: "지난달", rom: "jinandal", pos: "n", meaning: {"zh": "上個月", "en": "Last month", "ko": "이번 달의 전 달 (上個月)"} },
   { cat: "7과", word: "지난주", rom: "jinanju", pos: "n", meaning: {"zh": "上週", "en": "Last week", "ko": "이번 주의 전 주 (上週)"} },
-  { cat: "7과", word: "작년", rom: "jangnyeon", pos: "n", meaning: {"zh": "去年（지난해）", "en": "Last year", "ko": "올해의 전 해 (지난해) (去年（지난해）)"} },
   { cat: "7과", word: "평일", rom: "pyeongil", pos: "n", meaning: {"zh": "平日", "en": "Weekday", "ko": "휴일이 아닌 날 (平日)"} },
   { cat: "7과", word: "피곤하다", rom: "pigonhada", pos: "a", meaning: {"zh": "疲累", "en": "Tired / Exhausted", "ko": "몸이나 마음이 지치다 (疲累)"} },
 
