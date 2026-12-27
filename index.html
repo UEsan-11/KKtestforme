@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>韓文 40 音・發音規則・單字背誦・拼音查詢</title>
-  <link rel="stylesheet" href="style.css?v=16" />
+  <link rel="stylesheet" href="style.css?v=15.1" />
 </head>
 <body>
   <div class="app">
@@ -79,7 +79,20 @@
             <span id="tVocabGuideToggle"></span>
             <span id="vocabGuideArrow">▼</span>
           </button>
-          <div class="guide-box" id="vocabGuideBox"></div>
+          <div class="guide-box" id="vocabGuideBox">
+            <div class="vocab-guide-toolbar" id="vocabGuideToolbar">
+              <div class="vocab-pos-filter-bar" id="vocabGuidePosBar"></div>
+              <div class="vocab-guide-actions-row">
+                <div class="vocab-mask-btns">
+                  <button type="button" class="vocab-mask-btn" id="vocabMaskZhBtn"></button>
+                  <button type="button" class="vocab-mask-btn" id="vocabMaskKoBtn"></button>
+                </div>
+                <span class="conj-guide-count" id="vocabGuideCount" style="margin-bottom: 0;"></span>
+              </div>
+              <div class="vocab-pos-legend" id="vocabPosLegend"></div>
+            </div>
+            <div id="vocabGuideList"></div>
+          </div>
         </div>
 
         <!-- Tab 3 專用：新增 / 匯入自訂單字庫 -->
@@ -120,6 +133,10 @@
                   <label for="addVocabEnInput" id="tAddEnLabel"></label>
                   <input type="text" id="addVocabEnInput" class="mini-input" autocomplete="off" />
                 </div>
+              </div>
+              <div class="mini-field">
+                <label for="addVocabPosSelect" id="tAddPosLabel"></label>
+                <select id="addVocabPosSelect" class="mini-select-full"></select>
               </div>
               <button type="button" class="btn btn-blue btn-sm" id="addVocabSubmitBtn"></button>
             </div>
@@ -197,6 +214,10 @@
               <button type="button" class="topic-action-btn" id="vocabSelectAllBtn"></button>
               <button type="button" class="topic-action-btn" id="vocabClearAllBtn"></button>
             </div>
+          </div>
+          <div class="mini-field" style="margin-bottom: 8px;">
+            <label id="tVocabPoolPosLabel" style="margin-bottom: 6px; font-size: 0.82rem; color: #9ca3af;"></label>
+            <div class="vocab-pos-filter-bar" id="vocabPoolPosBar" style="margin-bottom: 0;"></div>
           </div>
           <div id="vocabTopicGrid" class="topic-grid"></div>
           <div id="vocabSelectedSummary" class="selected-summary"></div>
@@ -305,8 +326,9 @@
           <div id="resultChar" class="result-char"></div>
           <div id="resultRom" class="result-rom"></div>
           <div id="ruleExplainBox" style="display: none;">
-            <div><span id="ruleBadge" class="rule-badge"></span></div>
+            <div class="rule-badge-row"><span id="vocabPosFeedbackBadge" class="pos-badge" style="display: none;"></span><span id="vocabPosFeedbackSub" class="pos-sub-tag" style="display: none;"></span><span id="ruleBadge" class="rule-badge"></span></div>
             <div id="ruleNote" class="rule-note"></div>
+            <div id="vocabConjFeedbackNote" class="vocab-feedback-conj" style="display: none;"></div>
           </div>
           <div id="userWrongNote" class="user-wrong-note" style="display: none;"></div>
           <div class="speak-btn-row">
@@ -606,10 +628,10 @@
   <script src="hangul-data.js?v=4"></script>
   <script src="rules.js?v=14"></script>
   <script src="conjugation.js?v=15"></script>
-  <script src="vocab.js?v=5"></script>
+  <script src="vocab.js?v=15.1"></script>
   <script src="korean_sentences.js?v=16"></script>
-  <script src="i18n.js?v=16"></script>
+  <script src="i18n.js?v=15.1"></script>
   <script src="qa.js?v=16"></script>
-  <script src="app.js?v=15"></script>
+  <script src="app.js?v=15.1"></script>
 </body>
 </html>

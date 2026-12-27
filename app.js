@@ -21,6 +21,7 @@ if (typeof VOCAB_CATEGORIES === 'undefined') {
 const STORAGE_CUSTOM_VOCAB_KEY = 'hangul_quiz_custom_vocab_v1';
 const STORAGE_CUSTOM_CATS_KEY = 'hangul_quiz_custom_cats_v1';
 const STORAGE_SELECTED_CATS_KEY = 'hangul_quiz_selected_cats_v1';
+const STORAGE_VOCAB_POS_KEY = 'hangul_quiz_vocab_pos_v1';
 
 function safeGetStorage(key, fallback) {
   try {
@@ -160,6 +161,16 @@ if (!I18N[currentLang]) currentLang = 'zh';
 let currentTab = 'hangul'; // 'hangul' | 'rules' | 'vocab' | 'lookup'
 let quizMode = 'typing';   // 'typing' | 'self' | 'type_ko' | 'listen_ko'
 let importSubtab = 'single'; // 'single' | 'bulk'
+let vocabPoolPos = (() => {
+  try {
+    const saved = localStorage.getItem(STORAGE_VOCAB_POS_KEY);
+    if (['all', 'v', 'n', 'a', 'other'].includes(saved)) return saved;
+  } catch (e) {}
+  return 'all';
+})();
+let vocabGuidePos = 'all';   // 'all' | 'v' | 'n' | 'a' | 'other'
+let vocabMaskMode = 'none';  // 'none' | 'zh' | 'ko'
+let vocabRevealedKeys = new Set();
 let questions = [];
 let currentIndex = 0;
 let correctCount = 0;
@@ -198,6 +209,12 @@ const conjPoolSummary = document.getElementById('conjPoolSummary');
 const vocabGuideWrapper = document.getElementById('vocabGuideWrapper');
 const vocabGuideToggleBtn = document.getElementById('vocabGuideToggleBtn');
 const vocabGuideBox = document.getElementById('vocabGuideBox');
+const vocabGuidePosBar = document.getElementById('vocabGuidePosBar');
+const vocabMaskZhBtn = document.getElementById('vocabMaskZhBtn');
+const vocabMaskKoBtn = document.getElementById('vocabMaskKoBtn');
+const vocabGuideCount = document.getElementById('vocabGuideCount');
+const vocabPosLegend = document.getElementById('vocabPosLegend');
+const vocabGuideList = document.getElementById('vocabGuideList');
 const vocabGuideArrow = document.getElementById('vocabGuideArrow');
 
 const vocabImportWrapper = document.getElementById('vocabImportWrapper');
@@ -214,6 +231,7 @@ const addVocabWordInput = document.getElementById('addVocabWordInput');
 const addVocabZhInput = document.getElementById('addVocabZhInput');
 const addVocabRomInput = document.getElementById('addVocabRomInput');
 const addVocabEnInput = document.getElementById('addVocabEnInput');
+const addVocabPosSelect = document.getElementById('addVocabPosSelect');
 const addVocabSubmitBtn = document.getElementById('addVocabSubmitBtn');
 const bulkVocabCatSelect = document.getElementById('bulkVocabCatSelect');
 const bulkVocabNewCatInput = document.getElementById('bulkVocabNewCatInput');
@@ -231,6 +249,7 @@ const rulesPoolGroup = document.getElementById('rulesPoolGroup');
 const vocabPoolGroup = document.getElementById('vocabPoolGroup');
 const poolSelect = document.getElementById('poolSelect');
 const ruleSelect = document.getElementById('ruleSelect');
+const vocabPoolPosBar = document.getElementById('vocabPoolPosBar');
 const vocabTopicGrid = document.getElementById('vocabTopicGrid');
 const vocabSelectAllBtn = document.getElementById('vocabSelectAllBtn');
 const vocabClearAllBtn = document.getElementById('vocabClearAllBtn');
@@ -274,6 +293,9 @@ const statusTag = document.getElementById('statusTag');
 const resultChar = document.getElementById('resultChar');
 const resultRom = document.getElementById('resultRom');
 const ruleExplainBox = document.getElementById('ruleExplainBox');
+const vocabPosFeedbackBadge = document.getElementById('vocabPosFeedbackBadge');
+const vocabPosFeedbackSub = document.getElementById('vocabPosFeedbackSub');
+const vocabConjFeedbackNote = document.getElementById('vocabConjFeedbackNote');
 const ruleBadge = document.getElementById('ruleBadge');
 const ruleNote = document.getElementById('ruleNote');
 const userWrongNote = document.getElementById('userWrongNote');
@@ -353,7 +375,154 @@ function getPosLabel(pos) {
   if (pos === 'a') return dict.posA;
   if (pos === 'va') return dict.posVA;
   if (pos === 'n') return dict.posN;
+  if (pos === 'adv') return dict.posAdv;
+  if (pos === 'conj') return dict.posConj;
+  if (pos === 'interrog') return dict.posInterrog;
+  if (pos === 'pron') return dict.posPron;
+  if (pos === 'other') return dict.posOther;
   return dict.posV;
+}
+
+const POS_STRIPE_CLASSES = ['pos-stripe-v', 'pos-stripe-n', 'pos-stripe-a', 'pos-stripe-va', 'pos-stripe-other'];
+
+function clearPosStripes(el) {
+  if (!el) return;
+  POS_STRIPE_CLASSES.forEach(cls => el.classList.remove(cls));
+}
+
+let _conjLookupCache = null;
+function getConjugationEntry(word) {
+  if (!word || typeof CONJUGATION_DATA === 'undefined' || !Array.isArray(CONJUGATION_DATA)) return null;
+  if (!_conjLookupCache || _conjLookupCache._len !== CONJUGATION_DATA.length) {
+    const map = {};
+    CONJUGATION_DATA.forEach(it => {
+      if (it && it.base) map[it.base] = it;
+    });
+    _conjLookupCache = { map, _len: CONJUGATION_DATA.length };
+  }
+  return _conjLookupCache.map[word] || null;
+}
+
+function normalizePosInput(raw) {
+  const s = String(raw || '').trim().toLowerCase().replace(/\s+/g, '');
+  if (!s || s === 'auto' || s === '自動') return { pos: '', posSub: '' };
+  if (['v', 'verb', '動詞', '動', '동사', '동'].includes(s)) return { pos: 'v', posSub: '' };
+  if (['n', 'noun', '名詞', '名', '명사', '명'].includes(s)) return { pos: 'n', posSub: '' };
+  if (['counter', 'n-counter', 'n/counter', 'ncounter', '量', '量詞', '單位', '單位詞', '단위', '단위명사'].includes(s)) return { pos: 'n', posSub: 'counter' };
+  if (['a', 'adj', 'adjective', '形容詞', '形', '형용사', '형'].includes(s)) return { pos: 'a', posSub: '' };
+  if (['va', 'v/a', 'v+a', '動/形', '動／形', '動形', '共用', '동형', '동·형'].includes(s)) return { pos: 'va', posSub: '' };
+  if (['adv', 'adverb', '副', '副詞', '부사', '부'].includes(s)) return { pos: 'adv', posSub: '' };
+  if (['conj', 'conjunction', '連', '連接詞', '접속사', '접'].includes(s)) return { pos: 'conj', posSub: '' };
+  if (['interrog', 'interrogative', 'q', '疑', '疑問', '疑問詞', '의문사', '의'].includes(s)) return { pos: 'interrog', posSub: '' };
+  if (['pron', 'pronoun', '代', '代名詞', '대명사', '대'].includes(s)) return { pos: 'pron', posSub: '' };
+  return { pos: 'other', posSub: '' };
+}
+
+function getVocabPosMeta(item) {
+  const dict = t();
+  const conj = item ? getConjugationEntry(item.word) : null;
+  const pos = (item && item.pos) ? item.pos : (conj ? conj.pos : 'other');
+  const posUsage = (item && item.posUsage) ? item.posUsage : '';
+  const posSub = (item && item.posSub) ? item.posSub : '';
+
+  let badgeCls = 'pos-other';
+  let stripeCls = 'pos-stripe-other';
+  let qBadgeCls = 'vocab-pos-other';
+  let shortLabel = dict.posShortOther;
+  let fullLabel = dict.posOther;
+
+  if (pos === 'v') {
+    badgeCls = 'pos-v'; stripeCls = 'pos-stripe-v'; qBadgeCls = 'vocab-pos-v';
+    shortLabel = dict.posShortV; fullLabel = dict.posV;
+  } else if (pos === 'n') {
+    badgeCls = 'pos-n'; stripeCls = 'pos-stripe-n'; qBadgeCls = 'vocab-pos-n';
+    shortLabel = dict.posShortN; fullLabel = dict.posN;
+  } else if (pos === 'a') {
+    badgeCls = 'pos-a'; stripeCls = 'pos-stripe-a'; qBadgeCls = 'vocab-pos-a';
+    shortLabel = dict.posShortA; fullLabel = dict.posA;
+  } else if (pos === 'va') {
+    badgeCls = 'pos-va'; stripeCls = 'pos-stripe-va'; qBadgeCls = 'vocab-pos-va';
+    shortLabel = dict.posShortVA; fullLabel = dict.posVA;
+  } else if (pos === 'adv') {
+    badgeCls = 'pos-adv'; stripeCls = 'pos-stripe-other'; qBadgeCls = 'vocab-pos-other';
+    shortLabel = dict.posShortAdv; fullLabel = dict.posAdv;
+  } else if (pos === 'conj') {
+    badgeCls = 'pos-conj'; stripeCls = 'pos-stripe-other'; qBadgeCls = 'vocab-pos-other';
+    shortLabel = dict.posShortConj; fullLabel = dict.posConj;
+  } else if (pos === 'interrog') {
+    badgeCls = 'pos-interrog'; stripeCls = 'pos-stripe-other'; qBadgeCls = 'vocab-pos-other';
+    shortLabel = dict.posShortInterrog; fullLabel = dict.posInterrog;
+  } else if (pos === 'pron') {
+    badgeCls = 'pos-pron'; stripeCls = 'pos-stripe-other'; qBadgeCls = 'vocab-pos-other';
+    shortLabel = dict.posShortPron; fullLabel = dict.posPron;
+  }
+
+  let subTag = '';
+  let subCls = '';
+  if (pos === 'va' && posUsage === 'v') {
+    subTag = dict.posUsageV; subCls = 'usage-v';
+  } else if (pos === 'va' && posUsage === 'a') {
+    subTag = dict.posUsageA; subCls = 'usage-a';
+  } else if (pos === 'n' && posSub === 'counter') {
+    subTag = dict.posCounterShort; subCls = 'counter';
+  }
+
+  const showConj = conj && (pos === 'v' || pos === 'a' || pos === 'va');
+  return { pos, posUsage, posSub, badgeCls, stripeCls, qBadgeCls, shortLabel, fullLabel, subTag, subCls, conj: showConj ? conj : null };
+}
+
+function renderVocabPosBadgeHtml(item) {
+  const m = getVocabPosMeta(item);
+  const sub = m.subTag ? `<span class="pos-sub-tag ${m.subCls}">${escapeHtml(m.subTag)}</span>` : '';
+  return `<span class="pos-badge ${m.badgeCls}" title="${escapeHtml(m.fullLabel)}">${escapeHtml(m.shortLabel)}</span>${sub}`;
+}
+
+function matchesVocabPosFilter(item, filter) {
+  if (!filter || filter === 'all') return true;
+  const m = getVocabPosMeta(item);
+  if (filter === 'v') return m.pos === 'v' || (m.pos === 'va' && (!m.posUsage || m.posUsage === 'v'));
+  if (filter === 'a') return m.pos === 'a' || (m.pos === 'va' && (!m.posUsage || m.posUsage === 'a'));
+  if (filter === 'n') return m.pos === 'n';
+  if (filter === 'other') return ['adv', 'conj', 'interrog', 'pron', 'other'].includes(m.pos);
+  return true;
+}
+
+function renderPosFilterButtons(container, activeVal, wordsList, onSelect) {
+  if (!container) return;
+  const dict = t();
+  const defs = [
+    { key: 'all', label: dict.vocabPosAll },
+    { key: 'v', label: dict.vocabPosV },
+    { key: 'n', label: dict.vocabPosN },
+    { key: 'a', label: dict.vocabPosA },
+    { key: 'other', label: dict.vocabPosOther },
+  ];
+  container.innerHTML = defs.map(d => {
+    const cnt = wordsList.filter(w => matchesVocabPosFilter(w, d.key)).length;
+    return `<button type="button" class="pos-filter-chip${activeVal === d.key ? ' active' : ''}" data-pos-filter="${d.key}">${escapeHtml(d.label)} (${cnt})</button>`;
+  }).join('');
+  container.querySelectorAll('.pos-filter-chip').forEach(btn => {
+    btn.addEventListener('click', () => onSelect(btn.dataset.posFilter));
+  });
+}
+
+function populateAddVocabPosSelect() {
+  if (!addVocabPosSelect) return;
+  const dict = t();
+  const prev = addVocabPosSelect.value || 'auto';
+  addVocabPosSelect.innerHTML = `
+    <option value="auto">${escapeHtml(dict.addPosAuto)}</option>
+    <option value="v">${escapeHtml(dict.addPosV)}</option>
+    <option value="n">${escapeHtml(dict.addPosN)}</option>
+    <option value="n:counter">${escapeHtml(dict.addPosNCounter)}</option>
+    <option value="a">${escapeHtml(dict.addPosA)}</option>
+    <option value="va">${escapeHtml(dict.addPosVA)}</option>
+    <option value="adv">${escapeHtml(dict.addPosAdv)}</option>
+    <option value="conj">${escapeHtml(dict.addPosConj)}</option>
+    <option value="interrog">${escapeHtml(dict.addPosInterrog)}</option>
+    <option value="pron">${escapeHtml(dict.addPosPron)}</option>
+  `;
+  addVocabPosSelect.value = prev;
 }
 
 function getConjBadgeInfo(targetForm, pos) {
@@ -600,38 +769,81 @@ function renderVocabGuide() {
   const allCats = getAllVocabCategories();
   const allWords = getAllVocabQuestions();
 
-  vocabGuideBox.innerHTML = allCats.map(cat => {
-    const items = allWords.filter(v => v.cat === cat.id);
+  renderPosFilterButtons(vocabGuidePosBar, vocabGuidePos, allWords, (newPos) => {
+    vocabGuidePos = newPos;
+    vocabRevealedKeys.clear();
+    renderVocabGuide();
+  });
+
+  vocabMaskZhBtn.textContent = dict.vocabMaskZh;
+  vocabMaskKoBtn.textContent = dict.vocabMaskKo;
+  vocabMaskZhBtn.classList.toggle('active', vocabMaskMode === 'zh');
+  vocabMaskKoBtn.classList.toggle('active', vocabMaskMode === 'ko');
+  vocabPosLegend.textContent = dict.vocabPosLegend;
+
+  const filteredAll = allWords.filter(v => matchesVocabPosFilter(v, vocabGuidePos));
+  vocabGuideCount.textContent = dict.vocabGuideCount(filteredAll.length, allWords.length);
+
+  vocabGuideList.innerHTML = allCats.map(cat => {
+    const catAll = allWords.filter(v => v.cat === cat.id);
+    const items = catAll.filter(v => matchesVocabPosFilter(v, vocabGuidePos));
     if (items.length === 0) return '';
     const catTitle = stripTrailingCount(cat[currentLang] || cat.zh || cat.id);
+    const countLabel = vocabGuidePos === 'all' ? `(${items.length})` : `(${items.length} / ${catAll.length})`;
     return `
       <div class="guide-item">
-        <h3>${escapeHtml(catTitle)} (${items.length})</h3>
+        <h3>${escapeHtml(catTitle)} ${escapeHtml(countLabel)}</h3>
         <div class="vocab-list-grid">
-          ${items.map(v => `
-            <div class="vocab-row">
-              <div class="vocab-row-left">
-                <span class="vocab-ko">${escapeHtml(v.word)}</span>
-                <span class="vocab-rom">${escapeHtml(v.rom || '')}</span>
-                <span class="vocab-mean">${escapeHtml(v.meaning[currentLang] || v.meaning.zh || '')}</span>
-                ${v.isCustom ? `<span class="custom-badge">${escapeHtml(dict.customBadge)}</span>` : ''}
+          ${items.map((v, idx) => {
+            const m = getVocabPosMeta(v);
+            const rowKey = v._uid || `${v.cat}||${v.word}||${idx}`;
+            const isRev = vocabRevealedKeys.has(rowKey);
+            const maskKo = vocabMaskMode === 'ko';
+            const maskZh = vocabMaskMode === 'zh';
+            const koClasses = maskKo ? `vocab-masked${isRev ? ' revealed' : ''}` : '';
+            const zhClasses = maskZh ? `vocab-masked${isRev ? ' revealed' : ''}` : '';
+            const conjText = m.conj
+              ? dict.vocabConjHintGuide(m.conj.polite, m.conj.politePast)
+              : '';
+            return `
+              <div class="vocab-row ${m.stripeCls}">
+                <div class="vocab-row-main">
+                  <div class="vocab-row-left">
+                    ${renderVocabPosBadgeHtml(v)}
+                    <span class="vocab-ko ${koClasses}" ${maskKo ? `data-mask-key="${escapeHtml(rowKey)}" data-mask-label="${escapeHtml(dict.vocabTapReveal)}"` : ''}>${escapeHtml(v.word)}</span>
+                    ${!maskKo ? `<span class="vocab-rom">${escapeHtml(v.rom || '')}</span>` : (isRev ? `<span class="vocab-rom">${escapeHtml(v.rom || '')}</span>` : '')}
+                    <span class="vocab-mean ${zhClasses}" ${maskZh ? `data-mask-key="${escapeHtml(rowKey)}" data-mask-label="${escapeHtml(dict.vocabTapReveal)}"` : ''}>${escapeHtml(v.meaning[currentLang] || v.meaning.zh || '')}</span>
+                    ${v.isCustom ? `<span class="custom-badge">${escapeHtml(dict.customBadge)}</span>` : ''}
+                  </div>
+                  ${conjText && (!maskKo || isRev) ? `<div class="vocab-conj-hint">${escapeHtml(conjText)}</div>` : ''}
+                </div>
+                <div class="vocab-row-actions">
+                  <button type="button" class="mini-speak" data-speak="${escapeHtml(v.word)}">${escapeHtml(dict.miniSpeak)}</button>
+                  ${v.isCustom ? `<button type="button" class="mini-del" data-del-id="${escapeHtml(v._uid)}" aria-label="Delete">✕</button>` : ''}
+                </div>
               </div>
-              <div class="vocab-row-actions">
-                <button type="button" class="mini-speak" data-speak="${escapeHtml(v.word)}">${escapeHtml(dict.miniSpeak)}</button>
-                ${v.isCustom ? `<button type="button" class="mini-del" data-del-id="${escapeHtml(v._uid)}" aria-label="Delete">✕</button>` : ''}
-              </div>
-            </div>
-          `).join('')}
+            `;
+          }).join('')}
         </div>
       </div>
     `;
   }).join('');
 
-  vocabGuideBox.querySelectorAll('.mini-speak').forEach(btn => {
+  vocabGuideList.querySelectorAll('.vocab-masked').forEach(span => {
+    span.addEventListener('click', () => {
+      const k = span.dataset.maskKey;
+      if (!k) return;
+      if (vocabRevealedKeys.has(k)) vocabRevealedKeys.delete(k);
+      else vocabRevealedKeys.add(k);
+      renderVocabGuide();
+    });
+  });
+
+  vocabGuideList.querySelectorAll('.mini-speak').forEach(btn => {
     btn.addEventListener('click', () => speakKorean(btn.dataset.speak));
   });
 
-  vocabGuideBox.querySelectorAll('.mini-del').forEach(btn => {
+  vocabGuideList.querySelectorAll('.mini-del').forEach(btn => {
     btn.addEventListener('click', () => deleteCustomWord(btn.dataset.delId));
   });
 }
@@ -647,9 +859,9 @@ function populateRuleSelect() {
 function updateVocabSelectedSummary() {
   const dict = t();
   const allWords = getAllVocabQuestions();
-  const selectedWordCount = allWords.filter(v => selectedVocabCats.has(v.cat)).length;
+  const selectedWordCount = allWords.filter(v => selectedVocabCats.has(v.cat) && matchesVocabPosFilter(v, vocabPoolPos)).length;
   vocabSelectedSummary.textContent = dict.vocabSelectedSummary(selectedVocabCats.size, selectedWordCount);
-  if (selectedVocabCats.size > 0) {
+  if (selectedVocabCats.size > 0 && selectedWordCount > 0) {
     vocabSelectWarning.style.display = 'none';
   }
 }
@@ -664,8 +876,16 @@ function populateVocabSelect() {
     if (!validIds.has(id)) selectedVocabCats.delete(id);
   }
 
+  renderPosFilterButtons(vocabPoolPosBar, vocabPoolPos, allWords.filter(v => selectedVocabCats.has(v.cat)), (newPos) => {
+    vocabPoolPos = newPos;
+    try { localStorage.setItem(STORAGE_VOCAB_POS_KEY, newPos); } catch (e) {}
+    populateVocabSelect();
+  });
+
   vocabTopicGrid.innerHTML = allCats.map(c => {
-    const count = allWords.filter(v => v.cat === c.id).length;
+    const catWords = allWords.filter(v => v.cat === c.id);
+    const matchedCount = catWords.filter(v => matchesVocabPosFilter(v, vocabPoolPos)).length;
+    const countText = vocabPoolPos === 'all' ? `${catWords.length}` : `${matchedCount} / ${catWords.length}`;
     const isSel = selectedVocabCats.has(c.id);
     const label = stripTrailingCount(c[currentLang] || c.zh || c.id);
     return `
@@ -673,7 +893,7 @@ function populateVocabSelect() {
         <span class="topic-check">✓</span>
         <span class="topic-text">
           <span class="topic-name">${escapeHtml(label)}${c.isCustom ? ` · ${escapeHtml(dict.customBadge)}` : ''}</span>
-          <span class="topic-count">${count}</span>
+          <span class="topic-count">${countText}</span>
         </span>
       </button>
     `;
@@ -692,7 +912,7 @@ function populateVocabSelect() {
         btn.setAttribute('aria-pressed', 'true');
       }
       saveSelectedVocabCats();
-      updateVocabSelectedSummary();
+      populateVocabSelect();
     });
   });
 
@@ -783,13 +1003,25 @@ function addSingleCustomWord() {
   }
 
   const rom = romInput || autoRomanize(word);
-  customVocab.push({
+  const rawPosSel = addVocabPosSelect ? addVocabPosSelect.value : 'auto';
+  const normPos = rawPosSel === 'n:counter'
+    ? { pos: 'n', posSub: 'counter' }
+    : normalizePosInput(rawPosSel);
+  const conjMatch = (!normPos.pos) ? getConjugationEntry(word) : null;
+  const newItem = {
     _uid: makeUniqueCustomId(),
     cat: catId,
     word,
     rom,
     meaning: { zh, en, ko: `${word} (${zh})` }
-  });
+  };
+  if (normPos.pos) {
+    newItem.pos = normPos.pos;
+    if (normPos.posSub) newItem.posSub = normPos.posSub;
+  } else if (conjMatch && conjMatch.pos) {
+    newItem.pos = conjMatch.pos;
+  }
+  customVocab.push(newItem);
 
   selectedVocabCats.add(catId);
   saveCustomData();
@@ -800,6 +1032,7 @@ function addSingleCustomWord() {
   addVocabRomInput.value = '';
   addVocabEnInput.value = '';
   addVocabNewCatInput.value = '';
+  if (addVocabPosSelect) addVocabPosSelect.value = 'auto';
   addVocabCatSelect.value = catId;
 
   refreshVocabUI();
@@ -861,14 +1094,24 @@ function importWordObjects(entries, defaultCatId) {
     const en = String(item.en || '').trim() || zh;
     const ko = String(item.ko || '').trim() || `${word} (${zh})`;
     const rom = String(item.rom || '').trim() || autoRomanize(word);
-
-    customVocab.push({
+    const normPos = normalizePosInput(item.pos);
+    const conjMatch = (!normPos.pos) ? getConjugationEntry(word) : null;
+    const rec = {
       _uid: makeUniqueCustomId(),
       cat: catId,
       word,
       rom,
       meaning: { zh, en, ko }
-    });
+    };
+    if (normPos.pos) {
+      rec.pos = normPos.pos;
+      if (normPos.posSub || item.posSub) rec.posSub = normPos.posSub || item.posSub;
+      if (item.posUsage) rec.posUsage = item.posUsage;
+    } else if (conjMatch && conjMatch.pos) {
+      rec.pos = conjMatch.pos;
+    }
+
+    customVocab.push(rec);
     selectedVocabCats.add(catId);
     added++;
   });
@@ -910,7 +1153,8 @@ function parseDelimitedText(text) {
       zh: cols[1],
       cat: cols[2] || '',
       rom: cols[3] || '',
-      en: cols[4] || ''
+      en: cols[4] || '',
+      pos: cols[5] || ''
     });
   });
   return parsed;
@@ -971,7 +1215,10 @@ function parseJsonVocab(raw) {
     en: (it.meaning && it.meaning.en) || it.en || '',
     ko: (it.meaning && it.meaning.ko) || '',
     cat: it.cat || it.category || '',
-    rom: it.rom || it.romanization || ''
+    rom: it.rom || it.romanization || '',
+    pos: it.pos || '',
+    posSub: it.posSub || '',
+    posUsage: it.posUsage || ''
   }));
 }
 
@@ -1022,8 +1269,13 @@ function exportMergedVocabJs() {
         en: (v.meaning && v.meaning.en) || (v.meaning && v.meaning.zh) || '',
         ko: (v.meaning && v.meaning.ko) || `${v.word} (${(v.meaning && v.meaning.zh) || ''})`
       };
+      const extraFields = [];
+      if (v.pos) extraFields.push(`pos: ${JSON.stringify(v.pos)}`);
+      if (v.posUsage) extraFields.push(`posUsage: ${JSON.stringify(v.posUsage)}`);
+      if (v.posSub) extraFields.push(`posSub: ${JSON.stringify(v.posSub)}`);
+      const extraStr = extraFields.length > 0 ? ', ' + extraFields.join(', ') : '';
       lines.push(
-        `  { cat: ${JSON.stringify(v.cat)}, word: ${JSON.stringify(v.word)}, rom: ${JSON.stringify(v.rom || autoRomanize(v.word))}, meaning: ${JSON.stringify(m)} },`
+        `  { cat: ${JSON.stringify(v.cat)}, word: ${JSON.stringify(v.word)}, rom: ${JSON.stringify(v.rom || autoRomanize(v.word))}${extraStr}, meaning: ${JSON.stringify(m)} },`
       );
     });
   });
@@ -1045,14 +1297,16 @@ function exportCustomWordsCsv() {
     if (/[",\n\r]/.test(val)) return '"' + val.replace(/"/g, '""') + '"';
     return val;
   };
-  const rows = ['word,zh,category,romanization,en'];
+  const rows = ['word,zh,category,romanization,en,pos'];
   customVocab.forEach(v => {
+    const posOut = v.posSub === 'counter' ? 'counter' : (v.pos || '');
     rows.push([
       csvEsc(v.word),
       csvEsc(v.meaning.zh),
       csvEsc(v.cat),
       csvEsc(v.rom),
-      csvEsc(v.meaning.en)
+      csvEsc(v.meaning.en),
+      csvEsc(posOut)
     ].join(','));
   });
   downloadBlobFile('custom-vocab.csv', '\uFEFF' + rows.join('\n'), 'text/csv;charset=utf-8');
@@ -1264,6 +1518,9 @@ function applyLanguage(lang) {
   document.getElementById('tAddRomLabel').textContent = dict.addRomLabel;
   addVocabRomInput.placeholder = dict.addRomPlaceholder;
   document.getElementById('tAddEnLabel').textContent = dict.addEnLabel;
+  document.getElementById('tAddPosLabel').textContent = dict.addPosLabel;
+  document.getElementById('tVocabPoolPosLabel').textContent = dict.vocabPoolPosLabel;
+  populateAddVocabPosSelect();
   addVocabEnInput.placeholder = dict.addEnPlaceholder;
   addVocabSubmitBtn.textContent = dict.addVocabBtn;
   document.getElementById('tBulkCatLabel').textContent = dict.bulkCatLabel;
@@ -1347,9 +1604,31 @@ function applyLanguage(lang) {
           : q.note[currentLang];
       }
     } else if (q.kind === 'vocab') {
+      const m = getVocabPosMeta(q);
       if (quizMode === 'typing') qWord.textContent = q.meaning[currentLang];
+      if (quizMode === 'typing' || quizMode === 'self') {
+        qFormBadge.textContent = `${m.shortLabel} · ${m.fullLabel}${m.subTag ? ` · ${m.subTag}` : ''}`;
+        qFormBadge.className = `q-form-badge ${m.qBadgeCls}`;
+        qFormBadge.style.display = 'inline-block';
+      }
+      vocabPosFeedbackBadge.textContent = m.shortLabel;
+      vocabPosFeedbackBadge.className = `pos-badge ${m.badgeCls}`;
+      vocabPosFeedbackBadge.style.display = 'inline-block';
+      if (m.subTag) {
+        vocabPosFeedbackSub.textContent = m.subTag;
+        vocabPosFeedbackSub.className = `pos-sub-tag ${m.subCls}`;
+        vocabPosFeedbackSub.style.display = 'inline-block';
+      } else {
+        vocabPosFeedbackSub.style.display = 'none';
+      }
       ruleBadge.textContent = getVocabCatLabel(q.cat);
       ruleNote.textContent = q.meaning[currentLang];
+      if (m.conj) {
+        vocabConjFeedbackNote.textContent = dict.vocabConjHintQuiz(m.conj.polite, m.conj.formal, m.conj.politePast);
+        vocabConjFeedbackNote.style.display = 'block';
+      } else {
+        vocabConjFeedbackNote.style.display = 'none';
+      }
     }
 
     updateFeedbackSpeakButtons(q);
@@ -1459,9 +1738,9 @@ function startQuiz(customList = null) {
         vocabTopicGrid.scrollIntoView({ behavior: 'smooth', block: 'center' });
         return;
       }
-      const pool = getAllVocabQuestions().filter(item => selectedVocabCats.has(item.cat));
+      const pool = getAllVocabQuestions().filter(item => selectedVocabCats.has(item.cat) && matchesVocabPosFilter(item, vocabPoolPos));
       if (pool.length === 0) {
-        vocabSelectWarning.textContent = t().msgEmptyVocabCat;
+        vocabSelectWarning.textContent = vocabPoolPos === 'all' ? t().msgEmptyVocabCat : t().msgEmptyVocabPos;
         vocabSelectWarning.style.display = 'block';
         return;
       }
@@ -1491,6 +1770,9 @@ function renderQuestion() {
   hangulQuestionView.style.display = 'none';
   hangulListenView.style.display = 'none';
   ruleQuestionView.style.display = 'none';
+  const qBoxEl = quizScreen.querySelector('.question-box');
+  clearPosStripes(qBoxEl);
+  clearPosStripes(feedbackBox);
 
   if (q.kind === 'hangul') {
     if (quizMode === 'type_ko') {
@@ -1531,18 +1813,28 @@ function renderQuestion() {
       qMeaning.textContent = q.meaning[currentLang];
     }
   } else if (q.kind === 'vocab') {
+    const m = getVocabPosMeta(q);
     if (quizMode === 'type_ko') {
+      // 純聽音打韓文：作答後才顯示詞性徽章與色條，避免提前爆雷
+      qFormBadge.style.display = 'none';
+      qBaseSpeakBtn.style.display = 'none';
       hangulListenView.style.display = 'block';
       qRomDisplay.style.display = 'none';
       if (autoSpeakCheck.checked) speakKorean(q.word);
     } else if (quizMode === 'typing') {
-      qFormBadge.style.display = 'none';
+      qFormBadge.textContent = `${m.shortLabel} · ${m.fullLabel}${m.subTag ? ` · ${m.subTag}` : ''}`;
+      qFormBadge.className = `q-form-badge ${m.qBadgeCls}`;
+      qFormBadge.style.display = 'inline-block';
+      if (qBoxEl) qBoxEl.classList.add(m.stripeCls);
       qBaseSpeakBtn.style.display = 'none';
       ruleQuestionView.style.display = 'block';
       qWord.textContent = q.meaning[currentLang];
       qMeaning.textContent = getVocabCatLabel(q.cat);
     } else {
-      qFormBadge.style.display = 'none';
+      qFormBadge.textContent = `${m.shortLabel} · ${m.fullLabel}${m.subTag ? ` · ${m.subTag}` : ''}`;
+      qFormBadge.className = `q-form-badge ${m.qBadgeCls}`;
+      qFormBadge.style.display = 'inline-block';
+      if (qBoxEl) qBoxEl.classList.add(m.stripeCls);
       qBaseSpeakBtn.style.display = 'none';
       ruleQuestionView.style.display = 'block';
       qWord.textContent = q.word;
@@ -1572,6 +1864,10 @@ function renderQuestion() {
 
 function populateAnswerBox(q) {
   updateFeedbackSpeakButtons(q);
+  clearPosStripes(feedbackBox);
+  vocabPosFeedbackBadge.style.display = 'none';
+  vocabPosFeedbackSub.style.display = 'none';
+  vocabConjFeedbackNote.style.display = 'none';
   if (q.kind === 'hangul') {
     resultChar.textContent = q.combined;
     resultRom.textContent = (quizMode === 'type_ko' || quizMode === 'listen_ko')
@@ -1595,10 +1891,26 @@ function populateAnswerBox(q) {
     ruleBadge.textContent = getRuleLabel(q.rule);
     ruleExplainBox.style.display = 'block';
   } else if (q.kind === 'vocab') {
+    const dict = t();
+    const m = getVocabPosMeta(q);
+    feedbackBox.classList.add(m.stripeCls);
+    vocabPosFeedbackBadge.textContent = `${m.shortLabel}`;
+    vocabPosFeedbackBadge.className = `pos-badge ${m.badgeCls}`;
+    vocabPosFeedbackBadge.title = m.fullLabel;
+    vocabPosFeedbackBadge.style.display = 'inline-block';
+    if (m.subTag) {
+      vocabPosFeedbackSub.textContent = m.subTag;
+      vocabPosFeedbackSub.className = `pos-sub-tag ${m.subCls}`;
+      vocabPosFeedbackSub.style.display = 'inline-block';
+    }
     resultChar.textContent = q.word;
     resultRom.textContent = q.rom;
     ruleBadge.textContent = getVocabCatLabel(q.cat);
     ruleNote.textContent = q.meaning[currentLang];
+    if (m.conj) {
+      vocabConjFeedbackNote.textContent = dict.vocabConjHintQuiz(m.conj.polite, m.conj.formal, m.conj.politePast);
+      vocabConjFeedbackNote.style.display = 'block';
+    }
     ruleExplainBox.style.display = 'block';
   }
 }
@@ -1652,7 +1964,8 @@ function checkTypingAnswer(skipped = false) {
   if (isCorrect) {
     correctCount++;
     lastFeedbackState = { type: 'correct', userAns: rawInput };
-    feedbackBox.className = 'feedback show correct';
+    const _st = q.kind === 'vocab' ? getVocabPosMeta(q).stripeCls : '';
+    feedbackBox.className = 'feedback show correct' + (_st ? ' ' + _st : '');
     statusTag.textContent = dict.statusCorrect;
   } else {
     wrongRecords.push({
@@ -1661,7 +1974,8 @@ function checkTypingAnswer(skipped = false) {
       userAnswerRaw: rawInput
     });
     lastFeedbackState = { type: skipped ? 'skipped' : 'wrong', userAns: rawInput };
-    feedbackBox.className = 'feedback show wrong';
+    const _st = q.kind === 'vocab' ? getVocabPosMeta(q).stripeCls : '';
+    feedbackBox.className = 'feedback show wrong' + (_st ? ' ' + _st : '');
     statusTag.textContent = skipped ? dict.statusSkipped : dict.statusWrong;
     userWrongNote.textContent = dict.yourAnswer(skipped || !rawInput ? dict.noAnswer : rawInput);
     userWrongNote.style.display = 'block';
@@ -1681,7 +1995,8 @@ function revealSelfAnswer() {
   selfRevealArea.style.display = 'none';
   populateAnswerBox(q);
   statusTag.textContent = dict.statusSelf;
-  feedbackBox.className = 'feedback show neutral';
+  const _st = q.kind === 'vocab' ? getVocabPosMeta(q).stripeCls : '';
+  feedbackBox.className = 'feedback show neutral' + (_st ? ' ' + _st : '');
   selfGradeBtns.style.display = 'grid';
 
   if (autoSpeakCheck.checked) speakKorean(getSpeakText(q));
@@ -1830,13 +2145,18 @@ function renderResultContent() {
       if (item.userAnswerType === 'noAnswer') ansLabel = dict.noAnswer;
       else if (item.userAnswerType === 'selfWrong') ansLabel = dict.selfWrong;
 
+      const m = getVocabPosMeta(item);
+      const conjLine = m.conj
+        ? `<div class="vocab-conj-hint">${escapeHtml(dict.vocabConjHintGuide(m.conj.polite, m.conj.politePast))}</div>`
+        : '';
       const row = document.createElement('div');
-      row.className = 'wrong-item';
+      row.className = `wrong-item ${m.stripeCls}`;
       row.innerHTML = `
         <div class="wrong-left">
           <div class="wrong-combined">${escapeHtml(item.word)}</div>
           <div class="wrong-detail">
-            <div><span class="ans">${escapeHtml(item.meaning[currentLang] || item.meaning.zh || '')}</span> (${escapeHtml(item.rom || '')})</div>
+            <div>${renderVocabPosBadgeHtml(item)} <span class="ans">${escapeHtml(item.meaning[currentLang] || item.meaning.zh || '')}</span> (${escapeHtml(item.rom || '')})</div>
+            ${conjLine}
             <div class="rule-mini">${escapeHtml(getVocabCatLabel(item.cat))}</div>
             <div class="yours">${escapeHtml(dict.yourAnswer(ansLabel))}</div>
           </div>
@@ -1908,6 +2228,18 @@ conjGuidePosSelect.addEventListener('change', renderConjugationGuide);
 vocabGuideToggleBtn.addEventListener('click', () => {
   vocabGuideBox.classList.toggle('open');
   updateGuideToggleText();
+});
+
+vocabMaskZhBtn.addEventListener('click', () => {
+  vocabMaskMode = (vocabMaskMode === 'zh') ? 'none' : 'zh';
+  vocabRevealedKeys.clear();
+  renderVocabGuide();
+});
+
+vocabMaskKoBtn.addEventListener('click', () => {
+  vocabMaskMode = (vocabMaskMode === 'ko') ? 'none' : 'ko';
+  vocabRevealedKeys.clear();
+  renderVocabGuide();
 });
 
 vocabImportToggleBtn.addEventListener('click', () => {
