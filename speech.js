@@ -1,8 +1,19 @@
 // =====================================================
-// 韓語發音引擎（v9：手機／平板維持純淨同步版；電腦版自動挑選最佳韓語語音與語速）
+// 韓語發音引擎（v15.2：過濾機械／卡通音、手機與電腦共用智慧選聲、避免 Chromium cancel 競爭與 GC 截斷）
 // =====================================================
 const STORAGE_DESKTOP_VOICE_KEY = 'hangul_quiz_desktop_voice_v1';
 const STORAGE_DESKTOP_RATE_KEY = 'hangul_quiz_desktop_rate_v1';
+
+const ROBOTIC_NOVELTY_RE = /\b(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|fred|albert|junior|kathy|ralph|trinoids|zarvox|boing|bubbles|cellos|deranged|good news|bad news|bahh|bells|jester|organ|superstar|whisper|wobble|hysterical|pipe organ|princess|vicki|bruce|agnes|eloquence|novelty|espeak|festival|mbrola|pico)\b/i;
+const COMPACT_VOICE_RE = /\bcompact\b|[._-]compact[._-]/i;
+const NATURAL_VOICE_RE = /natural|neural|online/i;
+const PREMIUM_VOICE_RE = /premium/i;
+const ENHANCED_OR_SIRI_RE = /enhanced|siri/i;
+const GOOGLE_VOICE_RE = /google/i;
+const KNOWN_KO_VOICE_RE = /sunhi|injoon|hyunsu|bongjin|gookmin|jimin|seohyeon|soonbok|yu-jin|yujin|sora|jiyoung|hyunsik|minji|yuna/i;
+
+let _pendingSpeakTimer = null;
+let _lastUtterRef = null;
 
 function isMobileSpeechDevice() {
   const ua = navigator.userAgent || '';
@@ -11,8 +22,24 @@ function isMobileSpeechDevice() {
   return isAppleMobile || /Android/i.test(ua);
 }
 
+function isChromiumDesktop() {
+  if (isMobileSpeechDevice()) return false;
+  const ua = navigator.userAgent || '';
+  return /Chrome|Chromium|Edg/i.test(ua);
+}
+
+function normalizeLangTag(lang) {
+  return String(lang || 'ko-KR').replace(/_/g, '-');
+}
+
 function isKoreanVoice(v) {
   return !!(v && typeof v.lang === 'string' && /^ko([-_]|$)/i.test(v.lang));
+}
+
+function isRoboticNoveltyVoice(v) {
+  if (!v) return false;
+  const label = `${v.name || ''} ${v.voiceURI || ''}`;
+  return ROBOTIC_NOVELTY_RE.test(label);
 }
 
 function getKoreanVoices() {
@@ -23,16 +50,33 @@ function getKoreanVoices() {
 }
 
 function scoreKoreanVoice(v) {
+  if (!v) return -999;
   const label = `${v.name || ''} ${v.voiceURI || ''}`.toLowerCase();
   let score = 0;
-  if (/natural|neural|online/i.test(label)) score += 60;
-  if (/premium|enhanced|siri/i.test(label)) score += 50;
-  if (/google/i.test(label)) score += 40;
-  if (/sunhi|injoon|yuna|sora|jiyoung|hyunsik/i.test(label)) score += 30;
-  if (/^ko[-_]kr$/i.test(v.lang || '')) score += 15;
-  if (/heami/i.test(label)) score += 10;
-  if (v.localService) score += 3;
+
+  if (ROBOTIC_NOVELTY_RE.test(label)) score -= 200;
+  if (NATURAL_VOICE_RE.test(label)) score += 100;
+  if (PREMIUM_VOICE_RE.test(label)) score += 90;
+  if (ENHANCED_OR_SIRI_RE.test(label)) score += 80;
+  if (GOOGLE_VOICE_RE.test(label)) score += 70;
+  if (KNOWN_KO_VOICE_RE.test(label)) score += 25;
+  if (COMPACT_VOICE_RE.test(label)) score -= 35;
+  if (/heami/i.test(label)) score -= 25;
+  if (/^ko[-_]kr$/i.test(v.lang || '')) score += 10;
+  if (v.localService) score += 2;
   return score;
+}
+
+function getKoreanVoiceTier(v) {
+  if (!v) return 'none';
+  const s = scoreKoreanVoice(v);
+  if (s >= 70) return 'natural';
+  if (s < -50) return 'robotic';
+  return 'basic';
+}
+
+function getSortedKoreanVoices() {
+  return getKoreanVoices().sort((a, b) => scoreKoreanVoice(b) - scoreKoreanVoice(a));
 }
 
 function getDesktopVoicePref() {
@@ -67,26 +111,46 @@ function setDesktopRatePref(val) {
 }
 
 function pickBestDesktopKoreanVoice() {
-  const koVoices = getKoreanVoices();
-  if (koVoices.length === 0) return null;
+  const sorted = getSortedKoreanVoices();
+  if (sorted.length === 0) return null;
 
   const pref = getDesktopVoicePref();
   if (pref && pref !== 'auto') {
-    const matched = koVoices.find(v => (v.voiceURI || v.name) === pref || v.name === pref);
+    const matched = sorted.find(v => (v.voiceURI || v.name) === pref || v.name === pref);
     if (matched) return matched;
   }
-  return [...koVoices].sort((a, b) => scoreKoreanVoice(b) - scoreKoreanVoice(a))[0];
+  return sorted[0];
+}
+
+function pickBestMobileKoreanVoice() {
+  const sorted = getSortedKoreanVoices();
+  if (sorted.length === 0) return null;
+  const nonNovelty = sorted.find(v => !isRoboticNoveltyVoice(v));
+  return nonNovelty || null;
+}
+
+function pickLocalFallbackVoice(excludeVoice) {
+  const sorted = getSortedKoreanVoices();
+  const candidates = sorted.filter(v =>
+    v !== excludeVoice &&
+    !isRoboticNoveltyVoice(v) &&
+    v.localService
+  );
+  return candidates[0] || null;
 }
 
 function getDesktopAudioState() {
   const mobile = isMobileSpeechDevice();
-  const koVoices = mobile ? [] : getKoreanVoices().sort((a, b) => scoreKoreanVoice(b) - scoreKoreanVoice(a));
+  const koVoices = mobile ? [] : getSortedKoreanVoices();
+  const activeVoice = mobile ? null : pickBestDesktopKoreanVoice();
   return {
     isMobile: mobile,
     hasSpeech: 'speechSynthesis' in window,
     voices: koVoices,
     selectedPref: getDesktopVoicePref(),
-    activeVoice: mobile ? null : pickBestDesktopKoreanVoice(),
+    activeVoice: activeVoice,
+    activeTier: mobile ? 'none' : getKoreanVoiceTier(activeVoice),
+    activeScore: activeVoice ? scoreKoreanVoice(activeVoice) : -999,
     rate: getDesktopRatePref()
   };
 }
@@ -102,37 +166,82 @@ function registerVoicesChangedCallback(cb) {
   } catch (e) {}
 }
 
-function speakKorean(text) {
-  if (!('speechSynthesis' in window) || !text) return;
-
-  // 手機與平板（iOS / iPadOS / Android）：保持純淨同步版，不指定 voice、不用 setTimeout
-  if (isMobileSpeechDevice()) {
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = 'ko-KR';
-    utter.rate = 0.85;
-    window.speechSynthesis.speak(utter);
-    return;
-  }
-
-  // 電腦網頁版：只在播放中或排隊中才 cancel，避免吞掉首音；明確指定最佳韓語 voice
-  const synth = window.speechSynthesis;
-  if (synth.paused) {
-    try { synth.resume(); } catch (e) {}
-  }
-  if (synth.speaking || synth.pending) {
-    synth.cancel();
-  }
-
+function createUtterance(text, voice, rate, allowFallback) {
   const utter = new SpeechSynthesisUtterance(text);
-  const voice = pickBestDesktopKoreanVoice();
   if (voice) {
     utter.voice = voice;
-    utter.lang = voice.lang || 'ko-KR';
+    utter.lang = normalizeLangTag(voice.lang);
   } else {
     utter.lang = 'ko-KR';
   }
-  utter.rate = getDesktopRatePref();
+  utter.rate = rate;
   utter.pitch = 1.0;
-  synth.speak(utter);
+
+  if (allowFallback && voice && !voice.localService) {
+    utter.onerror = (ev) => {
+      const errCode = ev && ev.error ? ev.error : '';
+      if (errCode === 'canceled' || errCode === 'interrupted') return;
+      const fallback = pickLocalFallbackVoice(voice);
+      if (!fallback) return;
+      const synth = window.speechSynthesis;
+      const retryRate = getKoreanVoiceTier(fallback) === 'natural' ? rate : Math.max(rate, 0.95);
+      const retryUtter = createUtterance(text, fallback, retryRate, false);
+      _lastUtterRef = retryUtter;
+      try {
+        synth.speak(retryUtter);
+      } catch (e) {}
+    };
+  }
+  return utter;
+}
+
+function speakKorean(text) {
+  const cleanText = String(text || '').trim();
+  if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined' || !cleanText) return;
+
+  const synth = window.speechSynthesis;
+  if (_pendingSpeakTimer) {
+    clearTimeout(_pendingSpeakTimer);
+    _pendingSpeakTimer = null;
+  }
+
+  // 手機與平板（iOS / iPadOS / Android）：保持 100% 同步（不使用 setTimeout），並主動排除 Eddy 等卡通／機械音
+  if (isMobileSpeechDevice()) {
+    if (synth.paused) {
+      try { synth.resume(); } catch (e) {}
+    }
+    if (synth.speaking || synth.pending) {
+      synth.cancel();
+    }
+    const mobileVoice = pickBestMobileKoreanVoice();
+    const mobileRate = (mobileVoice && getKoreanVoiceTier(mobileVoice) === 'natural') ? 0.9 : 0.95;
+    const utter = createUtterance(cleanText, mobileVoice, mobileRate, false);
+    _lastUtterRef = utter;
+    synth.speak(utter);
+    return;
+  }
+
+  // 電腦網頁版：只在播放中或排隊中才 cancel；Chromium 取消後留極短間隔避開競爭 bug；Safari 保持同步
+  if (synth.paused) {
+    try { synth.resume(); } catch (e) {}
+  }
+  let didCancel = false;
+  if (synth.speaking || synth.pending) {
+    synth.cancel();
+    didCancel = true;
+  }
+
+  const voice = pickBestDesktopKoreanVoice();
+  const rate = getDesktopRatePref();
+  const utter = createUtterance(cleanText, voice, rate, true);
+  _lastUtterRef = utter;
+
+  if (didCancel && isChromiumDesktop()) {
+    _pendingSpeakTimer = setTimeout(() => {
+      _pendingSpeakTimer = null;
+      try { synth.speak(utter); } catch (e) {}
+    }, 50);
+  } else {
+    synth.speak(utter);
+  }
 }

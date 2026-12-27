@@ -333,16 +333,29 @@ function renderDesktopAudioBar() {
     desktopVoiceWarn.textContent = dict.desktopVoiceWarnText;
     desktopVoiceWarn.style.display = 'block';
   } else {
+    const tierBadge = (v) => {
+      if (typeof getKoreanVoiceTier !== 'function') return '';
+      const tier = getKoreanVoiceTier(v);
+      if (tier === 'natural') return `⭐ ${dict.desktopVoiceTagNatural}`;
+      if (tier === 'robotic') return `⚠ ${dict.desktopVoiceTagRobotic}`;
+      return `· ${dict.desktopVoiceTagBasic}`;
+    };
     const autoLabel = state.activeVoice
       ? `${dict.desktopVoiceAuto} (${state.activeVoice.name})`
       : dict.desktopVoiceAuto;
     opts.push(`<option value="auto">${escapeHtml(autoLabel)}</option>`);
     state.voices.forEach(v => {
       const id = v.voiceURI || v.name;
-      const label = `${v.name} [${v.lang}]`;
+      const badge = tierBadge(v);
+      const label = badge ? `${v.name} [${v.lang}] — ${badge}` : `${v.name} [${v.lang}]`;
       opts.push(`<option value="${escapeHtml(id)}">${escapeHtml(label)}</option>`);
     });
-    desktopVoiceWarn.style.display = 'none';
+    if (state.activeVoice && state.activeTier !== 'natural' && typeof dict.desktopVoiceRoboticWarnText === 'function') {
+      desktopVoiceWarn.textContent = dict.desktopVoiceRoboticWarnText(state.activeVoice.name);
+      desktopVoiceWarn.style.display = 'block';
+    } else {
+      desktopVoiceWarn.style.display = 'none';
+    }
   }
 
   desktopVoiceSelect.innerHTML = opts.join('');
@@ -2174,6 +2187,7 @@ function renderResultContent() {
 
 // 事件綁定
 document.getElementById('testAudioBtn').addEventListener('click', () => {
+  renderDesktopAudioBar();
   speakKorean('안녕하세요');
 });
 
