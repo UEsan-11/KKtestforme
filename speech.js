@@ -1,8 +1,9 @@
 // =====================================================
-// 韓語發音引擎（v15.2：過濾機械／卡通音、手機與電腦共用智慧選聲、避免 Chromium cancel 競爭與 GC 截斷）
+// 韓語發音引擎（v15.5：全裝置開放 2 段語速切換 0.75x / 正常，過濾機械／卡通音，保留 Chromium 防截斷）
 // =====================================================
 const STORAGE_DESKTOP_VOICE_KEY = 'hangul_quiz_desktop_voice_v1';
 const STORAGE_DESKTOP_RATE_KEY = 'hangul_quiz_desktop_rate_v1';
+const STORAGE_SPEECH_RATE_KEY = 'hangul_quiz_speech_rate_v1';
 
 const ROBOTIC_NOVELTY_RE = /\b(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|fred|albert|junior|kathy|ralph|trinoids|zarvox|boing|bubbles|cellos|deranged|good news|bad news|bahh|bells|jester|organ|superstar|whisper|wobble|hysterical|pipe organ|princess|vicki|bruce|agnes|eloquence|novelty|espeak|festival|mbrola|pico)\b/i;
 const COMPACT_VOICE_RE = /\bcompact\b|[._-]compact[._-]/i;
@@ -30,6 +31,12 @@ function isChromiumDesktop() {
 
 function normalizeLangTag(lang) {
   return String(lang || 'ko-KR').replace(/_/g, '-');
+}
+
+function normalizeSpeechRate(val) {
+  const n = parseFloat(val);
+  if (!isNaN(n) && n <= 0.8) return 0.75;
+  return 1;
 }
 
 function isKoreanVoice(v) {
@@ -93,21 +100,32 @@ function setDesktopVoicePref(val) {
   } catch (e) {}
 }
 
-function getDesktopRatePref() {
+function getSpeechRatePref() {
   try {
-    const raw = parseFloat(localStorage.getItem(STORAGE_DESKTOP_RATE_KEY));
-    if (!isNaN(raw) && raw >= 0.5 && raw <= 1.5) return raw;
+    const saved = localStorage.getItem(STORAGE_SPEECH_RATE_KEY);
+    if (saved !== null && saved !== '') return normalizeSpeechRate(saved);
+    const legacy = localStorage.getItem(STORAGE_DESKTOP_RATE_KEY);
+    if (legacy !== null && legacy !== '') return normalizeSpeechRate(legacy);
   } catch (e) {}
-  return 0.9;
+  return 1;
+}
+
+function setSpeechRatePref(val) {
+  const rate = normalizeSpeechRate(val);
+  try {
+    localStorage.setItem(STORAGE_SPEECH_RATE_KEY, String(rate));
+    localStorage.setItem(STORAGE_DESKTOP_RATE_KEY, String(rate));
+  } catch (e) {}
+  return rate;
+}
+
+// 保留舊函式名稱以維持相容
+function getDesktopRatePref() {
+  return getSpeechRatePref();
 }
 
 function setDesktopRatePref(val) {
-  const n = parseFloat(val);
-  if (!isNaN(n) && n >= 0.5 && n <= 1.5) {
-    try {
-      localStorage.setItem(STORAGE_DESKTOP_RATE_KEY, String(n));
-    } catch (e) {}
-  }
+  return setSpeechRatePref(val);
 }
 
 function pickBestDesktopKoreanVoice() {
@@ -151,7 +169,7 @@ function getDesktopAudioState() {
     activeVoice: activeVoice,
     activeTier: mobile ? 'none' : getKoreanVoiceTier(activeVoice),
     activeScore: activeVoice ? scoreKoreanVoice(activeVoice) : -999,
-    rate: getDesktopRatePref()
+    rate: getSpeechRatePref()
   };
 }
 
@@ -184,8 +202,7 @@ function createUtterance(text, voice, rate, allowFallback) {
       const fallback = pickLocalFallbackVoice(voice);
       if (!fallback) return;
       const synth = window.speechSynthesis;
-      const retryRate = getKoreanVoiceTier(fallback) === 'natural' ? rate : Math.max(rate, 0.95);
-      const retryUtter = createUtterance(text, fallback, retryRate, false);
+      const retryUtter = createUtterance(text, fallback, rate, false);
       _lastUtterRef = retryUtter;
       try {
         synth.speak(retryUtter);
@@ -195,7 +212,7 @@ function createUtterance(text, voice, rate, allowFallback) {
   return utter;
 }
 
-function speakKorean(text) {
+function speakKorean(text, rateOverride) {
   const cleanText = String(text || '').trim();
   if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined' || !cleanText) return;
 
@@ -205,7 +222,11 @@ function speakKorean(text) {
     _pendingSpeakTimer = null;
   }
 
-  // 手機與平板（iOS / iPadOS / Android）：保持 100% 同步（不使用 setTimeout），並主動排除 Eddy 等卡通／機械音
+  const rate = (rateOverride !== undefined && rateOverride !== null)
+    ? normalizeSpeechRate(rateOverride)
+    : getSpeechRatePref();
+
+  // 手機與平板（iOS / iPadOS / Android）：保持 100% 同步（不使用 setTimeout），並套用使用者選擇的 0.75x / 正常 語速
   if (isMobileSpeechDevice()) {
     if (synth.paused) {
       try { synth.resume(); } catch (e) {}
@@ -214,8 +235,7 @@ function speakKorean(text) {
       synth.cancel();
     }
     const mobileVoice = pickBestMobileKoreanVoice();
-    const mobileRate = (mobileVoice && getKoreanVoiceTier(mobileVoice) === 'natural') ? 0.9 : 0.95;
-    const utter = createUtterance(cleanText, mobileVoice, mobileRate, false);
+    const utter = createUtterance(cleanText, mobileVoice, rate, false);
     _lastUtterRef = utter;
     synth.speak(utter);
     return;
@@ -232,7 +252,6 @@ function speakKorean(text) {
   }
 
   const voice = pickBestDesktopKoreanVoice();
-  const rate = getDesktopRatePref();
   const utter = createUtterance(cleanText, voice, rate, true);
   _lastUtterRef = utter;
 

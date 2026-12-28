@@ -2359,3 +2359,84 @@ select:focus, input:focus, textarea:focus { border-color: var(--blue); }
   font-size: 0.76rem;
   color: var(--muted);
 }
+
+/* v15.5: Universal 2-option speech rate toggle (0.75x / Normal) */
+.desktop-audio-bar {
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.desktop-audio-bar.is-mobile-rate-only {
+  justify-content: center;
+}
+
+.desktop-voice-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+.speech-rate-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.rate-toggle {
+  display: inline-flex;
+  background: #111318;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.rate-btn {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.rate-btn:hover {
+  color: var(--text);
+}
+
+.rate-btn:active {
+  transform: scale(0.96);
+}
+
+.rate-btn.active[data-rate="1"] {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #fff;
+}
+
+.rate-btn.active[data-rate="0.75"] {
+  background: var(--amber-soft);
+  border-color: rgba(245, 158, 11, 0.65);
+  color: #fde68a;
+}
+
+@media (max-width: 520px) {
+  .desktop-audio-bar:not(.is-mobile-rate-only) {
+    flex-wrap: wrap;
+  }
+  .desktop-voice-group {
+    width: 100%;
+  }
+  .desktop-audio-bar:not(.is-mobile-rate-only) .speech-rate-group {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}

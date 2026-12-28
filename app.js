@@ -276,9 +276,12 @@ const qVowel = document.getElementById('qVowel');
 const qRomDisplay = document.getElementById('qRomDisplay');
 const qListenBtn = document.getElementById('qListenBtn');
 const desktopAudioBar = document.getElementById('desktopAudioBar');
+const desktopVoiceGroup = document.getElementById('desktopVoiceGroup');
 const desktopVoiceSelect = document.getElementById('desktopVoiceSelect');
-const desktopRateSelect = document.getElementById('desktopRateSelect');
 const desktopVoiceWarn = document.getElementById('desktopVoiceWarn');
+const tSpeechRateLabel = document.getElementById('tSpeechRateLabel');
+const rateBtnSlow = document.getElementById('rateBtnSlow');
+const rateBtnNormal = document.getElementById('rateBtnNormal');
 
 const qFormBadge = document.getElementById('qFormBadge');
 const qWord = document.getElementById('qWord');
@@ -323,17 +326,46 @@ const lookupConjMore = document.getElementById('lookupConjMore');
 
 function t() { return I18N[currentLang]; }
 
+function renderSpeechRateToggle() {
+  const dict = t();
+  const curRate = (typeof getSpeechRatePref === 'function') ? getSpeechRatePref() : 1;
+  if (tSpeechRateLabel) tSpeechRateLabel.textContent = dict.speechRateLabel;
+  if (rateBtnSlow) {
+    const isSlow = curRate <= 0.8;
+    rateBtnSlow.textContent = dict.speechRateSlow;
+    rateBtnSlow.classList.toggle('active', isSlow);
+    rateBtnSlow.setAttribute('aria-pressed', isSlow ? 'true' : 'false');
+  }
+  if (rateBtnNormal) {
+    const isNorm = curRate > 0.8;
+    rateBtnNormal.textContent = dict.speechRateNormal;
+    rateBtnNormal.classList.toggle('active', isNorm);
+    rateBtnNormal.setAttribute('aria-pressed', isNorm ? 'true' : 'false');
+  }
+}
+
 function renderDesktopAudioBar() {
   if (typeof getDesktopAudioState !== 'function') return;
   const dict = t();
   const state = getDesktopAudioState();
-  if (state.isMobile || !state.hasSpeech) {
+  if (!state.hasSpeech) {
     desktopAudioBar.style.display = 'none';
     desktopVoiceWarn.style.display = 'none';
     return;
   }
 
   desktopAudioBar.style.display = 'flex';
+  renderSpeechRateToggle();
+
+  if (state.isMobile) {
+    desktopAudioBar.classList.add('is-mobile-rate-only');
+    if (desktopVoiceGroup) desktopVoiceGroup.style.display = 'none';
+    desktopVoiceWarn.style.display = 'none';
+    return;
+  }
+
+  desktopAudioBar.classList.remove('is-mobile-rate-only');
+  if (desktopVoiceGroup) desktopVoiceGroup.style.display = 'flex';
   document.getElementById('tDesktopVoiceLabel').textContent = dict.desktopVoiceLabel;
 
   const opts = [];
@@ -371,8 +403,6 @@ function renderDesktopAudioBar() {
   const validPref = state.selectedPref !== 'auto' &&
     state.voices.some(v => (v.voiceURI || v.name) === state.selectedPref);
   desktopVoiceSelect.value = validPref ? state.selectedPref : 'auto';
-  desktopRateSelect.value = String(state.rate);
-  if (!desktopRateSelect.value) desktopRateSelect.value = '0.9';
 }
 
 function updateFeedbackSpeakButtons(q) {
@@ -2477,9 +2507,19 @@ desktopVoiceSelect.addEventListener('change', () => {
   speakKorean('안녕하세요');
 });
 
-desktopRateSelect.addEventListener('change', () => {
-  setDesktopRatePref(desktopRateSelect.value);
-  speakKorean('안녕하세요');
+document.querySelectorAll('.rate-btn[data-rate]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    if (typeof setSpeechRatePref === 'function') {
+      setSpeechRatePref(btn.dataset.rate);
+    }
+    renderSpeechRateToggle();
+    const qaQuizEl = document.getElementById('qaQuizView');
+    const inActiveQuiz = quizScreen.classList.contains('active') ||
+      (qaScreen && qaScreen.classList.contains('active') && qaQuizEl && qaQuizEl.style.display !== 'none');
+    if (!inActiveQuiz) {
+      speakKorean('안녕하세요');
+    }
+  });
 });
 
 if (typeof registerVoicesChangedCallback === 'function') {
