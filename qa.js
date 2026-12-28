@@ -609,6 +609,7 @@
                   <button type="button" class="mini-speak" data-qa-speak="${qaEsc(spk)}">🔊</button>
                 </div>
                 <div class="qa-browse-zh">${qaEsc(it.zh || '')}</div>
+                ${it.note ? `<div class="qa-browse-tpl" style="color:#fde68a;">📌 ${qaEsc(it.note)}</div>` : ''}
               </div>
             `);
           }
