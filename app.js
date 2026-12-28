@@ -194,8 +194,11 @@ const conjGuideWrapper = document.getElementById('conjGuideWrapper');
 const conjGuideToggleBtn = document.getElementById('conjGuideToggleBtn');
 const conjGuideBox = document.getElementById('conjGuideBox');
 const conjGuideArrow = document.getElementById('conjGuideArrow');
+const conjGuideSearchInput = document.getElementById('conjGuideSearchInput');
+const conjGuideSearchClearBtn = document.getElementById('conjGuideSearchClearBtn');
 const conjGuideLessonSelect = document.getElementById('conjGuideLessonSelect');
 const conjGuidePosSelect = document.getElementById('conjGuidePosSelect');
+const conjGuidePatternSelect = document.getElementById('conjGuidePatternSelect');
 const conjGuideTip = document.getElementById('conjGuideTip');
 const conjGuideCount = document.getElementById('conjGuideCount');
 const conjGuideList = document.getElementById('conjGuideList');
@@ -209,6 +212,8 @@ const conjPoolSummary = document.getElementById('conjPoolSummary');
 const vocabGuideWrapper = document.getElementById('vocabGuideWrapper');
 const vocabGuideToggleBtn = document.getElementById('vocabGuideToggleBtn');
 const vocabGuideBox = document.getElementById('vocabGuideBox');
+const vocabGuideSearchInput = document.getElementById('vocabGuideSearchInput');
+const vocabGuideSearchClearBtn = document.getElementById('vocabGuideSearchClearBtn');
 const vocabGuidePosBar = document.getElementById('vocabGuidePosBar');
 const vocabMaskZhBtn = document.getElementById('vocabMaskZhBtn');
 const vocabMaskKoBtn = document.getElementById('vocabMaskKoBtn');
@@ -311,6 +316,10 @@ const lookupPron = document.getElementById('lookupPron');
 const lookupRom = document.getElementById('lookupRom');
 const lookupRulesBadges = document.getElementById('lookupRulesBadges');
 const jamoBreakdown = document.getElementById('jamoBreakdown');
+const lookupConjSection = document.getElementById('lookupConjSection');
+const lookupConjSub = document.getElementById('lookupConjSub');
+const lookupConjList = document.getElementById('lookupConjList');
+const lookupConjMore = document.getElementById('lookupConjMore');
 
 function t() { return I18N[currentLang]; }
 
@@ -588,6 +597,214 @@ function getConjHintText(targetForm, pos) {
   return map[targetForm] || map.polite;
 }
 
+const CONJ_FORM_KEYS = [
+  'formal', 'negFormal', 'formalPast', 'negFormalPast',
+  'polite', 'negPolite', 'politePast', 'negPolitePast'
+];
+
+const CONJ_PATTERN_ORDER = [
+  'hada', 'vowel', 'cons', 'b_irreg', 'eu', 'double_coda',
+  'l_drop', 'reu_irreg', 'd_irreg', 'h_coda', 'noun_batchim', 'noun_vowel'
+];
+
+const CONJ_IRREG_PATTERNS = new Set(['b_irreg', 'eu', 'l_drop', 'reu_irreg', 'd_irreg', 'double_coda', 'h_coda']);
+
+function getConjPatternLabel(pattern) {
+  const dict = t();
+  const map = {
+    hada: dict.conjPatternHada,
+    vowel: dict.conjPatternVowel,
+    cons: dict.conjPatternCons,
+    b_irreg: dict.conjPatternBIrreg,
+    eu: dict.conjPatternEu,
+    double_coda: dict.conjPatternDoubleCoda,
+    l_drop: dict.conjPatternLDrop,
+    reu_irreg: dict.conjPatternReuIrreg,
+    d_irreg: dict.conjPatternDIrreg,
+    h_coda: dict.conjPatternHCoda,
+    noun_batchim: dict.conjPatternNounBatchim,
+    noun_vowel: dict.conjPatternNounVowel,
+  };
+  return map[pattern] || pattern || '';
+}
+
+function normalizeSearchStr(s) {
+  return String(s || '').toLowerCase().replace(/\s+/g, '');
+}
+
+function getConjFormAlts(it, key) {
+  const fromMap = (it.altForms && Array.isArray(it.altForms[key])) ? it.altForms[key] : [];
+  const fromLegacy = (key === 'polite' && Array.isArray(it.altPolite)) ? it.altPolite : [];
+  return Array.from(new Set([...fromMap, ...fromLegacy]));
+}
+
+function getConjFormAltProns(it, key) {
+  return (it.altPron && Array.isArray(it.altPron[key])) ? it.altPron[key] : [];
+}
+
+function evaluateConjMatch(it, normQ, exactOnly) {
+  let score = 0;
+  const matchedKeys = new Set();
+  if (!normQ) return { score: 0, matchedKeys };
+
+  const baseNorm = normalizeSearchStr(it.base);
+  if (baseNorm === normQ) score = Math.max(score, 100);
+  else if (!exactOnly && baseNorm.startsWith(normQ)) score = Math.max(score, 58);
+  else if (!exactOnly && baseNorm.includes(normQ)) score = Math.max(score, 50);
+
+  CONJ_FORM_KEYS.forEach(fk => {
+    const mainVal = normalizeSearchStr(it[fk]);
+    const altVals = getConjFormAlts(it, fk).map(normalizeSearchStr);
+    const pronVals = [normalizeSearchStr(it[fk + 'Pron']), ...getConjFormAltProns(it, fk).map(normalizeSearchStr)].filter(Boolean);
+    const romVal = normalizeSearchStr(it[fk + 'Rom']);
+
+    const exactForm = (mainVal && mainVal === normQ) || altVals.includes(normQ);
+    const exactPronRom = pronVals.includes(normQ) || (romVal && romVal === normQ);
+    if (exactForm) {
+      score = Math.max(score, 95);
+      matchedKeys.add(fk);
+    } else if (exactPronRom) {
+      score = Math.max(score, 82);
+      matchedKeys.add(fk);
+    } else if (!exactOnly) {
+      const subForm = (mainVal && mainVal.includes(normQ)) || altVals.some(a => a && a.includes(normQ));
+      const subPronRom = pronVals.some(p => p.includes(normQ)) || (romVal && romVal.includes(normQ));
+      if (subForm) {
+        score = Math.max(score, 46);
+        matchedKeys.add(fk);
+      } else if (subPronRom) {
+        score = Math.max(score, 38);
+        matchedKeys.add(fk);
+      }
+    }
+  });
+
+  if (!exactOnly && it.meaning) {
+    const means = [it.meaning.zh, it.meaning.en, it.meaning.ko].map(normalizeSearchStr).filter(Boolean);
+    if (means.includes(normQ)) score = Math.max(score, 72);
+    else if (means.some(m => m.includes(normQ))) score = Math.max(score, 30);
+  }
+
+  return { score, matchedKeys };
+}
+
+function findConjugationMatches(query, list, opts = {}) {
+  const arr = Array.isArray(list) ? list : [];
+  const rawQ = String(query || '').trim();
+  const normQ = normalizeSearchStr(rawQ);
+  if (!normQ) return [];
+
+  const hits = [];
+  arr.forEach(it => {
+    const res = evaluateConjMatch(it, normQ, false);
+    if (res.score > 0) hits.push({ item: it, score: res.score, matchedKeys: res.matchedKeys });
+  });
+
+  if (hits.length === 0 && opts.allowTokenFallback) {
+    const tokens = Array.from(new Set(
+      rawQ.split(/[\s.,?!~·/()\[\]"'、，。？！]+/)
+        .map(normalizeSearchStr)
+        .filter(tok => tok.length >= 2)
+    ));
+    if (tokens.length > 1 || (tokens.length === 1 && tokens[0] !== normQ)) {
+      const mergedMap = new Map();
+      tokens.forEach(tok => {
+        arr.forEach(it => {
+          const res = evaluateConjMatch(it, tok, true);
+          if (res.score > 0) {
+            if (!mergedMap.has(it.base)) {
+              mergedMap.set(it.base, { item: it, score: res.score, matchedKeys: new Set(res.matchedKeys) });
+            } else {
+              const cur = mergedMap.get(it.base);
+              cur.score = Math.max(cur.score, res.score);
+              res.matchedKeys.forEach(k => cur.matchedKeys.add(k));
+            }
+          }
+        });
+      });
+      mergedMap.forEach(val => hits.push(val));
+    }
+  }
+
+  hits.sort((a, b) => b.score - a.score);
+  return hits;
+}
+
+function matchesVocabSearch(item, normQ) {
+  if (!normQ) return true;
+  if (normalizeSearchStr(item.word).includes(normQ)) return true;
+  if (normalizeSearchStr(item.rom).includes(normQ)) return true;
+  const m = item.meaning || {};
+  if (normalizeSearchStr(m.zh).includes(normQ)) return true;
+  if (normalizeSearchStr(m.en).includes(normQ)) return true;
+  if (normalizeSearchStr(m.ko).includes(normQ)) return true;
+  const conj = getConjugationEntry(item.word);
+  if (conj) {
+    const res = evaluateConjMatch(conj, normQ, false);
+    if (res.score > 0) return true;
+  }
+  return false;
+}
+
+function renderConjCardHtml(it, matchedKeys = null, isSearchHit = false) {
+  const dict = t();
+  const lessonText = Array.isArray(it.cats) ? it.cats.join(' / ') : it.cat;
+  const isN = it.pos === 'n';
+  const posCls = isN ? 'pos-n' : (it.pos === 'a' ? 'pos-a' : (it.pos === 'va' ? 'pos-va' : 'pos-v'));
+  const patLabel = it.pattern ? getConjPatternLabel(it.pattern) : '';
+  const patCls = CONJ_IRREG_PATTERNS.has(it.pattern) ? 'pattern-badge is-irreg' : 'pattern-badge';
+  const fmtAlt = (key) => {
+    const merged = getConjFormAlts(it, key);
+    return merged.length > 0 ? ` (${merged.join('/')})` : '';
+  };
+  const pill = (formKey, label, ko, pron, cls = '') => {
+    const safeKo = ko ? String(ko) : '—';
+    const safePron = pron ? `[${pron}]` : '';
+    const speakKo = ko ? String(ko).split(' (')[0] : '';
+    const isHit = matchedKeys && matchedKeys.has(formKey);
+    const hitTag = isHit ? `<span class="conj-match-pill-tag">${escapeHtml(dict.conjMatchTag)}</span>` : '';
+    return `
+      <div class="conj-form-pill ${cls}${isHit ? ' is-match' : ''}">
+        <div class="conj-form-text">
+          <span class="conj-form-label">${escapeHtml(label)}${hitTag}</span>
+          <span class="conj-form-ko">${escapeHtml(safeKo)}</span>
+          ${safePron ? `<span class="conj-form-pron">${escapeHtml(safePron)}</span>` : ''}
+        </div>
+        ${speakKo ? `<button type="button" class="mini-speak" data-speak="${escapeHtml(speakKo)}">🔊</button>` : ''}
+      </div>`;
+  };
+  const cardHitCls = (isSearchHit || (matchedKeys && matchedKeys.size > 0)) ? ' is-match' : '';
+  return `
+    <div class="conj-card${cardHitCls}">
+      <div class="conj-card-top">
+        <div class="conj-card-badges">
+          <span class="conj-base">${escapeHtml(it.base)}</span>
+          <button type="button" class="mini-speak conj-base-speak" data-speak="${escapeHtml(it.base)}">${escapeHtml(dict.conjBaseSpeakShort)}</button>
+          <span class="pos-badge ${posCls}">${escapeHtml(getPosLabel(it.pos))}</span>
+          <span class="lesson-badge">${escapeHtml(lessonText)}</span>
+          ${patLabel ? `<span class="${patCls}">${escapeHtml(patLabel)}</span>` : ''}
+        </div>
+        <span class="conj-mean">${escapeHtml(it.meaning[currentLang] || it.meaning.zh)}</span>
+      </div>
+      <div class="conj-tense-label">${escapeHtml(dict.conjTensePresent)}</div>
+      <div class="conj-forms-grid">
+        ${pill('formal', isN ? dict.conjNFormalLabel : dict.conjFormalLabel, it.formal ? it.formal + fmtAlt('formal') : '', it.formalPron)}
+        ${pill('polite', isN ? dict.conjNPoliteLabel : dict.conjPoliteLabel, it.polite ? it.polite + fmtAlt('polite') : '', it.politePron)}
+        ${pill('negFormal', isN ? dict.conjNNegFormalLabel : dict.conjNegFormalLabel, it.negFormal ? it.negFormal + fmtAlt('negFormal') : '', it.negFormalPron, 'neg')}
+        ${pill('negPolite', isN ? dict.conjNNegPoliteLabel : dict.conjNegPoliteLabel, it.negPolite ? it.negPolite + fmtAlt('negPolite') : '', it.negPolitePron, 'neg')}
+      </div>
+      <div class="conj-tense-label past">${escapeHtml(dict.conjTensePast)}</div>
+      <div class="conj-forms-grid">
+        ${pill('formalPast', isN ? dict.conjNFormalPastLabel : dict.conjFormalPastLabel, it.formalPast ? it.formalPast + fmtAlt('formalPast') : '', it.formalPastPron, 'past')}
+        ${pill('politePast', isN ? dict.conjNPolitePastLabel : dict.conjPolitePastLabel, it.politePast ? it.politePast + fmtAlt('politePast') : '', it.politePastPron, 'past')}
+        ${pill('negFormalPast', isN ? dict.conjNNegFormalPastLabel : dict.conjNegFormalPastLabel, it.negFormalPast ? it.negFormalPast + fmtAlt('negFormalPast') : '', it.negFormalPastPron, 'neg past')}
+        ${pill('negPolitePast', isN ? dict.conjNNegPolitePastLabel : dict.conjNegPolitePastLabel, it.negPolitePast ? it.negPolitePast + fmtAlt('negPolitePast') : '', it.negPolitePastPron, 'neg past')}
+      </div>
+      <div class="conj-note">${escapeHtml(it.note[currentLang] || it.note.zh)}</div>
+    </div>
+  `;
+}
+
 function populateConjFilters() {
   const dict = t();
   const lessons = (typeof CONJUGATION_LESSONS !== 'undefined' && Array.isArray(CONJUGATION_LESSONS))
@@ -622,6 +839,19 @@ function populateConjFilters() {
   conjGuidePosSelect.innerHTML = posOpts;
   conjPosSelect.value = prevPos;
   conjGuidePosSelect.value = prevGuidePos;
+
+  if (conjGuidePatternSelect) {
+    const prevPat = conjGuidePatternSelect.value || 'all';
+    const counts = {};
+    (typeof CONJUGATION_DATA !== 'undefined' && Array.isArray(CONJUGATION_DATA) ? CONJUGATION_DATA : []).forEach(it => {
+      if (it.pattern) counts[it.pattern] = (counts[it.pattern] || 0) + 1;
+    });
+    const presentPats = CONJ_PATTERN_ORDER.filter(p => counts[p] > 0);
+    Object.keys(counts).forEach(p => { if (!presentPats.includes(p)) presentPats.push(p); });
+    conjGuidePatternSelect.innerHTML = `<option value="all">${escapeHtml(dict.conjPatternAll(totalWords))}</option>` +
+      presentPats.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(getConjPatternLabel(p))} (${counts[p]})</option>`).join('');
+    conjGuidePatternSelect.value = (prevPat === 'all' || counts[prevPat]) ? prevPat : 'all';
+  }
 
   conjFormSelect.innerHTML = `
     <option value="all">${escapeHtml(dict.conjFormAll)}</option>
@@ -703,74 +933,58 @@ function renderConjugationGuide() {
     ? CONJUGATION_DATA : [];
   const lFilter = conjGuideLessonSelect.value || 'all';
   const pFilter = conjGuidePosSelect.value || 'all';
+  const patFilter = conjGuidePatternSelect ? (conjGuidePatternSelect.value || 'all') : 'all';
+  const rawQuery = conjGuideSearchInput ? conjGuideSearchInput.value.trim() : '';
+  const hasQuery = rawQuery.length > 0;
 
-  const filtered = rawList.filter(it => {
+  if (conjGuideSearchClearBtn) {
+    conjGuideSearchClearBtn.style.display = hasQuery ? 'flex' : 'none';
+  }
+  conjGuideBox.classList.toggle('is-searching', hasQuery);
+
+  const subset = rawList.filter(it => {
     const matchL = lFilter === 'all' || it.cat === lFilter || (Array.isArray(it.cats) && it.cats.includes(lFilter));
     const matchP = pFilter === 'all' || (it.pos === 'va' && (pFilter === 'v' || pFilter === 'a')) || it.pos === pFilter;
-    return matchL && matchP;
+    const matchPat = patFilter === 'all' || it.pattern === patFilter;
+    return matchL && matchP && matchPat;
   });
+
+  const entries = hasQuery
+    ? findConjugationMatches(rawQuery, subset, { allowTokenFallback: false })
+    : subset.map(it => ({ item: it, score: 0, matchedKeys: null }));
 
   const missingPast = rawList.length > 0 && !rawList[0].formalPast;
   const staleWarn = missingPast
     ? '<div class="inline-warning" style="margin-bottom:8px;">⚠️ 偵測到舊版 conjugation.js（缺少過去式欄位）。請確認 GitHub 已覆蓋上傳新版 conjugation.js（檔名必須是 conjugation.js），並強制重新整理網頁。</div>'
     : '';
   conjGuideTip.innerHTML = staleWarn + dict.conjTip;
-  conjGuideCount.textContent = dict.conjGuideCount(filtered.length);
+  conjGuideTip.style.display = hasQuery ? 'none' : 'block';
+  conjGuideCount.textContent = hasQuery
+    ? dict.conjGuideCountSearch(entries.length, rawList.length)
+    : dict.conjGuideCount(entries.length);
 
-  const fmtAlt = (it, key) => {
-    const fromMap = (it.altForms && Array.isArray(it.altForms[key])) ? it.altForms[key] : [];
-    const fromLegacy = (key === 'polite' && Array.isArray(it.altPolite)) ? it.altPolite : [];
-    const merged = Array.from(new Set([...fromMap, ...fromLegacy]));
-    return merged.length > 0 ? ` (${merged.join('/')})` : '';
-  };
+  if (entries.length === 0) {
+    const globalMatches = hasQuery ? findConjugationMatches(rawQuery, rawList, { allowTokenFallback: false }) : [];
+    const hasFilter = lFilter !== 'all' || pFilter !== 'all' || patFilter !== 'all';
+    const resetHtml = (hasFilter && globalMatches.length > 0)
+      ? `<div><button type="button" class="guide-empty-reset-btn" id="conjSearchResetBtn">${escapeHtml(dict.conjSearchResetBtn(globalMatches.length))}</button></div>`
+      : '';
+    conjGuideList.innerHTML = `<div class="guide-empty-box">${escapeHtml(dict.conjSearchEmpty)}${resetHtml}</div>`;
+    const resetBtn = document.getElementById('conjSearchResetBtn');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        conjGuideLessonSelect.value = 'all';
+        conjGuidePosSelect.value = 'all';
+        if (conjGuidePatternSelect) conjGuidePatternSelect.value = 'all';
+        renderConjugationGuide();
+      });
+    }
+    return;
+  }
 
-  conjGuideList.innerHTML = `<div class="conj-card-list">` + filtered.map(it => {
-    const lessonText = Array.isArray(it.cats) ? it.cats.join(' / ') : it.cat;
-    const isN = it.pos === 'n';
-    const posCls = isN ? 'pos-n' : (it.pos === 'a' ? 'pos-a' : (it.pos === 'va' ? 'pos-va' : 'pos-v'));
-    const pill = (label, ko, pron, cls = '') => {
-      const safeKo = ko ? String(ko) : '—';
-      const safePron = pron ? `[${pron}]` : '';
-      const speakKo = ko ? String(ko).split(' (')[0] : '';
-      return `
-      <div class="conj-form-pill ${cls}">
-        <div class="conj-form-text">
-          <span class="conj-form-label">${escapeHtml(label)}</span>
-          <span class="conj-form-ko">${escapeHtml(safeKo)}</span>
-          ${safePron ? `<span class="conj-form-pron">${escapeHtml(safePron)}</span>` : ''}
-        </div>
-        ${speakKo ? `<button type="button" class="mini-speak" data-speak="${escapeHtml(speakKo)}">🔊</button>` : ''}
-      </div>`;
-    };
-    return `
-      <div class="conj-card">
-        <div class="conj-card-top">
-          <div class="conj-card-badges">
-            <span class="conj-base">${escapeHtml(it.base)}</span>
-            <button type="button" class="mini-speak conj-base-speak" data-speak="${escapeHtml(it.base)}">${escapeHtml(dict.conjBaseSpeakShort)}</button>
-            <span class="pos-badge ${posCls}">${escapeHtml(getPosLabel(it.pos))}</span>
-            <span class="lesson-badge">${escapeHtml(lessonText)}</span>
-          </div>
-          <span class="conj-mean">${escapeHtml(it.meaning[currentLang] || it.meaning.zh)}</span>
-        </div>
-        <div class="conj-tense-label">${escapeHtml(dict.conjTensePresent)}</div>
-        <div class="conj-forms-grid">
-          ${pill(isN ? dict.conjNFormalLabel : dict.conjFormalLabel, it.formal ? it.formal + fmtAlt(it, 'formal') : '', it.formalPron)}
-          ${pill(isN ? dict.conjNPoliteLabel : dict.conjPoliteLabel, it.polite ? it.polite + fmtAlt(it, 'polite') : '', it.politePron)}
-          ${pill(isN ? dict.conjNNegFormalLabel : dict.conjNegFormalLabel, it.negFormal ? it.negFormal + fmtAlt(it, 'negFormal') : '', it.negFormalPron, 'neg')}
-          ${pill(isN ? dict.conjNNegPoliteLabel : dict.conjNegPoliteLabel, it.negPolite ? it.negPolite + fmtAlt(it, 'negPolite') : '', it.negPolitePron, 'neg')}
-        </div>
-        <div class="conj-tense-label past">${escapeHtml(dict.conjTensePast)}</div>
-        <div class="conj-forms-grid">
-          ${pill(isN ? dict.conjNFormalPastLabel : dict.conjFormalPastLabel, it.formalPast ? it.formalPast + fmtAlt(it, 'formalPast') : '', it.formalPastPron, 'past')}
-          ${pill(isN ? dict.conjNPolitePastLabel : dict.conjPolitePastLabel, it.politePast ? it.politePast + fmtAlt(it, 'politePast') : '', it.politePastPron, 'past')}
-          ${pill(isN ? dict.conjNNegFormalPastLabel : dict.conjNegFormalPastLabel, it.negFormalPast ? it.negFormalPast + fmtAlt(it, 'negFormalPast') : '', it.negFormalPastPron, 'neg past')}
-          ${pill(isN ? dict.conjNNegPolitePastLabel : dict.conjNegPolitePastLabel, it.negPolitePast ? it.negPolitePast + fmtAlt(it, 'negPolitePast') : '', it.negPolitePastPron, 'neg past')}
-        </div>
-        <div class="conj-note">${escapeHtml(it.note[currentLang] || it.note.zh)}</div>
-      </div>
-    `;
-  }).join('') + `</div>`;
+  conjGuideList.innerHTML = `<div class="conj-card-list">` +
+    entries.map(en => renderConjCardHtml(en.item, en.matchedKeys, hasQuery)).join('') +
+    `</div>`;
 
   conjGuideList.querySelectorAll('.mini-speak').forEach(btn => {
     btn.addEventListener('click', () => speakKorean(btn.dataset.speak));
@@ -781,8 +995,18 @@ function renderVocabGuide() {
   const dict = t();
   const allCats = getAllVocabCategories();
   const allWords = getAllVocabQuestions();
+  const rawQuery = vocabGuideSearchInput ? vocabGuideSearchInput.value.trim() : '';
+  const normQ = normalizeSearchStr(rawQuery);
+  const hasQuery = normQ.length > 0;
 
-  renderPosFilterButtons(vocabGuidePosBar, vocabGuidePos, allWords, (newPos) => {
+  if (vocabGuideSearchClearBtn) {
+    vocabGuideSearchClearBtn.style.display = hasQuery ? 'flex' : 'none';
+  }
+  vocabGuideBox.classList.toggle('is-searching', hasQuery);
+
+  const searchPool = hasQuery ? allWords.filter(v => matchesVocabSearch(v, normQ)) : allWords;
+
+  renderPosFilterButtons(vocabGuidePosBar, vocabGuidePos, searchPool, (newPos) => {
     vocabGuidePos = newPos;
     vocabRevealedKeys.clear();
     renderVocabGuide();
@@ -794,12 +1018,30 @@ function renderVocabGuide() {
   vocabMaskKoBtn.classList.toggle('active', vocabMaskMode === 'ko');
   vocabPosLegend.textContent = dict.vocabPosLegend;
 
-  const filteredAll = allWords.filter(v => matchesVocabPosFilter(v, vocabGuidePos));
-  vocabGuideCount.textContent = dict.vocabGuideCount(filteredAll.length, allWords.length);
+  const filteredAll = searchPool.filter(v => matchesVocabPosFilter(v, vocabGuidePos));
+  vocabGuideCount.textContent = hasQuery
+    ? dict.vocabGuideCountSearch(filteredAll.length, allWords.length)
+    : dict.vocabGuideCount(filteredAll.length, allWords.length);
+
+  if (filteredAll.length === 0) {
+    const canResetPos = vocabGuidePos !== 'all' && searchPool.length > 0;
+    const resetHtml = canResetPos
+      ? `<div><button type="button" class="guide-empty-reset-btn" id="vocabSearchResetBtn">${escapeHtml(dict.vocabSearchResetBtn(searchPool.length))}</button></div>`
+      : '';
+    vocabGuideList.innerHTML = `<div class="guide-empty-box">${escapeHtml(dict.vocabSearchEmpty)}${resetHtml}</div>`;
+    const resetBtn = document.getElementById('vocabSearchResetBtn');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        vocabGuidePos = 'all';
+        renderVocabGuide();
+      });
+    }
+    return;
+  }
 
   vocabGuideList.innerHTML = allCats.map(cat => {
     const catAll = allWords.filter(v => v.cat === cat.id);
-    const items = catAll.filter(v => matchesVocabPosFilter(v, vocabGuidePos));
+    const items = searchPool.filter(v => v.cat === cat.id && matchesVocabPosFilter(v, vocabGuidePos));
     if (items.length === 0) return '';
     const catTitle = stripTrailingCount(cat[currentLang] || cat.zh || cat.id);
     const countLabel = vocabGuidePos === 'all' ? `(${items.length})` : `(${items.length} / ${catAll.length})`;
@@ -1585,6 +1827,9 @@ function applyLanguage(lang) {
   document.getElementById('tLookupPronLabel').textContent = dict.lookupPronLabel;
   document.getElementById('lookupSpeakBtn').textContent = dict.lookupSpeak;
   document.getElementById('lookupClearBtn').textContent = dict.lookupClear;
+  document.getElementById('tLookupConjTitle').textContent = dict.lookupConjTitle;
+  if (conjGuideSearchInput) conjGuideSearchInput.placeholder = dict.conjSearchPlaceholder;
+  if (vocabGuideSearchInput) vocabGuideSearchInput.placeholder = dict.vocabSearchPlaceholder;
 
   if (typeof applyQALanguage === 'function') applyQALanguage();
   applyTabUI();
@@ -1665,31 +1910,67 @@ function applyLanguage(lang) {
 }
 
 function renderLookup() {
+  const dict = t();
   const val = lookupInput.value.trim();
   if (!val) {
     lookupEmptyMsg.style.display = 'block';
     lookupOutput.style.display = 'none';
+    lookupConjSection.style.display = 'none';
+    lookupConjList.innerHTML = '';
     return;
   }
 
-  const res = analyzeKoreanText(val);
-  lookupEmptyMsg.style.display = 'none';
-  lookupOutput.style.display = 'block';
+  const conjListData = (typeof CONJUGATION_DATA !== 'undefined' && Array.isArray(CONJUGATION_DATA))
+    ? CONJUGATION_DATA : [];
+  const conjMatches = findConjugationMatches(val, conjListData, { allowTokenFallback: true });
+  const hasHangul = /[\uAC00-\uD7A3\u3131-\u318E]/.test(val);
 
-  lookupPron.textContent = `[${res.pronText}]`;
-  lookupRom.textContent = res.romText;
+  if (!hasHangul && conjMatches.length > 0) {
+    lookupEmptyMsg.style.display = 'none';
+    lookupOutput.style.display = 'none';
+  } else {
+    const res = analyzeKoreanText(val);
+    lookupEmptyMsg.style.display = 'none';
+    lookupOutput.style.display = 'block';
 
-  lookupRulesBadges.innerHTML = res.rules.length > 0
-    ? res.rules.map(r => `<span class="rule-badge">${getRuleLabel(r)}</span>`).join('')
-    : '';
+    lookupPron.textContent = `[${res.pronText}]`;
+    lookupRom.textContent = res.romText;
 
-  jamoBreakdown.innerHTML = res.breakdown.map(b => `
-    <div class="jamo-card">
-      <div class="jamo-char">${b.orig}${b.orig !== b.pron ? ` → ${b.pron}` : ''}</div>
-      <div class="jamo-parts">${b.parts}</div>
-      <div class="jamo-rom">${b.rom}</div>
-    </div>
-  `).join('');
+    lookupRulesBadges.innerHTML = res.rules.length > 0
+      ? res.rules.map(r => `<span class="rule-badge">${getRuleLabel(r)}</span>`).join('')
+      : '';
+
+    jamoBreakdown.innerHTML = res.breakdown.map(b => `
+      <div class="jamo-card">
+        <div class="jamo-char">${escapeHtml(b.orig)}${b.orig !== b.pron ? ` → ${escapeHtml(b.pron)}` : ''}</div>
+        <div class="jamo-parts">${escapeHtml(b.parts)}</div>
+        <div class="jamo-rom">${escapeHtml(b.rom)}</div>
+      </div>
+    `).join('');
+  }
+
+  if (conjMatches.length > 0) {
+    const MAX_CARDS = 8;
+    const shown = conjMatches.slice(0, MAX_CARDS);
+    lookupConjSub.textContent = dict.lookupConjSub(conjMatches.length);
+    lookupConjList.innerHTML = `<div class="conj-card-list">` +
+      shown.map(en => renderConjCardHtml(en.item, en.matchedKeys, true)).join('') +
+      `</div>`;
+    lookupConjList.querySelectorAll('.mini-speak').forEach(btn => {
+      btn.addEventListener('click', () => speakKorean(btn.dataset.speak));
+    });
+    if (conjMatches.length > MAX_CARDS) {
+      lookupConjMore.textContent = dict.lookupConjMore(MAX_CARDS, conjMatches.length);
+      lookupConjMore.style.display = 'block';
+    } else {
+      lookupConjMore.style.display = 'none';
+    }
+    lookupConjSection.style.display = 'block';
+  } else {
+    lookupConjSection.style.display = 'none';
+    lookupConjList.innerHTML = '';
+    lookupConjMore.style.display = 'none';
+  }
 }
 
 function shuffle(arr) {
@@ -2238,6 +2519,23 @@ conjPosSelect.addEventListener('change', updateConjFilterVisibility);
 conjFormSelect.addEventListener('change', updateConjFilterVisibility);
 conjGuideLessonSelect.addEventListener('change', renderConjugationGuide);
 conjGuidePosSelect.addEventListener('change', renderConjugationGuide);
+if (conjGuidePatternSelect) conjGuidePatternSelect.addEventListener('change', renderConjugationGuide);
+if (conjGuideSearchInput) conjGuideSearchInput.addEventListener('input', renderConjugationGuide);
+if (conjGuideSearchClearBtn) {
+  conjGuideSearchClearBtn.addEventListener('click', () => {
+    conjGuideSearchInput.value = '';
+    renderConjugationGuide();
+    conjGuideSearchInput.focus();
+  });
+}
+if (vocabGuideSearchInput) vocabGuideSearchInput.addEventListener('input', renderVocabGuide);
+if (vocabGuideSearchClearBtn) {
+  vocabGuideSearchClearBtn.addEventListener('click', () => {
+    vocabGuideSearchInput.value = '';
+    renderVocabGuide();
+    vocabGuideSearchInput.focus();
+  });
+}
 
 vocabGuideToggleBtn.addEventListener('click', () => {
   vocabGuideBox.classList.toggle('open');

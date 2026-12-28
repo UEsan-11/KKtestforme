@@ -2181,3 +2181,181 @@ select:focus, input:focus, textarea:focus { border-color: var(--blue); }
 .wrong-item .pos-badge {
   vertical-align: middle;
 }
+
+/* v15.4: Instant conjugation & vocab search, rule pattern filter, matched-form highlight, lookup 8-form cards */
+.guide-search-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 9px;
+}
+
+.guide-search-input {
+  width: 100%;
+  padding: 10px 36px 10px 12px !important;
+  font-size: 0.9rem !important;
+  background: var(--card) !important;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+}
+
+.guide-search-input:focus {
+  border-color: var(--blue);
+}
+
+.guide-search-clear {
+  position: absolute;
+  right: 7px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  border: 1px solid #4b5563;
+  background: #2b303c;
+  color: #e5e7eb;
+  font-size: 0.72rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.guide-search-clear:hover {
+  border-color: #9ca3af;
+  background: #374151;
+}
+
+.conj-pattern-row {
+  margin-bottom: 10px;
+}
+
+.conj-pattern-select {
+  width: 100%;
+}
+
+.pattern-badge {
+  display: inline-block;
+  font-size: 0.64rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(59, 130, 246, 0.12);
+  border: 1px solid rgba(59, 130, 246, 0.34);
+  color: #bfdbfe;
+}
+
+.pattern-badge.is-irreg {
+  background: rgba(245, 158, 11, 0.16);
+  border-color: rgba(245, 158, 11, 0.45);
+  color: #fde68a;
+}
+
+/* Highlight matched card & exact conjugated form pill */
+.conj-card.is-match {
+  border-color: rgba(245, 158, 11, 0.6);
+  box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.25);
+}
+
+.conj-form-pill.is-match {
+  border-color: #f59e0b !important;
+  background: rgba(245, 158, 11, 0.2) !important;
+  box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.35);
+}
+
+.conj-form-pill.is-match .conj-form-label {
+  color: #fde68a !important;
+  font-weight: 800;
+}
+
+.conj-form-pill.is-match .conj-form-ko {
+  color: #fef3c7 !important;
+}
+
+.conj-match-pill-tag {
+  display: inline-block;
+  font-size: 0.58rem;
+  font-weight: 800;
+  padding: 0 5px;
+  margin-left: 4px;
+  border-radius: 999px;
+  background: #f59e0b;
+  color: #111318;
+  vertical-align: middle;
+}
+
+.guide-empty-box {
+  text-align: center;
+  padding: 16px 10px;
+  background: var(--card);
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+.guide-empty-reset-btn {
+  margin-top: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(59, 130, 246, 0.5);
+  background: rgba(59, 130, 246, 0.16);
+  color: #bfdbfe;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.guide-empty-reset-btn:hover {
+  background: rgba(59, 130, 246, 0.28);
+}
+
+/* Auto-expand guide box while actively searching so mobile users don't fight nested scroll */
+.guide-box.is-searching {
+  max-height: none;
+  overflow-y: visible;
+}
+
+@media (max-width: 520px) {
+  .guide-box:not(.is-searching) {
+    max-height: 55vh;
+  }
+}
+
+/* Linked 8-form cards inside Lookup tab */
+.lookup-conj-section {
+  margin-top: 14px;
+  text-align: left;
+}
+
+.lookup-conj-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: #fcd34d;
+  margin-bottom: 8px;
+  padding: 0 2px;
+}
+
+.lookup-conj-sub {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.lookup-conj-more {
+  margin-top: 8px;
+  text-align: center;
+  font-size: 0.76rem;
+  color: var(--muted);
+}

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>韓文 40 音・發音規則・單字背誦・拼音查詢</title>
-  <link rel="stylesheet" href="style.css?v=15.1" />
+  <link rel="stylesheet" href="style.css?v=15.4" />
 </head>
 <body>
   <div class="app">
@@ -63,9 +63,16 @@
             <span id="conjGuideArrow">▼</span>
           </button>
           <div class="guide-box" id="conjGuideBox">
-            <div class="conj-filter-bar">
+            <div class="guide-search-row">
+              <input type="text" id="conjGuideSearchInput" class="guide-search-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <button type="button" class="guide-search-clear" id="conjGuideSearchClearBtn" aria-label="Clear" style="display: none;">✕</button>
+            </div>
+            <div class="conj-filter-bar" style="margin-bottom: 8px;">
               <select id="conjGuideLessonSelect" class="mini-select" aria-label="Filter lesson"></select>
               <select id="conjGuidePosSelect" class="mini-select" aria-label="Filter part of speech"></select>
+            </div>
+            <div class="conj-pattern-row">
+              <select id="conjGuidePatternSelect" class="mini-select conj-pattern-select" aria-label="Filter conjugation rule"></select>
             </div>
             <div id="conjGuideTip" class="conj-tip-box"></div>
             <div id="conjGuideCount" class="conj-guide-count"></div>
@@ -81,6 +88,10 @@
           </button>
           <div class="guide-box" id="vocabGuideBox">
             <div class="vocab-guide-toolbar" id="vocabGuideToolbar">
+              <div class="guide-search-row">
+                <input type="text" id="vocabGuideSearchInput" class="guide-search-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+                <button type="button" class="guide-search-clear" id="vocabGuideSearchClearBtn" aria-label="Clear" style="display: none;">✕</button>
+              </div>
               <div class="vocab-pos-filter-bar" id="vocabGuidePosBar"></div>
               <div class="vocab-guide-actions-row">
                 <div class="vocab-mask-btns">
@@ -618,6 +629,15 @@
             <div class="jamo-breakdown" id="jamoBreakdown"></div>
           </div>
         </div>
+
+        <div id="lookupConjSection" class="lookup-conj-section" style="display: none;">
+          <div class="lookup-conj-header">
+            <span id="tLookupConjTitle"></span>
+            <span class="lookup-conj-sub" id="lookupConjSub"></span>
+          </div>
+          <div id="lookupConjList"></div>
+          <div class="lookup-conj-more" id="lookupConjMore" style="display: none;"></div>
+        </div>
       </div>
     </div>
 
@@ -630,8 +650,8 @@
   <script src="conjugation.js?v=15.3b"></script>
   <script src="vocab.js?v=15.3b"></script>
   <script src="korean_sentences.js?v=15.3b"></script>
-  <script src="i18n.js?v=15.3"></script>
+  <script src="i18n.js?v=15.4"></script>
   <script src="qa.js?v=15.3"></script>
-  <script src="app.js?v=15.2"></script>
+  <script src="app.js?v=15.4"></script>
 </body>
 </html>
