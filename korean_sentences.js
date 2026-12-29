@@ -1,6 +1,6 @@
 /**
- * 中央韓國語 1 — 對話與句型練習資料集（v15.3：補齊 7課 p.88-89 '-고' 11題＋《읽어 봅시다》短文與 O/X＋15句週末過去式問答＋修正 l7_5 時態）
- * - 原頁對照：第 3 課 p. 68-69、第 5 課 p. 101-105、第 6 課 p. 111-116、第 7 課 p. 88-89 &《읽어 봅시다》
+ * 中央韓國語 1 — 對話與句型練習資料集（v15.7：新增 8課 p.149 V-겠-＋9課 p.161-164（그래서・N부터 N까지・N에게/한테/께/에/에게서/한테서・N와/과 같이））
+ * - 原頁對照：第 3 課 p. 68-69、第 5 課 p. 101-105、第 6 課 p. 111-116、第 7 課 p. 88-89 &《읽어 봅시다》、第 8 課 p. 149、第 9 課 p. 161-164
  * - 補充練習：0課(最簡配對對話＆一句寫作積木)、3課(p.64-65方位 + 動作地點)、4課、5課、
  *   6課、7課(日期＋週末活動過去式)、8課、9課、10課
  *
@@ -39,11 +39,11 @@ const koreanSentences = {
       "101-105",
       "111-116",
       "7課 (p.88-89, 읽어 봅시다)",
-      "8課",
-      "9課",
+      "8課 (p.149 +補充)",
+      "9課 (p.161-164 +補充)",
       "10課"
     ],
-    "updatedAt": "2026-12-27"
+    "updatedAt": "2026-12-29"
   },
   "lessons": [
     {
@@ -4026,8 +4026,8 @@ const koreanSentences = {
     },
     {
       "lesson": 8,
-      "title": "旅行、料理點餐、量詞與味道形容詞",
-      "pages": "8課",
+      "title": "旅行、料理點餐、量詞、味道與 V-겠-",
+      "pages": "p.149 (+補充)",
       "sections": [
         {
           "id": "l8_travel_food",
@@ -4374,13 +4374,178 @@ const koreanSentences = {
               "listeningTip": "피우다 → [피워요]；좋지 ㅎ+ㅈ 激音化 → [조치]；잡다（抓）是規則 ㅂ → [자바요]。"
             }
           ]
+        },
+        {
+          "id": "p149_get",
+          "page": "149",
+          "title": "V-겠-（意志／決心・禮貌詢問意願・推測）",
+          "grammar": "動詞詞幹 + -겠- + 어요 / 습니다 ｜ ① 說話人意志／決心（我會…） ② 禮貌詢問對方意願（請問要…？） ③ 推測（如 모르겠어요）",
+          "sourceNote": "依課本第 8 課 p.149 原頁整理（含 3 組例句與 연습 1~5；#1 分為 비빔밥 / 불고기 兩題）。否定：안 V-겠어요 或 V-지 않겠어요。",
+          "items": [
+            {
+              "id": "p149_ex1",
+              "type": "example",
+              "number": 0,
+              "answerType": "statement",
+              "focus": "V-겠- 例句①（意志／決心）",
+              "question": "왕명 씨, 시험 성적이 안 좋아요.",
+              "questionPron": "왕명 씨, 시험 성저기 안 조아요.",
+              "questionRom": "wang-myeong ssi, si-heom seong-jeo-gi an jo-a-yo.",
+              "answer": "죄송해요. 열심히 공부하겠어요.",
+              "altAnswer": "죄송해요. 열심히 공부를 하겠어요.",
+              "answerPron": "죄송해요. 열씨미 공부하게써요.",
+              "answerRom": "joe-song-hae-yo. yeol-ssi-mi gong-bu-ha-ge-sseo-yo.",
+              "answerTemplate": "[副詞] [動詞]-겠어요.",
+              "zh": "王明，考試成績不好喔。／抱歉，我會認真讀書的。",
+              "listeningTip": "聽到對方提醒或責備，第一人稱用「-겠어요」表達決心／承諾。",
+              "note": "성적이 連音 [성저기]；열심히 唸 [열씨미]；공부하겠어요 唸 [공부하게써요]。"
+            },
+            {
+              "id": "p149_ex2",
+              "type": "example",
+              "number": 0,
+              "answerType": "statement",
+              "focus": "V-겠- 例句②（否定決心 -지 않겠어요）",
+              "question": "여보, 담배는 안 좋아요.",
+              "questionPron": "여보, 담배는 안 조아요.",
+              "questionRom": "yeo-bo, dam-bae-neun an jo-a-yo.",
+              "answer": "알았어요. 피우지 않겠어요.",
+              "altAnswer": "알았어요. 안 피우겠어요.",
+              "answerPron": "아라써요. 피우지 안케써요.",
+              "answerRom": "a-ra-sseo-yo. pi-u-ji an-ke-sseo-yo.",
+              "answerTemplate": "[動詞]-지 않겠어요. / 안 [動詞]-겠어요.",
+              "zh": "親愛的，抽菸不好喔。／知道了，我不會抽了。",
+              "listeningTip": "「-지 않겠어요」裡 않(ㅎ) + 겠(ㄱ) 激音化唸 [안케써요]！",
+              "note": "表達「不再做某事」的決心，可用長否定「-지 않겠어요」或短否定「안 -겠어요」。"
+            },
+            {
+              "id": "p149_ex3",
+              "type": "example",
+              "number": 0,
+              "answerType": "direct",
+              "focus": "V-겠- 例句③（禮貌點餐詢問）",
+              "question": "필립 씨, 무엇을 드시겠어요?",
+              "questionPron": "필립 씨, 무어슬 드시게써요?",
+              "questionRom": "pil-lip ssi, mu-eo-seul deu-si-ge-sseo-yo?",
+              "answer": "저는 비빔밥을 먹겠어요.",
+              "answerPron": "저는 비빔빠블 먹께써요.",
+              "answerRom": "jeo-neun bi-bim-ppa-beul meok-kke-sseo-yo.",
+              "answerTemplate": "저는 [食物]을/를 먹겠어요.",
+              "zh": "菲利普，請問要吃什麼？／我要吃拌飯。",
+              "listeningTip": "餐廳常聽「무엇을 드시겠어요?（請問想點/吃什麼？）」；抓「무엇을」直接回食物＋먹겠어요。",
+              "note": "드시다 是 먹다 的敬語；먹겠어요 中 ㄱ+ㄱ 緊音化唸 [먹께써요]；비빔밥 標準音 [비빔밥/비빔빱]。"
+            },
+            {
+              "id": "p149_1a",
+              "type": "practice",
+              "number": 1,
+              "answerType": "direct",
+              "focus": "p.149 #1(나)（點餐：비빔밥）",
+              "question": "무엇을 드시겠어요?",
+              "questionPron": "무어슬 드시게써요?",
+              "questionRom": "mu-eo-seul deu-si-ge-sseo-yo?",
+              "answer": "저는 비빔밥을 먹겠어요.",
+              "answerPron": "저는 비빔빠블 먹께써요.",
+              "answerRom": "jeo-neun bi-bim-ppa-beul meok-kke-sseo-yo.",
+              "answerTemplate": "저는 [食物]을/를 먹겠어요.",
+              "zh": "請問要吃什麼？／我要吃拌飯。",
+              "listeningTip": "抓疑問詞「무엇을」→ 不用加 네/아니요，直接答餐點＋먹겠어요。",
+              "note": "p.149 연습 (1) 나；먹겠어요 緊音化 [먹께써요]。"
+            },
+            {
+              "id": "p149_1b",
+              "type": "practice",
+              "number": 1,
+              "answerType": "direct",
+              "focus": "p.149 #1(다)（點餐：불고기）",
+              "question": "무엇을 드시겠어요?",
+              "questionPron": "무어슬 드시게써요?",
+              "questionRom": "mu-eo-seul deu-si-ge-sseo-yo?",
+              "answer": "저는 불고기를 먹겠어요.",
+              "answerPron": "저는 불고기를 먹께써요.",
+              "answerRom": "jeo-neun bul-go-gi-reul meok-kke-sseo-yo.",
+              "answerTemplate": "저는 [食物]을/를 먹겠어요.",
+              "zh": "請問要吃什麼？／我要吃烤肉。",
+              "note": "p.149 연습 (1) 다；불고기 無收尾音接 를。"
+            },
+            {
+              "id": "p149_2",
+              "type": "practice",
+              "number": 2,
+              "answerType": "statement",
+              "focus": "p.149 #2（否定決心：안 하겠어요）",
+              "question": "왕명 씨, 왕명 씨는 컴퓨터 게임을 많이 해요.",
+              "questionPron": "왕명 씨, 왕명 씨는 컴퓨터 게이믈 마니 해요.",
+              "questionRom": "wang-myeong ssi, wang-myeong ssi-neun keom-pyu-teo ge-i-meul ma-ni hae-yo.",
+              "answer": "다음 주에는 컴퓨터 게임을 안 하겠어요.",
+              "altAnswer": "다음 주에는 컴퓨터 게임을 하지 않겠어요.",
+              "answerPron": "다음 쭈에는 컴퓨터 게이믈 안 하게써요.",
+              "answerRom": "da-eum jju-e-neun keom-pyu-teo ge-i-meul an ha-ge-sseo-yo.",
+              "answerTemplate": "다음 주에는 [活動]을/를 안 하겠어요.",
+              "zh": "王明，你玩很多電腦遊戲喔。／下週我不會玩電腦遊戲了。",
+              "listeningTip": "많이 ㅎ脫落唸 [마니]；否定習慣可用「안 하겠어요」或「하지 않겠어요」。",
+              "note": "p.149 연습 (2)；「안」必須放在動詞「하다」前面（寫成 게임을 안 하겠어요）。"
+            },
+            {
+              "id": "p149_3",
+              "type": "practice",
+              "number": 3,
+              "answerType": "direct",
+              "focus": "p.149 #3（選擇意願：사겠어요）",
+              "question": "가방도 싸고 구두도 싸요. 무엇을 사겠어요?",
+              "questionPron": "가방도 싸고 구두도 싸요. 무어슬 사게써요?",
+              "questionRom": "ga-bang-do ssa-go gu-du-do ssa-yo. mu-eo-seul sa-ge-sseo-yo?",
+              "answer": "저는 구두를 사겠어요.",
+              "altAnswer": "저는 가방을 사겠어요.",
+              "answerPron": "저는 구두를 사게써요.",
+              "answerRom": "jeo-neun gu-du-reul sa-ge-sseo-yo.",
+              "answerTemplate": "저는 [物品]을/를 사겠어요.",
+              "zh": "包包也便宜、皮鞋也便宜，你要買什麼？／我要買皮鞋。",
+              "listeningTip": "聽到「무엇을 사겠어요?」直接回答想買的東西＋사겠어요。"
+            },
+            {
+              "id": "p149_4",
+              "type": "practice",
+              "number": 4,
+              "answerType": "direct",
+              "focus": "p.149 #4（選擇對象：만나겠어요）",
+              "question": "마이클 씨가 유민 씨를 좋아해요. 필립 씨도 유민 씨를 좋아해요. 누구를 만나겠어요?",
+              "questionPron": "마이클 씨가 유민 씨를 조아해요. 필립 씨도 유민 씨를 조아해요. 누구를 만나게써요?",
+              "questionRom": "ma-i-keul ssi-ga yu-min ssi-reul jo-a-hae-yo. pil-lip ssi-do yu-min ssi-reul jo-a-hae-yo. nu-gu-reul man-na-ge-sseo-yo?",
+              "answer": "저는 필립 씨를 만나겠어요.",
+              "altAnswer": "저는 마이클 씨를 만나겠어요.",
+              "answerPron": "저는 필립 씨를 만나게써요.",
+              "answerRom": "jeo-neun pil-lip ssi-reul man-na-ge-sseo-yo.",
+              "answerTemplate": "저는 [人名]을/를 만나겠어요.",
+              "zh": "麥可喜歡裕民，菲利普也喜歡裕民，妳要見誰？／我要見菲利普。",
+              "listeningTip": "抓疑問詞「누구를 만나겠어요?」→ 直接答人名＋를 만나겠어요。"
+            },
+            {
+              "id": "p149_5",
+              "type": "practice",
+              "number": 5,
+              "answerType": "statement",
+              "focus": "p.149 #5（戒酒＋運動決心）",
+              "question": "민수 씨, 민수 씨가 술을 많이 마셔요. 건강이 안 좋아요.",
+              "questionPron": "민수 씨, 민수 씨가 수를 마니 마셔요. 건강이 안 조아요.",
+              "questionRom": "min-su ssi, min-su ssi-ga su-reul ma-ni ma-syeo-yo. geon-gang-i an jo-a-yo.",
+              "answer": "내일부터 술을 안 마시겠어요. 그리고 매일 운동하겠어요.",
+              "altAnswer": "내일부터 술을 마시지 않겠어요. 그리고 매일 운동을 하겠어요.",
+              "answerPron": "내일부터 수를 안 마시게써요. 그리고 매일 운동하게써요.",
+              "answerRom": "nae-il-bu-teo su-reul an ma-si-ge-sseo-yo. geu-ri-go mae-il un-dong-ha-ge-sseo-yo.",
+              "answerTemplate": "내일부터 [壞習慣]을/를 안 [動詞]-겠어요. 그리고 매일 [好習慣]-겠어요.",
+              "zh": "敏洙，你喝很多酒，對健康不好喔。／從明天起我不會喝酒了，而且每天都會運動。",
+              "listeningTip": "搭配第 9 課文法「내일부터（從明天開始）」＋「-겠어요」表達決心超自然！",
+              "note": "運動寫「운동하겠어요」或「운동을 하겠어요」皆正確；否定「안 마시겠어요」與「마시지 않겠어요」皆正確。"
+            }
+          ]
         }
       ]
     },
     {
       "lesson": 9,
-      "title": "時間、幾點幾分與日常行程",
-      "pages": "9課",
+      "title": "時間、幾點幾分、日常行程與核心文法",
+      "pages": "p.161-164 (+補充)",
       "sections": [
         {
           "id": "l9_time",
@@ -4669,6 +4834,553 @@ const koreanSentences = {
               "answerRom": "ne, bo-tong yeo-deol si o-sip ppu-ne deu-reo-ga-yo.",
               "answerTemplate": "네, [時間]에 들어가요.",
               "zh": "上午 8 點 50 分去學校嗎？／是的，通常 8 點 50 分進去。"
+            }
+          ]
+        },
+        {
+          "id": "p161_geuraeseo",
+          "page": "161",
+          "title": "그래서（所以／因此：原因＋結果）",
+          "grammar": "[原因句]. 그래서 [結果句]. ｜ 前句狀態／原因（現在或過去）＋ 그래서 ＋ 後句結果／行動",
+          "sourceNote": "依課本第 9 課 p.161 原頁整理（3 組例句與 연습 1~5 配對完成句）。",
+          "items": [
+            {
+              "id": "p161_ex1",
+              "type": "example",
+              "number": 0,
+              "answerType": "direct",
+              "focus": "그래서 例句①",
+              "question": "왜 약을 먹어요?",
+              "questionPron": "왜 야글 머거요?",
+              "questionRom": "wae ya-geul meo-geo-yo?",
+              "answer": "배가 아파요. 그래서 약을 먹어요.",
+              "answerPron": "배가 아파요. 그래서 야글 머거요.",
+              "answerRom": "bae-ga a-pa-yo. geu-rae-seo ya-geul meo-geo-yo.",
+              "answerTemplate": "[原因]. 그래서 [結果].",
+              "zh": "為什麼吃藥？／肚子痛，所以吃藥。",
+              "listeningTip": "聽到「왜（為什麼）」→ 回答先講原因，再用「그래서」接結果！"
+            },
+            {
+              "id": "p161_ex2",
+              "type": "example",
+              "number": 0,
+              "answerType": "direct",
+              "focus": "그래서 例句②（過去式）",
+              "question": "왜 파티에 안 왔어요?",
+              "questionPron": "왜 파티에 안 와써요?",
+              "questionRom": "wae pa-ti-e an wa-sseo-yo?",
+              "answer": "바빴어요. 그래서 안 갔어요.",
+              "answerPron": "바빠써요. 그래서 안 가써요.",
+              "answerRom": "ba-ppa-sseo-yo. geu-rae-seo an ga-sseo-yo.",
+              "answerTemplate": "[過去原因]. 그래서 [過去結果].",
+              "zh": "為什麼沒來派對？／很忙，所以沒去。",
+              "listeningTip": "바쁘다（으脫落）過去式 → 바빴어요 [바빠써요]。"
+            },
+            {
+              "id": "p161_ex3",
+              "type": "example",
+              "number": 0,
+              "answerType": "direct",
+              "focus": "그래서 例句③（塞車遲到）",
+              "question": "왜 늦었어요?",
+              "questionPron": "왜 느저써요?",
+              "questionRom": "wae neu-jeo-sseo-yo?",
+              "answer": "길이 막혔어요. 그래서 늦었어요.",
+              "answerPron": "기리 마켜써요. 그래서 느저써요.",
+              "answerRom": "gi-ri ma-kyeo-sseo-yo. geu-rae-seo neu-jeo-sseo-yo.",
+              "answerTemplate": "길이 막혔어요. 그래서 늦었어요.",
+              "zh": "為什麼遲到了？／塞車了，所以遲到了。",
+              "listeningTip": "길이 막혔어요 中 ㄱ+ㅎ 激音化唸 [기리 마켜써요]。"
+            },
+            {
+              "id": "p161_1",
+              "type": "sentence",
+              "number": 1,
+              "focus": "p.161 #1（塞車 → 遲到）",
+              "ko": "길이 많이 막혔어요. 그래서 학교에 늦었어요.",
+              "pron": "기리 마니 마켜써요. 그래서 학꾜에 느저써요.",
+              "rom": "gi-ri ma-ni ma-kyeo-sseo-yo. geu-rae-seo hak-gyo-e neu-jeo-sseo-yo.",
+              "zh": "路很塞，所以上學遲到了。",
+              "note": "原因與結果都在過去，兩句句尾都用過去式（막혔어요 / 늦었어요）。"
+            },
+            {
+              "id": "p161_2",
+              "type": "sentence",
+              "number": 2,
+              "focus": "p.161 #2（頭痛 → 去醫院）",
+              "ko": "머리가 아파요. 그래서 병원에 갔어요.",
+              "pron": "머리가 아파요. 그래서 병워네 가써요.",
+              "rom": "meo-ri-ga a-pa-yo. geu-rae-seo byeong-wo-ne ga-sseo-yo.",
+              "zh": "頭痛，所以去了醫院。",
+              "note": "병원에 連音 [병워네]；前句現在狀態＋後句過去行動在課本配對中很常見。"
+            },
+            {
+              "id": "p161_3",
+              "type": "sentence",
+              "number": 3,
+              "focus": "p.161 #3（凌晨兩點睡 → 很累）",
+              "ko": "새벽 2시에 잤어요. 그래서 피곤해요.",
+              "koReading": "새벽 두 시에 잤어요. 그래서 피곤해요.",
+              "pron": "새벽 뚜 시에 자써요. 그래서 피곤해요.",
+              "rom": "sae-byeok ttu si-e ja-sseo-yo. geu-rae-seo pi-gon-hae-yo.",
+              "zh": "凌晨 2 點睡覺，所以很累。",
+              "note": "새벽(ㄱ)+두(ㄷ) 緊音化唸 [새벽 뚜]；2시 用固有詞「두 시」。"
+            },
+            {
+              "id": "p161_4",
+              "type": "sentence",
+              "number": 4,
+              "focus": "p.161 #4（食物好吃 → 客人多）",
+              "ko": "그 식당은 음식이 맛있어요. 그래서 손님이 많아요.",
+              "pron": "그 식땅은 음시기 마시써요. 그래서 손니미 마나요.",
+              "rom": "geu sik-dang-eun eum-si-gi ma-si-sseo-yo. geu-rae-seo son-ni-mi ma-na-yo.",
+              "zh": "那間餐廳的食物很好吃，所以客人很多。",
+              "note": "식당 [식땅]、손님이 [손니미]、많아요 [마나요]（ㅎ脫落）。"
+            },
+            {
+              "id": "p161_5",
+              "type": "sentence",
+              "number": 5,
+              "focus": "p.161 #5（明天生日 → 買禮物）",
+              "ko": "내일 안나 씨의 생일이에요. 그래서 선물을 샀어요.",
+              "pron": "내일 안나 씨에 생이리에요. 그래서 선무를 사써요.",
+              "rom": "nae-il an-na ssi-ui saeng-i-ri-e-yo. geu-rae-seo seon-mu-reul sa-sseo-yo.",
+              "zh": "明天是安娜的生日，所以買了禮物。",
+              "note": "助詞「의」作「的」時口語常唸 [에]（안나 씨에）；생일이에요 [생이리에요]。"
+            }
+          ]
+        },
+        {
+          "id": "p162_buteo_kkaji",
+          "page": "162",
+          "title": "N부터 N까지（從 N 到 N：時間／日期範圍）",
+          "grammar": "[起點]부터 [終點]까지 ｜ 時(點)用固有詞、分(分鐘)／日期／月份用漢字詞（6월 = 유월）",
+          "sourceNote": "依課本第 9 課 p.162 原頁整理（3 組例句與 연습 1~5 看圖問答）。",
+          "items": [
+            {
+              "id": "p162_ex1",
+              "type": "example",
+              "number": 0,
+              "answerType": "direct",
+              "focus": "N부터 N까지 例句①（時間）",
+              "question": "몇 시부터 몇 시까지 운동해요?",
+              "questionPron": "멷 시부터 멷 시까지 운동해요?",
+              "questionRom": "myeot si-bu-teo myeot si-kka-ji un-dong-hae-yo?",
+              "answer": "5시부터 6시 10분까지 운동해요.",
+              "answerReading": "다섯 시부터 여섯 시 십 분까지 운동해요.",
+              "answerPron": "다섣 씨부터 여섣 씨 십 뿐까지 운동해요.",
+              "answerRom": "da-seot ssi-bu-teo yeo-seot ssi sip ppun-kka-ji un-dong-hae-yo.",
+              "answerTemplate": "[起點]부터 [終點]까지 운동해요.",
+              "zh": "幾點到幾點運動？／從 5 點到 6 點 10 分運動。",
+              "listeningTip": "抓「부터（從…）」和「까지（到…）」後面的數字；시 用固有詞、분 用漢字詞。"
+            },
+            {
+              "id": "p162_ex2",
+              "type": "example",
+              "number": 0,
+              "answerType": "direct",
+              "focus": "N부터 N까지 例句②（星期）",
+              "question": "언제 공부해요?",
+              "questionPron": "언제 공부해요?",
+              "questionRom": "eon-je gong-bu-hae-yo?",
+              "answer": "월요일부터 금요일까지 공부해요.",
+              "answerPron": "워료일부터 그묘일까지 공부해요.",
+              "answerRom": "wo-ryo-il-bu-teo geu-myo-il-kka-ji gong-bu-hae-yo.",
+              "answerTemplate": "[星期1]부터 [星期2]까지 공부해요.",
+              "zh": "什麼時候讀書？／從星期一到星期五讀書。",
+              "note": "월요일 [워료일]、금요일 [그묘일]。"
+            },
+            {
+              "id": "p162_ex3",
+              "type": "example",
+              "number": 0,
+              "answerType": "direct",
+              "focus": "N부터 N까지 例句③（日期）",
+              "question": "언제 여행을 가요?",
+              "questionPron": "언제 여행을 가요?",
+              "questionRom": "eon-je yeo-haeng-eul ga-yo?",
+              "answer": "5일부터 9일까지 여행을 가요.",
+              "answerReading": "오 일부터 구 일까지 여행을 가요.",
+              "answerPron": "오일부터 구일까지 여행을 가요.",
+              "answerRom": "o-il-bu-teo gu-il-kka-ji yeo-haeng-eul ga-yo.",
+              "answerTemplate": "[數字]일부터 [數字]일까지 여행을 가요.",
+              "zh": "什麼時候去旅行？／從 5 號到 9 號去旅行。",
+              "note": "日期「일」搭配漢字詞數字（오 일 / 구 일）。"
+            },
+            {
+              "id": "p162_1",
+              "type": "practice",
+              "number": 1,
+              "answerType": "direct",
+              "focus": "p.162 #1（06:15 → 07:15）",
+              "question": "몇 시부터 몇 시까지 운동을 해요?",
+              "questionPron": "멷 시부터 멷 시까지 운동을 해요?",
+              "questionRom": "myeot si-bu-teo myeot si-kka-ji un-dong-eul hae-yo?",
+              "answer": "6시 15분부터 7시 15분까지 운동을 해요.",
+              "answerReading": "여섯 시 십오 분부터 일곱 시 십오 분까지 운동을 해요.",
+              "answerPron": "여섣 씨 시보 분부터 일곱 씨 시보 분까지 운동을 해요.",
+              "answerRom": "yeo-seot ssi si-bo bun-bu-teo il-gop ssi si-bo bun-kka-ji un-dong-eul hae-yo.",
+              "answerTemplate": "[起點]부터 [終點]까지 운동을 해요.",
+              "zh": "幾點到幾點運動？／從 6 點 15 分到 7 點 15 分運動。"
+            },
+            {
+              "id": "p162_2",
+              "type": "practice",
+              "number": 2,
+              "answerType": "direct",
+              "focus": "p.162 #2（05:10 → 09:50）",
+              "question": "몇 시부터 몇 시까지 아르바이트를 해요?",
+              "questionPron": "멷 시부터 멷 시까지 아르바이트를 해요?",
+              "questionRom": "myeot si-bu-teo myeot si-kka-ji a-reu-ba-i-teu-reul hae-yo?",
+              "answer": "5시 10분부터 9시 50분까지 아르바이트를 해요.",
+              "answerReading": "다섯 시 십 분부터 아홉 시 오십 분까지 아르바이트를 해요.",
+              "answerPron": "다섣 씨 십 뿐부터 아홉 씨 오십 뿐까지 아르바이트를 해요.",
+              "answerRom": "da-seot ssi sip ppun-bu-teo a-hop ssi o-sip ppun-kka-ji a-reu-ba-i-teu-reul hae-yo.",
+              "answerTemplate": "[起點]부터 [終點]까지 아르바이트를 해요.",
+              "zh": "幾點到幾點打工？／從 5 點 10 分到 9 點 50 分打工。"
+            },
+            {
+              "id": "p162_3",
+              "type": "practice",
+              "number": 3,
+              "answerType": "direct",
+              "focus": "p.162 #3（02:00 → 05:30 過去式）",
+              "question": "어제 몇 시부터 몇 시까지 잤어요?",
+              "questionPron": "어제 멷 시부터 멷 시까지 자써요?",
+              "questionRom": "eo-je myeot si-bu-teo myeot si-kka-ji ja-sseo-yo?",
+              "answer": "2시부터 5시 30분까지 잤어요.",
+              "altAnswer": "2시부터 5시 반까지 잤어요.",
+              "answerReading": "두 시부터 다섯 시 삼십 분까지 잤어요.",
+              "answerPron": "두 시부터 다섣 씨 삼십 뿐까지 자써요.",
+              "answerRom": "du si-bu-teo da-seot ssi sam-sip ppun-kka-ji ja-sseo-yo.",
+              "answerTemplate": "[起點]부터 [終點]까지 잤어요.",
+              "zh": "昨天幾點睡到幾點？／從 2 點睡到 5 點 30 分。",
+              "note": "30분 也可唸成「반」（5시 반）；問句為過去式，回答維持「잤어요」。"
+            },
+            {
+              "id": "p162_4",
+              "type": "practice",
+              "number": 4,
+              "answerType": "direct",
+              "focus": "p.162 #4（3월 → 6월 예외 유월!）",
+              "question": "언제부터 언제까지 한국어를 공부해요?",
+              "questionPron": "언제부터 언제까지 한구거를 공부해요?",
+              "questionRom": "eon-je-bu-teo eon-je-kka-ji han-gu-geo-reul gong-bu-hae-yo?",
+              "answer": "3월부터 6월까지 한국어를 공부해요.",
+              "answerReading": "삼월부터 유월까지 한국어를 공부해요.",
+              "answerPron": "사뭘부터 유월까지 한구거를 공부해요.",
+              "answerRom": "sa-mwol-bu-teo yu-wol-kka-ji han-gu-geo-reul gong-bu-hae-yo.",
+              "answerTemplate": "[月份]부터 [月份]까지 한국어를 공부해요.",
+              "zh": "從什麼時候到什麼時候學韓文？／從 3 月到 6 月學韓文。",
+              "listeningTip": "必考發音：6월 唸 [유월]（不可唸 육월）！"
+            },
+            {
+              "id": "p162_5",
+              "type": "practice",
+              "number": 5,
+              "answerType": "direct",
+              "focus": "p.162 #5（銀行營業時間 9:00 ~ 4:00）",
+              "question": "은행은 몇 시부터 몇 시까지 해요?",
+              "questionPron": "으냉은 멷 시부터 멷 시까지 해요?",
+              "questionRom": "eu-naeng-eun myeot si-bu-teo myeot si-kka-ji hae-yo?",
+              "answer": "9시부터 4시까지 해요.",
+              "answerReading": "아홉 시부터 네 시까지 해요.",
+              "answerPron": "아홉 씨부터 네 시까지 해요.",
+              "answerRom": "a-hop ssi-bu-teo ne si-kka-ji hae-yo.",
+              "answerTemplate": "[起點]부터 [終點]까지 해요.",
+              "zh": "銀行從幾點營業到幾點？／從 9 點到 4 點。",
+              "note": "「넷」接量詞 시 要簡化為「네 시」（非 넷 시）。"
+            }
+          ]
+        },
+        {
+          "id": "p163_ege_hante",
+          "page": "163",
+          "title": "N에게/한테 // N에게서/한테서（給・向／從…那裡；含 께・에）",
+          "grammar": "人／動物對象 → 에게(書面) / 한테(口語) ｜ 長輩敬語 → 께 ｜ 植物／無生物 → 에 ｜ 動作來源（從…收到） → 에게서 / 한테서",
+          "sourceNote": "依課本第 9 課 p.163 原頁整理（3 組例句＋2 句對比句＋연습 1~6 看圖完成句）。",
+          "items": [
+            {
+              "id": "p163_ex1",
+              "type": "example",
+              "number": 0,
+              "answerType": "direct",
+              "focus": "N에게 例句①（書面常用）",
+              "question": "누구에게 전화를 해요?",
+              "questionPron": "누구에게 전화를 해요?",
+              "questionRom": "nu-gu-e-ge jeon-hwa-reul hae-yo?",
+              "answer": "제 동생이 중국에서 살아요. 동생에게 전화를 해요.",
+              "answerPron": "제 동생이 중구게서 사라요. 동생에게 전화를 해요.",
+              "answerRom": "je dong-saeng-i jung-gu-ge-seo sa-ra-yo. dong-saeng-e-ge jeon-hwa-reul hae-yo.",
+              "answerTemplate": "[對象]에게 전화를 해요.",
+              "zh": "打電話給誰？／我弟妹住在中國，我打電話給弟妹。",
+              "listeningTip": "聽到「누구에게（給誰）」→ 直接回答人稱＋에게（口語可換 한테）。"
+            },
+            {
+              "id": "p163_ex2",
+              "type": "example",
+              "number": 0,
+              "answerType": "direct",
+              "focus": "N한테 例句②（口語常用）",
+              "question": "누구한테 한국어를 가르쳐요?",
+              "questionPron": "누구한테 한구거를 가르쳐요?",
+              "questionRom": "nu-gu-han-te han-gu-geo-reul ga-reu-chyeo-yo?",
+              "answer": "외국인 학생들한테 한국어를 가르쳐요.",
+              "answerPron": "외구긴 학쌩들한테 한구거를 가르쳐요.",
+              "answerRom": "oe-gu-gin hak-saeng-deul-han-te han-gu-geo-reul ga-reu-chyeo-yo.",
+              "answerTemplate": "[對象]한테 한국어를 가르쳐요.",
+              "zh": "教誰韓文？／教外國學生們韓文。",
+              "note": "한테 與 에게 意思相同，한테 較口語、에게 較書面。"
+            },
+            {
+              "id": "p163_ex3",
+              "type": "example",
+              "number": 0,
+              "answerType": "direct",
+              "focus": "N한테서 例句③（從…那裡收到）",
+              "question": "누구한테서 생일 선물을 받았어요?",
+              "questionPron": "누구한테서 생일 선무를 바다써요?",
+              "questionRom": "nu-gu-han-te-seo saeng-il seon-mu-reul ba-da-sseo-yo?",
+              "answer": "친구한테서 편지와 선물을 받았어요.",
+              "altAnswer": "친구에게서 편지와 선물을 받았어요.",
+              "answerPron": "친구한테서 편지와 선무를 바다써요.",
+              "answerRom": "chin-gu-han-te-seo pyeon-ji-wa seon-mu-reul ba-da-sseo-yo.",
+              "answerTemplate": "[來源人]한테서 / 에게서 [東西]을/를 받았어요.",
+              "zh": "從誰那裡收到生日禮物？／從朋友那裡收到信和禮物。",
+              "listeningTip": "方向相反！給（주다/보내다/가르치다）用 에게/한테；收到（받다）用 에게서/한테서。"
+            },
+            {
+              "id": "p163_ex4",
+              "type": "sentence",
+              "number": 0,
+              "focus": "無生物／植物 → 에",
+              "ko": "매일 나무에 물을 줘요.",
+              "pron": "매일 나무에 무를 줘요.",
+              "rom": "mae-il na-mu-e mu-reul jwo-yo.",
+              "zh": "每天給樹澆水。",
+              "note": "無生物（樹、花、學校、公司）不可用 에게/한테，必須用「에」！"
+            },
+            {
+              "id": "p163_ex5",
+              "type": "sentence",
+              "number": 0,
+              "focus": "長輩敬語 → 께",
+              "ko": "부모님께 편지를 보내요.",
+              "pron": "부모님께 편지를 보내요.",
+              "rom": "bu-mo-nim-kke pyeon-ji-reul bo-nae-yo.",
+              "zh": "寄信給父母。",
+              "note": "父母、老師、爺爺奶奶等長輩對象用敬語助詞「께」（也可替換 에게/한테 更恭敬）。"
+            },
+            {
+              "id": "p163_1",
+              "type": "sentence",
+              "number": 1,
+              "focus": "p.163 #1（送禮物給朋友）",
+              "ko": "오늘 미호 씨의 생일이에요. 그래서 저는 미호 씨에게 선물을 줘요.",
+              "pron": "오늘 미호 씨에 생이리에요. 그래서 저는 미호 씨에게 선무를 줘요.",
+              "rom": "o-neul mi-ho ssi-ui saeng-i-ri-e-yo. geu-rae-seo jeo-neun mi-ho ssi-e-ge seon-mu-reul jwo-yo.",
+              "zh": "今天是美穗的生日，所以我送禮物給美穗。",
+              "note": "亦可用口語「미호 씨한테」或「생일 선물을 줘요 / 주겠어요」。"
+            },
+            {
+              "id": "p163_2",
+              "type": "sentence",
+              "number": 2,
+              "focus": "p.163 #2（寄東西給在錫）",
+              "ko": "재석 씨는 지금 미국에서 공부해요. 재석 씨는 김치를 좋아해요. 그래서 저는 재석 씨에게 김치를 보내요.",
+              "pron": "재석 씨는 지금 미구게서 공부해요. 재석 씨는 김치를 조아해요. 그래서 저는 재석 씨에게 김치를 보내요.",
+              "rom": "jae-seok ssi-neun ji-geum mi-gu-ge-seo gong-bu-hae-yo. jae-seok ssi-neun gim-chi-reul jo-a-hae-yo. geu-rae-seo jeo-neun jae-seok ssi-e-ge gim-chi-reul bo-nae-yo.",
+              "zh": "在錫現在在美國讀書。在錫喜歡泡菜，所以我寄泡菜給在錫。",
+              "note": "亦可用口語「재석 씨한테」或「김치 소포를 보내요」。"
+            },
+            {
+              "id": "p163_3",
+              "type": "sentence",
+              "number": 3,
+              "focus": "p.163 #3（老師教學生）",
+              "ko": "선생님이 학생들에게 한국어를 가르쳐요.",
+              "pron": "선생니미 학쌩드레게 한구거를 가르쳐요.",
+              "rom": "seon-saeng-ni-mi hak-saeng-deu-re-ge han-gu-geo-reul ga-reu-chyeo-yo.",
+              "zh": "老師教學生們韓文。",
+              "note": "亦可用口語「학생들한테」。"
+            },
+            {
+              "id": "p163_4",
+              "type": "sentence",
+              "number": 4,
+              "focus": "p.163 #4（長輩敬語：께）",
+              "ko": "저는 매일 어머니께 전화를 해요.",
+              "pron": "저는 매일 어머니께 전화를 해요.",
+              "rom": "jeo-neun mae-il eo-meo-ni-kke jeon-hwa-reul hae-yo.",
+              "zh": "我每天打電話給媽媽。",
+              "note": "「어머니（母親）」是長輩，課本標準用法接敬語助詞「께」！"
+            },
+            {
+              "id": "p163_5",
+              "type": "sentence",
+              "number": 5,
+              "focus": "p.163 #5（動物也用 에게/한테）",
+              "ko": "고양이가 생선을 좋아해요. 그래서 고양이에게 생선을 줘요.",
+              "pron": "고양이가 생서늘 조아해요. 그래서 고양이에게 생서늘 줘요.",
+              "rom": "go-yang-i-ga saeng-seo-neul jo-a-hae-yo. geu-rae-seo go-yang-i-e-ge saeng-seo-neul jwo-yo.",
+              "zh": "貓咪喜歡魚，所以我給貓咪吃魚。",
+              "note": "有生命的動物（貓、狗）同樣用「에게 / 한테」（亦可用「고양이한테」）。"
+            },
+            {
+              "id": "p163_6",
+              "type": "sentence",
+              "number": 6,
+              "focus": "p.163 #6（植物／無生物用 에）",
+              "ko": "집에 꽃이 많아요. 그래서 매일 어머니는 꽃에 물을 줘요.",
+              "pron": "지베 꼬치 마나요. 그래서 매일 어머니는 꼬체 무를 줘요.",
+              "rom": "ji-be kko-chi ma-na-yo. geu-rae-seo mae-il eo-meo-ni-neun kko-che mu-reul jwo-yo.",
+              "zh": "家裡有很多花，所以媽媽每天給花澆水。",
+              "note": "花是植物（非人／動物），不可寫 꽃에게，必須用「꽃에 [꼬체]」！꽃이 口蓋音化唸 [꼬치]。"
+            }
+          ]
+        },
+        {
+          "id": "p164_wagwa_gachi",
+          "page": "164",
+          "title": "N와/과 같이（和 N 一起；口語 N하고 같이）",
+          "grammar": "名詞無收尾音 + 와 같이 ｜ 有收尾音 + 과 같이 ｜ 口語通用 + 하고 같이（같이 唸 [가치]）",
+          "sourceNote": "依課本第 9 課 p.164 原頁整理（3 組例句與 연습 1~5 練習問答）。",
+          "items": [
+            {
+              "id": "p164_ex1",
+              "type": "example",
+              "number": 0,
+              "answerType": "direct",
+              "focus": "N와 같이 例句①（無收尾音）",
+              "question": "누구와 같이 살아요?",
+              "questionPron": "누구와 가치 사라요?",
+              "questionRom": "nu-gu-wa ga-chi sa-ra-yo?",
+              "answer": "주영 씨와 같이 살아요.",
+              "altAnswer": "주영 씨하고 같이 살아요.",
+              "answerPron": "주영 씨와 가치 사라요.",
+              "answerRom": "ju-yeong ssi-wa ga-chi sa-ra-yo.",
+              "answerTemplate": "[人名]와 같이 살아요.",
+              "zh": "和誰一起住？／和珠英一起住。",
+              "listeningTip": "같이 口蓋音化固定唸 [가치]（不可唸 가티）。",
+              "note": "「씨」無收尾音 → 接 와。"
+            },
+            {
+              "id": "p164_ex2",
+              "type": "example",
+              "number": 0,
+              "answerType": "direct",
+              "focus": "N과 같이 例句②（有收尾音）",
+              "question": "누구와 같이 여행을 가요?",
+              "questionPron": "누구와 가치 여행을 가요?",
+              "questionRom": "nu-gu-wa ga-chi yeo-haeng-eul ga-yo?",
+              "answer": "부모님과 같이 여행을 가요.",
+              "altAnswer": "부모님하고 같이 여행을 가요.",
+              "answerPron": "부모님과 가치 여행을 가요.",
+              "answerRom": "bu-mo-nim-gwa ga-chi yeo-haeng-eul ga-yo.",
+              "answerTemplate": "[對象]과 같이 여행을 가요.",
+              "zh": "和誰一起去旅行？／和父母一起去旅行。",
+              "note": "「부모님」有收尾音 ㅁ → 接 과。"
+            },
+            {
+              "id": "p164_ex3",
+              "type": "example",
+              "number": 0,
+              "answerType": "direct",
+              "focus": "N하고 같이 例句③（口語通用）",
+              "question": "필립 씨, 어제 뭐 했어요?",
+              "questionPron": "필립 씨, 어제 뭐 해써요?",
+              "questionRom": "pil-lip ssi, eo-je mwo hae-sseo-yo?",
+              "answer": "재석 씨하고 같이 테니스를 쳤어요.",
+              "answerPron": "재석 씨하고 가치 테니스를 쳐써요.",
+              "answerRom": "jae-seok ssi-ha-go ga-chi te-ni-seu-reul chyeo-sseo-yo.",
+              "answerTemplate": "[對象]하고 같이 [過去式動作].",
+              "zh": "菲利普，昨天做了什麼？／和在錫一起打了網球。",
+              "note": "「하고」不限有無收尾音，口語最常用。"
+            },
+            {
+              "id": "p164_1",
+              "type": "practice",
+              "number": 1,
+              "answerType": "direct",
+              "focus": "p.164 #1（누구와 같이 점심을 먹어요?）",
+              "question": "보통 누구와 같이 점심을 먹어요?",
+              "questionPron": "보통 누구와 가치 점시믈 머거요?",
+              "questionRom": "bo-tong nu-gu-wa ga-chi jeom-si-meul meo-geo-yo?",
+              "answer": "친구와 같이 점심을 먹어요.",
+              "altAnswer": "친구하고 같이 점심을 먹어요.",
+              "answerPron": "친구와 가치 점시믈 머거요.",
+              "answerRom": "chin-gu-wa ga-chi jeom-si-meul meo-geo-yo.",
+              "answerTemplate": "[對象]와/과(하고) 같이 점심을 먹어요.",
+              "zh": "平常和誰一起吃午餐？／和朋友一起吃午餐。",
+              "note": "朋友「친구」無收尾音接 와（也可填 동생과、부모님과 等自由作答）。"
+            },
+            {
+              "id": "p164_2",
+              "type": "practice",
+              "number": 2,
+              "answerType": "direct",
+              "focus": "p.164 #2（누구와 같이 여행을 가요?）",
+              "question": "누구와 같이 여행을 가요?",
+              "questionPron": "누구와 가치 여행을 가요?",
+              "questionRom": "nu-gu-wa ga-chi yeo-haeng-eul ga-yo?",
+              "answer": "가족과 같이 여행을 가요.",
+              "altAnswer": "부모님과 같이 여행을 가요.",
+              "answerPron": "가족꽈 가치 여행을 가요.",
+              "answerRom": "ga-jok-kkwa ga-chi yeo-haeng-eul ga-yo.",
+              "answerTemplate": "[對象]와/과(하고) 같이 여행을 가요.",
+              "zh": "和誰一起去旅行？／和家人一起去旅行。",
+              "note": "가족 有收尾音 ㄱ → 接 과，ㄱ+ㄱ 緊音化唸 [가족꽈]；插圖為全家福。"
+            },
+            {
+              "id": "p164_3",
+              "type": "practice",
+              "number": 3,
+              "answerType": "direct",
+              "focus": "p.164 #3（친구들과 같이）",
+              "question": "지난 주말에 누구와 같이 바다에 갔어요?",
+              "questionPron": "지난 주마레 누구와 가치 바다에 가써요?",
+              "questionRom": "ji-nan ju-ma-re nu-gu-wa ga-chi ba-da-e ga-sseo-yo?",
+              "answer": "친구들과 같이 바다에 갔어요.",
+              "altAnswer": "친구들하고 같이 바다에 갔어요.",
+              "answerPron": "친구들과 가치 바다에 가써요.",
+              "answerRom": "chin-gu-deul-gwa ga-chi ba-da-e ga-sseo-yo.",
+              "answerTemplate": "친구들과/하고 같이 바다에 갔어요.",
+              "zh": "上週末和誰一起去海邊？／和朋友們一起去海邊。",
+              "note": "「친구들」有收尾音 ㄹ → 接 과 같이（非 와 같이）。"
+            },
+            {
+              "id": "p164_4",
+              "type": "practice",
+              "number": 4,
+              "answerType": "statement",
+              "focus": "p.164 #4（한국 친구와 같이）",
+              "question": "왕명 씨는 한국말을 아주 잘해요.",
+              "questionPron": "왕명 씨는 한궁마를 아주 잘해요.",
+              "questionRom": "wang-myeong ssi-neun han-gung-ma-reul a-ju jal-hae-yo.",
+              "answer": "감사합니다. 저는 매일 한국 친구와 같이 이야기를 해요.",
+              "altAnswer": "감사합니다. 저는 매일 한국 친구하고 같이 이야기를 해요.",
+              "answerPron": "감사함니다. 저는 매일 한국 친구와 가치 이야기를 해요.",
+              "answerRom": "gam-sa-ham-ni-da. jeo-neun mae-il han-guk chin-gu-wa ga-chi i-ya-gi-reul hae-yo.",
+              "answerTemplate": "감사합니다. 저는 매일 한국 친구와/하고 같이 이야기를 해요.",
+              "zh": "王明韓文說得真好。／謝謝，我每天都和韓國朋友一起聊天。",
+              "listeningTip": "한국말 鼻音化唸 [한궁말]；「친구」無收尾音接 와 같이。"
+            },
+            {
+              "id": "p164_5",
+              "type": "practice",
+              "number": 5,
+              "answerType": "direct",
+              "focus": "p.164 #5（누구하고 같이 살아요?）",
+              "question": "지금 누구하고 같이 살아요?",
+              "questionPron": "지금 누구하고 가치 사라요?",
+              "questionRom": "ji-geum nu-gu-ha-go ga-chi sa-ra-yo?",
+              "answer": "가족하고 같이 살아요.",
+              "altAnswer": "부모님과 같이 살아요.",
+              "answerPron": "가조카고 가치 사라요.",
+              "answerRom": "ga-jo-ka-go ga-chi sa-ra-yo.",
+              "answerTemplate": "[對象]하고/와/과 같이 살아요. (或 혼자 살아요.)",
+              "zh": "現在和誰一起住？／和家人一起住。",
+              "note": "가족(ㄱ)+하고(ㅎ) 激音化唸 [가조카고]；若是自己住可答「혼자 살아요」（不加 같이）。"
             }
           ]
         }
@@ -5096,6 +5808,41 @@ const koreanSentences = {
       "rom": "nal-ssi-ga eo-ttae-yo? / mu-seun gye-jeol",
       "meaning": "天氣如何／什麼季節？（10課）",
       "replyPattern": "봄/여름/가을/겨울；맑아요[말가요]/흐려요/더워요/추워요/비가 와요/눈이 와요"
+    },
+    {
+      "keyword": "V-겠어요? / V-겠-",
+      "speak": "무엇을 드시겠어요? 저는 비빔밥을 먹겠어요.",
+      "rom": "V-ge-sseo-yo",
+      "meaning": "會／打算／點餐詢問／推測（8課 p.149）",
+      "replyPattern": "意志/點餐：저는 [動作/食物]-겠어요 ｜ 否定：안 V-겠어요 / V-지 않겠어요"
+    },
+    {
+      "keyword": "왜 ...? → 그래서",
+      "speak": "길이 막혔어요. 그래서 늦었어요.",
+      "rom": "wae ... geu-rae-seo",
+      "meaning": "為什麼…？→ 所以（9課 p.161）",
+      "replyPattern": "[原因句]. 그래서 [結果句].（兩句都依實際時間用現在或過去式）"
+    },
+    {
+      "keyword": "[N]부터 [N]까지",
+      "speak": "다섯 시부터 여섯 시 십 분까지 운동해요.",
+      "rom": "bu-teo ... kka-ji",
+      "meaning": "從…到…（9課 p.162）",
+      "replyPattern": "起點부터 終點까지（時用固有詞；分/日/月用漢字詞，6월=유월）"
+    },
+    {
+      "keyword": "누구에게/한테/께 · 에게서/한테서",
+      "speak": "친구한테서 편지와 선물을 받았어요.",
+      "rom": "e-ge / han-te / kke / e-ge-seo",
+      "meaning": "給／向／對…・從…那裡（9課 p.163）",
+      "replyPattern": "人/動物 에게·한테 ｜ 長輩 께 ｜ 植物/無生物 에 ｜ 來源 에게서·한테서"
+    },
+    {
+      "keyword": "누구와/과(하고) 같이",
+      "speak": "부모님과 같이 여행을 가요.",
+      "rom": "wa / gwa / ha-go ga-chi",
+      "meaning": "和誰一起（9課 p.164）",
+      "replyPattern": "無收尾 와 같이 / 有收尾 과 같이 / 口語通用 하고 같이（같이 [가치]）"
     }
   ],
   "vocabularyAndConjugation": {
@@ -5655,6 +6402,37 @@ const koreanSentences = {
       ]
     },
     {
+      "id": "ch8_get",
+      "title": "8課 p.149・V-겠-（意志・意願詢問・推測）",
+      "formula": "動詞詞幹 + -겠어요 / -겠습니다（不論有無收尾音皆直接接 -겠-）｜ 否定：안 V-겠어요 / V-지 않겠어요",
+      "items": [
+        {
+          "ko": "① 意志／決心：열심히 공부하겠어요.",
+          "pron": "열씨미 공부하게써요.",
+          "zh": "我會認真讀書。（第一人稱陳述）",
+          "speak": "열심히 공부하겠어요."
+        },
+        {
+          "ko": "② 否定決心：피우지 않겠어요. / 안 하겠어요.",
+          "pron": "피우지 안케써요. / 안 하게써요.",
+          "zh": "我不抽了／我不玩了。（ㅎ+ㄱ 激音化 [안케써요]）",
+          "speak": "피우지 않겠어요. 컴퓨터 게임을 안 하겠어요."
+        },
+        {
+          "ko": "③ 詢問意願／點餐：무엇을 드시겠어요? → 비빔밥을 먹겠어요.",
+          "pron": "무어슬 드시게써요? → 비빔빠블 먹께써요.",
+          "zh": "請問想吃什麼？→ 我要吃拌飯。（먹겠어요 [먹께써요]）",
+          "speak": "무엇을 드시겠어요? 저는 비빔밥을 먹겠어요."
+        },
+        {
+          "ko": "④ 推測（不確定）：저도 잘 모르겠어요.",
+          "pron": "저도 잘 모르게써요.",
+          "zh": "我也不太清楚。（推測語氣，常見於聽力對話）",
+          "speak": "저도 잘 모르겠어요."
+        }
+      ]
+    },
+    {
       "id": "ch9_time",
       "title": "9課・時間（固有詞時＋漢字詞分＋一日時段）",
       "formula": "시(點) / 시간(小時)：한, 두, 세, 네, 다섯, 여섯, 일곱, 여덟, 아홉, 열, 열한, 열두 ｜ 분(分)：일, 이, 삼… 삼십(=반)",
@@ -5694,6 +6472,37 @@ const koreanSentences = {
           "pron": "이러나요 / 시자캐요 / 끈나요",
           "zh": "起床／開始／結束",
           "speak": "일어나요, 시작해요, 끝나요."
+        }
+      ]
+    },
+    {
+      "id": "ch9_grammar",
+      "title": "9課 p.161–164・四大核心文法速查（그래서・부터~까지・에게/한테/께/에・와/과 같이）",
+      "formula": "① [原因]. 그래서 [結果]. ｜ ② [起點]부터 [終點]까지 ｜ ③ 人/動物 에게·한테(給) / 에게서·한테서(從) / 長輩 께 / 植物 에 ｜ ④ 無收尾 와 / 有收尾 과 / 通用 하고 + 같이 [가치]",
+      "items": [
+        {
+          "ko": "p.161 그래서：길이 많이 막혔어요. 그래서 학교에 늦었어요.",
+          "pron": "기리 마니 마켜써요. 그래서 학꾜에 느저써요.",
+          "zh": "路很塞，所以上學遲到了。",
+          "speak": "길이 많이 막혔어요. 그래서 학교에 늦었어요."
+        },
+        {
+          "ko": "p.162 N부터 N까지：3월부터 6월까지 한국어를 공부해요.",
+          "pron": "사뭘부터 유월까지 한구거를 공부해요.",
+          "zh": "從 3 月到 6 月學韓文。（必考：6월 = 유월！）",
+          "speak": "삼월부터 유월까지 한국어를 공부해요."
+        },
+        {
+          "ko": "p.163 人/動物 vs 長輩 vs 植物：친구한테 / 어머니께 / 꽃에 물을 줘요",
+          "pron": "친구한테 / 어머니께 / 꼬체 무를 줘요",
+          "zh": "朋友(한테/에게)、母親/長輩(께)、花/樹(에)；「收到」改用 한테서/에게서。",
+          "speak": "친구한테서 편지를 받았어요. 어머니께 전화를 해요. 꽃에 물을 줘요."
+        },
+        {
+          "ko": "p.164 N와/과 같이：친구와 같이 / 부모님과 같이 / 친구하고 같이",
+          "pron": "친구와 가치 / 부모님과 가치 / 친구하고 가치",
+          "zh": "無收尾接 와、有收尾接 과、口語通用 하고（같이 唸 [가치]）。",
+          "speak": "친구와 같이 점심을 먹어요. 부모님과 같이 여행을 가요."
         }
       ]
     },

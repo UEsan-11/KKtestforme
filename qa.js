@@ -89,13 +89,16 @@
 
   function getQAItemSpeakQuestion(it) {
     if (it.itemKind === 'phone') return cleanKoreanForSpeech(it.ko);
-    if (it.itemKind === 'sentence') return cleanKoreanForSpeech(it.ko);
+    if (it.itemKind === 'sentence') return cleanKoreanForSpeech(it.ko, it.koReading);
     if (it.itemKind === 'tf') return cleanKoreanForSpeech(it.statement);
     return cleanKoreanForSpeech(it.question, it.questionReading);
   }
 
   function getQAItemAnswerType(it) {
     if (!it || it.itemKind !== 'qa') return '';
+    if (it.answerType === 'statement' || it.answerType === 'none') {
+      return '';
+    }
     if (it.answerType === 'yesno' || it.answerType === 'direct' || it.answerType === 'both') {
       return it.answerType;
     }
@@ -570,7 +573,7 @@
               </div>
             `);
           } else if (it.type === 'sentence' && it.ko) {
-            const spk = cleanKoreanForSpeech(it.ko);
+            const spk = cleanKoreanForSpeech(it.ko, it.koReading);
             parts.push(`
               <div class="qa-browse-item">
                 <div class="qa-browse-row">
@@ -582,6 +585,7 @@
                   <button type="button" class="mini-speak" data-qa-speak="${qaEsc(spk)}">🔊</button>
                 </div>
                 <div class="qa-browse-zh">${qaEsc(it.zh || '')}</div>
+                ${it.note ? `<div class="qa-browse-tpl" style="color:#fde68a;">📌 ${qaEsc(it.note)}</div>` : ''}
               </div>
             `);
           } else if (it.type === 'phone' && it.ko) {
