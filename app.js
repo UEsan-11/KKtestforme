@@ -2275,7 +2275,8 @@ function checkTypingAnswer(skipped = false) {
         isCorrect = (cleanInput === cleanPron) || (normalized === q.rom.toLowerCase());
       }
     } else if (q.kind === 'vocab') {
-      isCorrect = cleanInput === q.word;
+      const normVocab = s => String(s || '').replace(/[\s?!.,~。？！，、]/g, '');
+      isCorrect = normVocab(rawInput) === normVocab(q.word);
     }
   }
 

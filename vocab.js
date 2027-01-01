@@ -1,5 +1,5 @@
 // =====================================================
-// 中央韓國語 1（중앙 한국어 1）1과～10과 單字分類清單（v15.3：補齊 p.88–89 與聽力頁出現之 9 詞，共 444 個）
+// 中央韓國語 1（중앙 한국어 1）1과～10과 ＋ 自訂數字／單位／常用語 單字分類清單（v15.8：新增 86 筆，共 530 個）
 // pos 值：v(動詞/藍)、n(名詞/橘)、a(形容詞/綠)、va(動形共用/紫，配 posUsage 分開用法)、
 //         adv(副詞/灰)、conj(連接詞/灰)、interrog(疑問詞/灰)、pron(代名詞/灰)；
 //         量詞/單位詞標 pos:'n', posSub:'counter'。
@@ -15,10 +15,14 @@ const VOCAB_CATEGORIES = [
   { id: "8과", zh: "8과（餐廳點餐・味道・量詞）（80個）", en: "Ch.8 (Ordering, Tastes & Counters) (80)", ko: "8과 (주문·맛·단위명사) (80개)" },
   { id: "9과", zh: "9과（一天作息・時間表達）（33個）", en: "Ch.9 (Daily Routine & Time) (33)", ko: "9과 (하루 일과·시간) (33개)" },
   { id: "10과", zh: "10과（季節・天氣・休閒）（37個）", en: "Ch.10 (Seasons, Weather & Leisure) (37)", ko: "10과 (계절·날씨·여가) (37개)" },
+  { id: "自訂數字・漢字詞", zh: "自訂・數字① 漢字詞（數數字）（22個）", en: "Custom Numbers: Sino-Korean (22)", ko: "내 단어: 한자어 숫자 (22개)" },
+  { id: "自訂數字・固有詞", zh: "自訂・數字② 固有詞（數數量）（20個）", en: "Custom Numbers: Native Korean (20)", ko: "내 단어: 고유어 숫자 (20개)" },
+  { id: "自訂數字・單位", zh: "自訂・數字③ 單位／量詞（25個）", en: "Custom Numbers: Counters & Units (25)", ko: "내 단어: 단위·수량명사 (25개)" },
+  { id: "自訂常用語", zh: "自訂・常用生活語（19個）", en: "Custom: Everyday Phrases (19)", ko: "내 단어: 생활 표현 (19개)" },
 ];
 
 // =====================================================
-// 單字題庫（共 444 個單字，依課別整理）
+// 單字題庫（共 530 個單字，依課別整理）
 // =====================================================
 const VOCAB_QUESTIONS = [
 
@@ -485,4 +489,98 @@ const VOCAB_QUESTIONS = [
   { cat: "10과", word: "춥다", rom: "chupda", pos: "a", meaning: {"zh": "冷", "en": "Cold (weather)", "ko": "겨울처럼 기온이 낮다 (冷)"} },
   { cat: "10과", word: "휴가", rom: "hyuga", pos: "n", meaning: {"zh": "休假／度假", "en": "Vacation / Leave", "ko": "직장이나 학교에서 일정 기간 쉼 (休假／度假)"} },
   { cat: "10과", word: "흐리다", rom: "heurida", pos: "a", meaning: {"zh": "陰天", "en": "Cloudy", "ko": "하늘에 구름이 많이 끼다 (陰天)"} },
+
+  // ---------- 自訂數字・漢字詞（共 22 個）----------
+  { cat: "自訂數字・漢字詞", word: "공", rom: "gong", pos: "n", meaning: {"zh": "0（漢字詞・電話號碼／編號用）", "en": "0 (phone/ID code)", "ko": "전화번호·번호의 0 (0（漢字詞・電話號碼／編號用）)"} },
+  { cat: "自訂數字・漢字詞", word: "영", rom: "yeong", pos: "n", meaning: {"zh": "0（漢字詞・數數／溫度／分數用）", "en": "0 (zero, math/temp)", "ko": "숫자·온도의 0 (0（漢字詞・數數／溫度／分數用）)"} },
+  { cat: "自訂數字・漢字詞", word: "일", rom: "il", pos: "n", meaning: {"zh": "1（漢字詞）", "en": "1 (Sino-Korean)", "ko": "한자어 숫자 1 (1（漢字詞）)"} },
+  { cat: "自訂數字・漢字詞", word: "이", rom: "i", pos: "n", meaning: {"zh": "2（漢字詞）", "en": "2 (Sino-Korean)", "ko": "한자어 숫자 2 (2（漢字詞）)"} },
+  { cat: "自訂數字・漢字詞", word: "삼", rom: "sam", pos: "n", meaning: {"zh": "3（漢字詞）", "en": "3 (Sino-Korean)", "ko": "한자어 숫자 3 (3（漢字詞）)"} },
+  { cat: "自訂數字・漢字詞", word: "사", rom: "sa", pos: "n", meaning: {"zh": "4（漢字詞）", "en": "4 (Sino-Korean)", "ko": "한자어 숫자 4 (4（漢字詞）)"} },
+  { cat: "自訂數字・漢字詞", word: "오", rom: "o", pos: "n", meaning: {"zh": "5（漢字詞）", "en": "5 (Sino-Korean)", "ko": "한자어 숫자 5 (5（漢字詞）)"} },
+  { cat: "自訂數字・漢字詞", word: "육", rom: "yuk", pos: "n", meaning: {"zh": "6（漢字詞；6월 唸 유월）", "en": "6 (Sino-Korean; June=유월)", "ko": "한자어 숫자 6 (6（漢字詞；6월 唸 유월）)"} },
+  { cat: "自訂數字・漢字詞", word: "칠", rom: "chil", pos: "n", meaning: {"zh": "7（漢字詞）", "en": "7 (Sino-Korean)", "ko": "한자어 숫자 7 (7（漢字詞）)"} },
+  { cat: "自訂數字・漢字詞", word: "팔", rom: "pal", pos: "n", meaning: {"zh": "8（漢字詞）", "en": "8 (Sino-Korean)", "ko": "한자어 숫자 8 (8（漢字詞）)"} },
+  { cat: "自訂數字・漢字詞", word: "구", rom: "gu", pos: "n", meaning: {"zh": "9（漢字詞）", "en": "9 (Sino-Korean)", "ko": "한자어 숫자 9 (9（漢字詞）)"} },
+  { cat: "自訂數字・漢字詞", word: "십", rom: "sip", pos: "n", meaning: {"zh": "10（漢字詞）", "en": "10 (Sino-Korean)", "ko": "한자어 숫자 10 (10（漢字詞）)"} },
+  { cat: "自訂數字・漢字詞", word: "이십", rom: "isip", pos: "n", meaning: {"zh": "20（漢字詞）", "en": "20 (Sino-Korean)", "ko": "한자어 숫자 20 (20（漢字詞）)"} },
+  { cat: "自訂數字・漢字詞", word: "삼십", rom: "samsip", pos: "n", meaning: {"zh": "30（漢字詞；30分也可說 반）", "en": "30 (Sino-Korean)", "ko": "한자어 숫자 30 (30（漢字詞；30分也可說 반）)"} },
+  { cat: "自訂數字・漢字詞", word: "사십", rom: "sasip", pos: "n", meaning: {"zh": "40（漢字詞）", "en": "40 (Sino-Korean)", "ko": "한자어 숫자 40 (40（漢字詞）)"} },
+  { cat: "自訂數字・漢字詞", word: "오십", rom: "osip", pos: "n", meaning: {"zh": "50（漢字詞）", "en": "50 (Sino-Korean)", "ko": "한자어 숫자 50 (50（漢字詞）)"} },
+  { cat: "自訂數字・漢字詞", word: "백", rom: "baek", pos: "n", meaning: {"zh": "100（漢字詞；百以上固定用漢字詞）", "en": "100 (Sino-Korean)", "ko": "한자어 숫자 100 (100（漢字詞；百以上固定用漢字詞）)"} },
+  { cat: "自訂數字・漢字詞", word: "천", rom: "cheon", pos: "n", meaning: {"zh": "1,000（漢字詞）", "en": "1,000 (Sino-Korean)", "ko": "한자어 숫자 1,000 (1,000（漢字詞）)"} },
+  { cat: "自訂數字・漢字詞", word: "만", rom: "man", pos: "n", meaning: {"zh": "10,000（漢字詞・一萬）", "en": "10,000 (Sino-Korean)", "ko": "한자어 숫자 10,000 (10,000（漢字詞・一萬）)"} },
+  { cat: "自訂數字・漢字詞", word: "십만", rom: "simman", pos: "n", meaning: {"zh": "100,000（漢字詞・十萬）", "en": "100,000 (Sino-Korean)", "ko": "한자어 숫자 100,000 (100,000（漢字詞・十萬）)"} },
+  { cat: "自訂數字・漢字詞", word: "백만", rom: "baengman", pos: "n", meaning: {"zh": "1,000,000（漢字詞・百萬）", "en": "1,000,000 (Sino-Korean)", "ko": "한자어 숫자 1,000,000 (1,000,000（漢字詞・百萬）)"} },
+  { cat: "自訂數字・漢字詞", word: "억", rom: "eok", pos: "n", meaning: {"zh": "100,000,000（漢字詞・一億）", "en": "100,000,000 (Sino-Korean)", "ko": "한자어 숫자 1억 (100,000,000（漢字詞・一億）)"} },
+
+  // ---------- 自訂數字・固有詞（共 20 個）----------
+  { cat: "自訂數字・固有詞", word: "하나", rom: "hana", pos: "n", meaning: {"zh": "1（固有詞；接量詞變 한）", "en": "1 (Native; 한 before counter)", "ko": "고유어 숫자 1 (한)"} },
+  { cat: "自訂數字・固有詞", word: "둘", rom: "dul", pos: "n", meaning: {"zh": "2（固有詞；接量詞變 두）", "en": "2 (Native; 두 before counter)", "ko": "고유어 숫자 2 (두)"} },
+  { cat: "自訂數字・固有詞", word: "셋", rom: "set", pos: "n", meaning: {"zh": "3（固有詞；接量詞變 세）", "en": "3 (Native; 세 before counter)", "ko": "고유어 숫자 3 (세)"} },
+  { cat: "自訂數字・固有詞", word: "넷", rom: "net", pos: "n", meaning: {"zh": "4（固有詞；接量詞變 네）", "en": "4 (Native; 네 before counter)", "ko": "고유어 숫자 4 (네)"} },
+  { cat: "自訂數字・固有詞", word: "다섯", rom: "daseot", pos: "n", meaning: {"zh": "5（固有詞）", "en": "5 (Native Korean)", "ko": "고유어 숫자 5 (5（固有詞）)"} },
+  { cat: "自訂數字・固有詞", word: "여섯", rom: "yeoseot", pos: "n", meaning: {"zh": "6（固有詞）", "en": "6 (Native Korean)", "ko": "고유어 숫자 6 (6（固有詞）)"} },
+  { cat: "自訂數字・固有詞", word: "일곱", rom: "ilgop", pos: "n", meaning: {"zh": "7（固有詞）", "en": "7 (Native Korean)", "ko": "고유어 숫자 7 (7（固有詞）)"} },
+  { cat: "自訂數字・固有詞", word: "여덟", rom: "yeodeol", pos: "n", meaning: {"zh": "8（固有詞；唸 [여덜]）", "en": "8 (Native Korean [여덜])", "ko": "고유어 숫자 8 [여덜] (8（固有詞；唸 [여덜]）)"} },
+  { cat: "自訂數字・固有詞", word: "아홉", rom: "ahop", pos: "n", meaning: {"zh": "9（固有詞）", "en": "9 (Native Korean)", "ko": "고유어 숫자 9 (9（固有詞）)"} },
+  { cat: "自訂數字・固有詞", word: "열", rom: "yeol", pos: "n", meaning: {"zh": "10（固有詞）", "en": "10 (Native Korean)", "ko": "고유어 숫자 10 (10（固有詞）)"} },
+  { cat: "自訂數字・固有詞", word: "열하나", rom: "yeolhana", pos: "n", meaning: {"zh": "11（固有詞；接量詞變 열한）", "en": "11 (Native; 열한 before counter)", "ko": "고유어 숫자 11 (열한)"} },
+  { cat: "自訂數字・固有詞", word: "열둘", rom: "yeoldul", pos: "n", meaning: {"zh": "12（固有詞；接量詞變 열두）", "en": "12 (Native; 열두 before counter)", "ko": "고유어 숫자 12 (열두)"} },
+  { cat: "自訂數字・固有詞", word: "스물", rom: "seumul", pos: "n", meaning: {"zh": "20（固有詞；接量詞變 스무）", "en": "20 (Native; 스무 before counter)", "ko": "고유어 숫자 20 (스무)"} },
+  { cat: "自訂數字・固有詞", word: "서른", rom: "seoreun", pos: "n", meaning: {"zh": "30（固有詞）", "en": "30 (Native Korean)", "ko": "고유어 숫자 30 (30（固有詞）)"} },
+  { cat: "自訂數字・固有詞", word: "마흔", rom: "maheun", pos: "n", meaning: {"zh": "40（固有詞）", "en": "40 (Native Korean)", "ko": "고유어 숫자 40 (40（固有詞）)"} },
+  { cat: "自訂數字・固有詞", word: "쉰", rom: "swin", pos: "n", meaning: {"zh": "50（固有詞）", "en": "50 (Native Korean)", "ko": "고유어 숫자 50 (50（固有詞）)"} },
+  { cat: "自訂數字・固有詞", word: "예순", rom: "yesun", pos: "n", meaning: {"zh": "60（固有詞）", "en": "60 (Native Korean)", "ko": "고유어 숫자 60 (60（固有詞）)"} },
+  { cat: "自訂數字・固有詞", word: "일흔", rom: "ilheun", pos: "n", meaning: {"zh": "70（固有詞）", "en": "70 (Native Korean)", "ko": "고유어 숫자 70 (70（固有詞）)"} },
+  { cat: "自訂數字・固有詞", word: "여든", rom: "yeodeun", pos: "n", meaning: {"zh": "80（固有詞）", "en": "80 (Native Korean)", "ko": "고유어 숫자 80 (80（固有詞）)"} },
+  { cat: "自訂數字・固有詞", word: "아흔", rom: "aheun", pos: "n", meaning: {"zh": "90（固有詞）", "en": "90 (Native Korean)", "ko": "고유어 숫자 90 (90（固有詞）)"} },
+
+  // ---------- 自訂數字・單位（共 25 個）----------
+  { cat: "自訂數字・單位", word: "원", rom: "won", pos: "n", posSub: "counter", meaning: {"zh": "韓元（漢字詞；例：만 원）", "en": "Won (currency, Sino)", "ko": "화폐 단위 (한자어)"} },
+  { cat: "自訂數字・單位", word: "번", rom: "beon", pos: "n", posSub: "counter", meaning: {"zh": "號／次（漢字詞；例：523번 버스）", "en": "Number / Time(s) (Sino)", "ko": "번호·횟수 단위 (한자어)"} },
+  { cat: "自訂數字・單位", word: "층", rom: "cheung", pos: "n", posSub: "counter", meaning: {"zh": "樓／層（漢字詞；地下加 지하）", "en": "Floor / Story (Sino)", "ko": "층수 단위 (한자어)"} },
+  { cat: "自訂數字・單位", word: "쪽", rom: "jjok", pos: "n", posSub: "counter", meaning: {"zh": "頁（漢字詞；例：115쪽）", "en": "Page (Sino)", "ko": "책 쪽수 단위 (한자어)"} },
+  { cat: "自訂數字・單位", word: "호선", rom: "hoseon", pos: "n", posSub: "counter", meaning: {"zh": "號線（漢字詞・地鐵路線）", "en": "Subway line number (Sino)", "ko": "지하철 노선 (한자어)"} },
+  { cat: "自訂數字・單位", word: "인분", rom: "inbun", pos: "n", posSub: "counter", meaning: {"zh": "人份（漢字詞；例：일 인분 [이린분]）", "en": "Serving(s) (Sino)", "ko": "음식 인분 (한자어)"} },
+  { cat: "自訂數字・單位", word: "년", rom: "nyeon", pos: "n", posSub: "counter", meaning: {"zh": "年（漢字詞）", "en": "Year (Sino)", "ko": "해 단위 (한자어)"} },
+  { cat: "自訂數字・單位", word: "월", rom: "wol", pos: "n", posSub: "counter", meaning: {"zh": "月（漢字詞；6월=유월・10월=시월）", "en": "Month (Sino; 6=유월, 10=시월)", "ko": "달 이름 (한자어)"} },
+  { cat: "自訂數字・單位", word: "일", rom: "il", pos: "n", posSub: "counter", meaning: {"zh": "日／號／天（漢字詞）", "en": "Day / Date (Sino)", "ko": "날짜·일수 (한자어)"} },
+  { cat: "自訂數字・單位", word: "개월", rom: "gaewol", pos: "n", posSub: "counter", meaning: {"zh": "個月（漢字詞・月數長度）", "en": "Month(s) duration (Sino)", "ko": "개월 수 (한자어)"} },
+  { cat: "自訂數字・單位", word: "분", rom: "bun", pos: "n", posSub: "counter", meaning: {"zh": "分鐘（漢字詞；30分=반）", "en": "Minute(s) (Sino)", "ko": "시간 분 (한자어)"} },
+  { cat: "自訂數字・單位", word: "시", rom: "si", pos: "n", posSub: "counter", meaning: {"zh": "點鐘（固有詞；例：한 시 / 두 시）", "en": "O'clock (Native)", "ko": "시각 시 (고유어)"} },
+  { cat: "自訂數字・單位", word: "시간", rom: "sigan", pos: "n", posSub: "counter", meaning: {"zh": "小時（固有詞・時間長度）", "en": "Hour(s) duration (Native)", "ko": "시간 길이 (고유어)"} },
+  { cat: "自訂數字・單位", word: "달", rom: "dal", pos: "n", posSub: "counter", meaning: {"zh": "個月（固有詞；例：한 달 / 두 달）", "en": "Month(s) duration (Native)", "ko": "달 수 (고유어)"} },
+  { cat: "自訂數字・單位", word: "개", rom: "gae", pos: "n", posSub: "counter", meaning: {"zh": "個（固有詞・通用物品量詞）", "en": "Item / Piece (Native)", "ko": "물건 단위 (고유어)"} },
+  { cat: "自訂數字・單位", word: "명", rom: "myeong", pos: "n", posSub: "counter", meaning: {"zh": "名／人（固有詞・一般人數）", "en": "Person (Native)", "ko": "사람 단위 (고유어)"} },
+  { cat: "自訂數字・單位", word: "분", rom: "bun", pos: "n", posSub: "counter", meaning: {"zh": "位（固有詞・敬語人數）", "en": "Person, honorific (Native)", "ko": "사람 높임 단위 (고유어)"} },
+  { cat: "自訂數字・單位", word: "잔", rom: "jan", pos: "n", posSub: "counter", meaning: {"zh": "杯（固有詞・飲料／咖啡）", "en": "Cup / Glass (Native)", "ko": "음료 단위 (고유어)"} },
+  { cat: "自訂數字・單位", word: "그릇", rom: "geureut", pos: "n", posSub: "counter", meaning: {"zh": "碗／盤（固有詞・餐點）", "en": "Bowl / Dish (Native)", "ko": "음식 그릇 단위 (고유어)"} },
+  { cat: "自訂數字・單位", word: "병", rom: "byeong", pos: "n", posSub: "counter", meaning: {"zh": "瓶（固有詞・酒／水／飲料）", "en": "Bottle (Native)", "ko": "병 단위 (고유어)"} },
+  { cat: "自訂數字・單位", word: "권", rom: "gwon", pos: "n", posSub: "counter", meaning: {"zh": "本／冊（固有詞・書本）", "en": "Volume / Book (Native)", "ko": "책 단위 (고유어)"} },
+  { cat: "自訂數字・單位", word: "장", rom: "jang", pos: "n", posSub: "counter", meaning: {"zh": "張（固有詞・紙／票）", "en": "Sheet / Ticket (Native)", "ko": "종이·표 단위 (고유어)"} },
+  { cat: "自訂數字・單位", word: "대", rom: "dae", pos: "n", posSub: "counter", meaning: {"zh": "台／輛（固有詞・車輛／電器）", "en": "Vehicle / Machine (Native)", "ko": "차·기계 단위 (고유어)"} },
+  { cat: "自訂數字・單位", word: "마리", rom: "mari", pos: "n", posSub: "counter", meaning: {"zh": "隻／條（固有詞・動物）", "en": "Animal (Native)", "ko": "동물 단위 (고유어)"} },
+  { cat: "自訂數字・單位", word: "살", rom: "sal", pos: "n", posSub: "counter", meaning: {"zh": "歲（固有詞・年齡）", "en": "Years old (Native)", "ko": "나이 단위 (고유어)"} },
+
+  // ---------- 自訂常用語（共 19 個）----------
+  { cat: "自訂常用語", word: "저 왔어요", rom: "jeo wasseoyo", pos: "other", meaning: {"zh": "我回來了（回家／到公司〔較禮貌：다녀왔습니다〕）", "en": "I'm home / I'm back", "ko": "저 왔어요 [저 와써요] — 我回來了"} },
+  { cat: "自訂常用語", word: "계산해 주세요", rom: "gyesanhae juseyo", pos: "other", meaning: {"zh": "請幫我結帳／買單（口語常 [게산해 주세요]）", "en": "Check please / Please ring this up", "ko": "계산해 주세요 [계산해 주세요] — 請幫我結帳／買單"} },
+  { cat: "自訂常用語", word: "고마워요", rom: "gomawoyo", pos: "other", meaning: {"zh": "謝謝（日常敬語；고맙다 ㅂ不規則）", "en": "Thank you (polite)", "ko": "고마워요 [고마워요] — 謝謝"} },
+  { cat: "自訂常用語", word: "고맙습니다", rom: "gomapsseumnida", pos: "other", meaning: {"zh": "謝謝您（正式敬語；唸 [고맙씀니다]）", "en": "Thank you (formal)", "ko": "고맙습니다 [고맙씀니다] — 謝謝您"} },
+  { cat: "自訂常用語", word: "안녕히 계세요", rom: "annyeonghi gyeseyo", pos: "other", meaning: {"zh": "再見（對留下來的人說・離開店家時）", "en": "Goodbye (to person staying)", "ko": "안녕히 계세요 [안녕히 계세요] — 再見"} },
+  { cat: "自訂常用語", word: "안녕히 가세요", rom: "annyeonghi gaseyo", pos: "other", meaning: {"zh": "慢走／再見（對要離開的人說）", "en": "Goodbye (to person leaving)", "ko": "안녕히 가세요 [안녕히 가세요] — 慢走／再見"} },
+  { cat: "自訂常用語", word: "나갈게요", rom: "nagalgeyo", pos: "other", meaning: {"zh": "我要出去了／借過下車（唸 [나갈께요]）", "en": "I'm heading out / getting off", "ko": "나갈게요 [나갈께요] — 我要出去了／借過下車"} },
+  { cat: "自訂常用語", word: "잠시만요", rom: "jamsimanyo", pos: "other", meaning: {"zh": "等一下／不好意思借過", "en": "Just a moment / Excuse me", "ko": "잠시만요 [잠시만요] — 等一下／不好意思借過"} },
+  { cat: "自訂常用語", word: "지나갈게요", rom: "jinagalgeyo", pos: "other", meaning: {"zh": "不好意思，借過一下（唸 [지나갈께요]）", "en": "Excuse me, passing through", "ko": "지나갈게요 [지나갈께요] — 不好意思，借過一下"} },
+  { cat: "自訂常用語", word: "실례합니다", rom: "sillyehamnida", pos: "other", meaning: {"zh": "不好意思／失禮了（正式；唸 [실례함니다]）", "en": "Excuse me (formal)", "ko": "실례합니다 [실례함니다] — 不好意思／失禮了"} },
+  { cat: "自訂常用語", word: "저기요", rom: "jeogiyo", pos: "other", meaning: {"zh": "不好意思！／請問一下（叫店員／路人）", "en": "Excuse me (getting attention)", "ko": "저기요 [저기요] — 不好意思！／請問一下"} },
+  { cat: "自訂常用語", word: "새 걸로 있어요?", rom: "sae geollo isseoyo?", pos: "other", meaning: {"zh": "有新的嗎？（새 걸로 = 새 것으로 口語縮約）", "en": "Do you have a new one?", "ko": "새 걸로 있어요? [새 걸로 이써요?] — 有新的嗎？"} },
+  { cat: "自訂常用語", word: "다른 색깔 있어요?", rom: "dareun saekkkal isseoyo?", pos: "other", meaning: {"zh": "有其他顏色嗎？（購物詢問顏色）", "en": "Do you have another color?", "ko": "다른 색깔 있어요? [다른 색깔 이써요?] — 有其他顏色嗎？"} },
+  { cat: "自訂常用語", word: "이건 뺄게요", rom: "igeon ppaelgeyo", pos: "other", meaning: {"zh": "這個我不要／先拿掉（이건=이것은；唸 [뺄께요]）", "en": "I'll skip / remove this one", "ko": "이건 뺄게요 [이건 뺄께요] — 這個我不要／先拿掉"} },
+  { cat: "自訂常用語", word: "따로 계산할게요", rom: "ttaro gyesanhalgeyo", pos: "other", meaning: {"zh": "我們分開結帳／這個分開算（唸 [계산할께요]）", "en": "I'll pay separately", "ko": "따로 계산할게요 [따로 계산할께요] — 我們分開結帳／這個分開算"} },
+  { cat: "自訂常用語", word: "잘 먹겠습니다", rom: "jal meokgetsseumnida", pos: "other", meaning: {"zh": "我要開動了／我會好好享用（唸 [잘 먹껟씀니다]）", "en": "I will enjoy the meal", "ko": "잘 먹겠습니다 [잘 먹껟씀니다] — 我要開動了／我會好好享用"} },
+  { cat: "自訂常用語", word: "잘 먹을게요", rom: "jal meogeulgeyo", pos: "other", meaning: {"zh": "我會好好享用的（較親切口語；唸 [잘 머글께요]）", "en": "I'll enjoy eating this (casual-polite)", "ko": "잘 먹을게요 [잘 머글께요] — 我會好好享用的"} },
+  { cat: "自訂常用語", word: "잘 먹었습니다", rom: "jal meogeotsseumnida", pos: "other", meaning: {"zh": "我吃飽了／謝謝款待（吃完離開說；唸 [잘 머걷씀니다]）", "en": "Thank you for the meal", "ko": "잘 먹었습니다 [잘 머걷씀니다] — 我吃飽了／謝謝款待"} },
+  { cat: "自訂常用語", word: "수고하세요", rom: "sugohaseyo", pos: "other", meaning: {"zh": "辛苦了（吃完／買完離開店家對店員說，避免對長輩用）", "en": "Thank you for your hard work (leaving shop)", "ko": "수고하세요 [수고하세요] — 辛苦了"} },
 ];

@@ -1,5 +1,5 @@
 /**
- * 中央韓國語 1 — 對話與句型練習資料集（v15.7：新增 8課 p.149 V-겠-＋9課 p.161-164（그래서・N부터 N까지・N에게/한테/께/에/에게서/한테서・N와/과 같이））
+ * 中央韓國語 1 — 對話與句型練習資料集（v15.8：修正 8課 p.149 V-겠- 說明為「將會／意願・將不會／不會」語氣）
  * - 原頁對照：第 3 課 p. 68-69、第 5 課 p. 101-105、第 6 課 p. 111-116、第 7 課 p. 88-89 &《읽어 봅시다》、第 8 課 p. 149、第 9 課 p. 161-164
  * - 補充練習：0課(最簡配對對話＆一句寫作積木)、3課(p.64-65方位 + 動作地點)、4課、5課、
  *   6課、7課(日期＋週末活動過去式)、8課、9課、10課
@@ -43,7 +43,7 @@ const koreanSentences = {
       "9課 (p.161-164 +補充)",
       "10課"
     ],
-    "updatedAt": "2026-12-29"
+    "updatedAt": "2027-01-01"
   },
   "lessons": [
     {
@@ -4378,8 +4378,8 @@ const koreanSentences = {
         {
           "id": "p149_get",
           "page": "149",
-          "title": "V-겠-（意志／決心・禮貌詢問意願・推測）",
-          "grammar": "動詞詞幹 + -겠- + 어요 / 습니다 ｜ ① 說話人意志／決心（我會…） ② 禮貌詢問對方意願（請問要…？） ③ 推測（如 모르겠어요）",
+          "title": "V-겠-（將會／意願・禮貌詢問意願・推測）",
+          "grammar": "動詞詞幹 + -겠- + 어요 / 습니다 ｜ ① 說話人將會／意願（我將會…／我要…；否定為「將不會／不會…」） ② 禮貌詢問對方意願（請問要…？） ③ 推測（如 모르겠어요）",
           "sourceNote": "依課本第 8 課 p.149 原頁整理（含 3 組例句與 연습 1~5；#1 分為 비빔밥 / 불고기 兩題）。否定：안 V-겠어요 或 V-지 않겠어요。",
           "items": [
             {
@@ -4387,7 +4387,7 @@ const koreanSentences = {
               "type": "example",
               "number": 0,
               "answerType": "statement",
-              "focus": "V-겠- 例句①（意志／決心）",
+              "focus": "V-겠- 例句①（將會／意願）",
               "question": "왕명 씨, 시험 성적이 안 좋아요.",
               "questionPron": "왕명 씨, 시험 성저기 안 조아요.",
               "questionRom": "wang-myeong ssi, si-heom seong-jeo-gi an jo-a-yo.",
@@ -4397,7 +4397,7 @@ const koreanSentences = {
               "answerRom": "joe-song-hae-yo. yeol-ssi-mi gong-bu-ha-ge-sseo-yo.",
               "answerTemplate": "[副詞] [動詞]-겠어요.",
               "zh": "王明，考試成績不好喔。／抱歉，我會認真讀書的。",
-              "listeningTip": "聽到對方提醒或責備，第一人稱用「-겠어요」表達決心／承諾。",
+              "listeningTip": "聽到對方提醒或責備，第一人稱用「-겠어요」表達「將會／打算…」的意願（非保證「一定」；若要強調一定會另加 꼭 / 반드시）。",
               "note": "성적이 連音 [성저기]；열심히 唸 [열씨미]；공부하겠어요 唸 [공부하게써요]。"
             },
             {
@@ -4405,7 +4405,7 @@ const koreanSentences = {
               "type": "example",
               "number": 0,
               "answerType": "statement",
-              "focus": "V-겠- 例句②（否定決心 -지 않겠어요）",
+              "focus": "V-겠- 例句②（否定：將不會／不會 -지 않겠어요）",
               "question": "여보, 담배는 안 좋아요.",
               "questionPron": "여보, 담배는 안 조아요.",
               "questionRom": "yeo-bo, dam-bae-neun an jo-a-yo.",
@@ -4416,7 +4416,7 @@ const koreanSentences = {
               "answerTemplate": "[動詞]-지 않겠어요. / 안 [動詞]-겠어요.",
               "zh": "親愛的，抽菸不好喔。／知道了，我不會抽了。",
               "listeningTip": "「-지 않겠어요」裡 않(ㅎ) + 겠(ㄱ) 激音化唸 [안케써요]！",
-              "note": "表達「不再做某事」的決心，可用長否定「-지 않겠어요」或短否定「안 -겠어요」。"
+              "note": "表達「將不會／不會再做某事」的意願，可用長否定「-지 않겠어요」或短否定「안 -겠어요」（沒有「一定」的意思）。"
             },
             {
               "id": "p149_ex3",
@@ -4473,7 +4473,7 @@ const koreanSentences = {
               "type": "practice",
               "number": 2,
               "answerType": "statement",
-              "focus": "p.149 #2（否定決心：안 하겠어요）",
+              "focus": "p.149 #2（否定：將不會玩 안 하겠어요）",
               "question": "왕명 씨, 왕명 씨는 컴퓨터 게임을 많이 해요.",
               "questionPron": "왕명 씨, 왕명 씨는 컴퓨터 게이믈 마니 해요.",
               "questionRom": "wang-myeong ssi, wang-myeong ssi-neun keom-pyu-teo ge-i-meul ma-ni hae-yo.",
@@ -4525,7 +4525,7 @@ const koreanSentences = {
               "type": "practice",
               "number": 5,
               "answerType": "statement",
-              "focus": "p.149 #5（戒酒＋運動決心）",
+              "focus": "p.149 #5（戒酒＋運動：將不會／將會）",
               "question": "민수 씨, 민수 씨가 술을 많이 마셔요. 건강이 안 좋아요.",
               "questionPron": "민수 씨, 민수 씨가 수를 마니 마셔요. 건강이 안 조아요.",
               "questionRom": "min-su ssi, min-su ssi-ga su-reul ma-ni ma-syeo-yo. geon-gang-i an jo-a-yo.",
@@ -4535,7 +4535,7 @@ const koreanSentences = {
               "answerRom": "nae-il-bu-teo su-reul an ma-si-ge-sseo-yo. geu-ri-go mae-il un-dong-ha-ge-sseo-yo.",
               "answerTemplate": "내일부터 [壞習慣]을/를 안 [動詞]-겠어요. 그리고 매일 [好習慣]-겠어요.",
               "zh": "敏洙，你喝很多酒，對健康不好喔。／從明天起我不會喝酒了，而且每天都會運動。",
-              "listeningTip": "搭配第 9 課文法「내일부터（從明天開始）」＋「-겠어요」表達決心超自然！",
+              "listeningTip": "搭配第 9 課文法「내일부터（從明天開始）」＋「-겠어요」表達「將不會／將會」的意願超自然！",
               "note": "運動寫「운동하겠어요」或「운동을 하겠어요」皆正確；否定「안 마시겠어요」與「마시지 않겠어요」皆正確。"
             }
           ]
@@ -5814,7 +5814,7 @@ const koreanSentences = {
       "speak": "무엇을 드시겠어요? 저는 비빔밥을 먹겠어요.",
       "rom": "V-ge-sseo-yo",
       "meaning": "會／打算／點餐詢問／推測（8課 p.149）",
-      "replyPattern": "意志/點餐：저는 [動作/食物]-겠어요 ｜ 否定：안 V-겠어요 / V-지 않겠어요"
+      "replyPattern": "將會/意願/點餐：저는 [動作/食物]-겠어요 ｜ 否定(將不會)：안 V-겠어요 / V-지 않겠어요"
     },
     {
       "keyword": "왜 ...? → 그래서",
@@ -6403,17 +6403,17 @@ const koreanSentences = {
     },
     {
       "id": "ch8_get",
-      "title": "8課 p.149・V-겠-（意志・意願詢問・推測）",
+      "title": "8課 p.149・V-겠-（將會／意願・禮貌詢問・推測）",
       "formula": "動詞詞幹 + -겠어요 / -겠습니다（不論有無收尾音皆直接接 -겠-）｜ 否定：안 V-겠어요 / V-지 않겠어요",
       "items": [
         {
-          "ko": "① 意志／決心：열심히 공부하겠어요.",
+          "ko": "① 將會／意願：열심히 공부하겠어요.",
           "pron": "열씨미 공부하게써요.",
           "zh": "我會認真讀書。（第一人稱陳述）",
           "speak": "열심히 공부하겠어요."
         },
         {
-          "ko": "② 否定決心：피우지 않겠어요. / 안 하겠어요.",
+          "ko": "② 將不會／不會：피우지 않겠어요. / 안 하겠어요.",
           "pron": "피우지 안케써요. / 안 하게써요.",
           "zh": "我不抽了／我不玩了。（ㅎ+ㄱ 激音化 [안케써요]）",
           "speak": "피우지 않겠어요. 컴퓨터 게임을 안 하겠어요."
