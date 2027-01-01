@@ -1,5 +1,5 @@
 // =====================================================
-// 中央韓國語 1（중앙 한국어 1）1과～10과 ＋ 自訂數字／單位／常用語 單字分類清單（v15.8：新增 86 筆，共 530 個）
+// 中央韓國語 1（중앙 한국어 1）1과～10과 ＋ 自訂數字／單位／常用語／BIGBANG 單字分類清單（v15.9：新增 BIGBANG 主題 46 筆，共 576 個）
 // pos 值：v(動詞/藍)、n(名詞/橘)、a(形容詞/綠)、va(動形共用/紫，配 posUsage 分開用法)、
 //         adv(副詞/灰)、conj(連接詞/灰)、interrog(疑問詞/灰)、pron(代名詞/灰)；
 //         量詞/單位詞標 pos:'n', posSub:'counter'。
@@ -19,10 +19,11 @@ const VOCAB_CATEGORIES = [
   { id: "自訂數字・固有詞", zh: "自訂・數字② 固有詞（數數量）（20個）", en: "Custom Numbers: Native Korean (20)", ko: "내 단어: 고유어 숫자 (20개)" },
   { id: "自訂數字・單位", zh: "自訂・數字③ 單位／量詞（25個）", en: "Custom Numbers: Counters & Units (25)", ko: "내 단어: 단위·수량명사 (25개)" },
   { id: "自訂常用語", zh: "自訂・常用生活語（19個）", en: "Custom: Everyday Phrases (19)", ko: "내 단어: 생활 표현 (19개)" },
+  { id: "自訂BIGBANG", zh: "自訂・BIGBANG（46個）", en: "Custom: BIGBANG (46)", ko: "내 단어: BIGBANG (46개)" },
 ];
 
 // =====================================================
-// 單字題庫（共 530 個單字，依課別整理）
+// 單字題庫（共 576 個單字，依課別整理）
 // =====================================================
 const VOCAB_QUESTIONS = [
 
@@ -583,4 +584,52 @@ const VOCAB_QUESTIONS = [
   { cat: "自訂常用語", word: "잘 먹을게요", rom: "jal meogeulgeyo", pos: "other", meaning: {"zh": "我會好好享用的（較親切口語；唸 [잘 머글께요]）", "en": "I'll enjoy eating this (casual-polite)", "ko": "잘 먹을게요 [잘 머글께요] — 我會好好享用的"} },
   { cat: "自訂常用語", word: "잘 먹었습니다", rom: "jal meogeotsseumnida", pos: "other", meaning: {"zh": "我吃飽了／謝謝款待（吃完離開說；唸 [잘 머걷씀니다]）", "en": "Thank you for the meal", "ko": "잘 먹었습니다 [잘 머걷씀니다] — 我吃飽了／謝謝款待"} },
   { cat: "自訂常用語", word: "수고하세요", rom: "sugohaseyo", pos: "other", meaning: {"zh": "辛苦了（吃完／買完離開店家對店員說，避免對長輩用）", "en": "Thank you for your hard work (leaving shop)", "ko": "수고하세요 [수고하세요] — 辛苦了"} },
+
+  // ---------- 自訂BIGBANG（共 46 個）----------
+  { cat: "自訂BIGBANG", word: "빅뱅", rom: "bikbaeng", pos: "n", meaning: {"zh": "BIGBANG（團體名；唸 [빅뺑]）", "en": "BIGBANG (group name)", "ko": "빅뱅 [빅뺑] — BIGBANG"} },
+  { cat: "自訂BIGBANG", word: "지드래곤", rom: "jideuraegon", pos: "n", meaning: {"zh": "G-DRAGON（GD／隊長）", "en": "G-DRAGON (leader)", "ko": "지드래곤 — G-DRAGON"} },
+  { cat: "自訂BIGBANG", word: "권지용", rom: "gwonjiyong", pos: "n", meaning: {"zh": "權志龍（G-DRAGON 本名）", "en": "Kwon Ji-yong (G-DRAGON)", "ko": "권지용 — 權志龍"} },
+  { cat: "自訂BIGBANG", word: "태양", rom: "taeyang", pos: "n", meaning: {"zh": "太陽（成員；本義亦為「太陽」）", "en": "Taeyang (member; also sun)", "ko": "태양 — 太陽"} },
+  { cat: "自訂BIGBANG", word: "동영배", rom: "dongyeongbae", pos: "n", meaning: {"zh": "董永培（太陽本名）", "en": "Dong Young-bae (Taeyang)", "ko": "동영배 — 董永培"} },
+  { cat: "自訂BIGBANG", word: "대성", rom: "daeseong", pos: "n", meaning: {"zh": "大聲（成員）", "en": "Daesung (member)", "ko": "대성 — 大聲"} },
+  { cat: "自訂BIGBANG", word: "강대성", rom: "gangdaeseong", pos: "n", meaning: {"zh": "姜大聲（大聲本名）", "en": "Kang Dae-sung (Daesung)", "ko": "강대성 — 姜大聲"} },
+  { cat: "自訂BIGBANG", word: "탑", rom: "tap", pos: "n", meaning: {"zh": "T.O.P（原成員・SOLO 藝人）", "en": "T.O.P (former member / solo artist)", "ko": "탑 — T.O.P"} },
+  { cat: "自訂BIGBANG", word: "최승현", rom: "choeseunghyeon", pos: "n", meaning: {"zh": "崔勝鉉（T.O.P 本名）", "en": "Choi Seung-hyun (T.O.P)", "ko": "최승현 — 崔勝鉉"} },
+  { cat: "自訂BIGBANG", word: "브이아이피", rom: "beuiaipi", pos: "n", meaning: {"zh": "V.I.P（官方粉絲名）", "en": "V.I.P (official fandom name)", "ko": "브이아이피 — V.I.P"} },
+  { cat: "自訂BIGBANG", word: "거짓말", rom: "geojinmal", pos: "n", meaning: {"zh": "謊言（經典歌名；唸 [거진말]）", "en": "Lies (song; lit. lie)", "ko": "거짓말 [거진말] — 謊言"} },
+  { cat: "自訂BIGBANG", word: "하루하루", rom: "haruharu", pos: "n", meaning: {"zh": "一天一天（經典歌名；每天）", "en": "Haru Haru (song; day by day)", "ko": "하루하루 — 一天一天"} },
+  { cat: "自訂BIGBANG", word: "붉은 노을", rom: "bulgeun noeul", pos: "n", meaning: {"zh": "紅霞／晚霞（經典歌名；붉은 [불근]）", "en": "Sunset Glow (song)", "ko": "붉은 노을 [불근 노을] — 紅霞"} },
+  { cat: "自訂BIGBANG", word: "마지막 인사", rom: "majimak insa", pos: "n", meaning: {"zh": "最後的問候（經典歌名）", "en": "Last Farewell (song)", "ko": "마지막 인사 — 最後的問候"} },
+  { cat: "自訂BIGBANG", word: "맨정신", rom: "maenjeongsin", pos: "n", meaning: {"zh": "清醒／沒醉（經典歌名）", "en": "Sober (song)", "ko": "맨정신 — 清醒"} },
+  { cat: "自訂BIGBANG", word: "우리 사랑하지 말아요", rom: "uri saranghaji marayo", pos: "other", meaning: {"zh": "我們不要相愛了（經典歌名；말아요 [마라요]）", "en": "Let's Not Fall in Love (song)", "ko": "우리 사랑하지 말아요 [우리 사랑하지 마라요] — 我們不要相愛了"} },
+  { cat: "自訂BIGBANG", word: "꽃길", rom: "kkotgil", pos: "n", meaning: {"zh": "花路（經典歌名；唸 [꼳낄]）", "en": "Flower Road (song)", "ko": "꽃길 [꼳낄] — 花路"} },
+  { cat: "自訂BIGBANG", word: "봄여름가을겨울", rom: "bomyeoreumgaeulgyeoul", pos: "n", meaning: {"zh": "春夏秋冬（經典歌名；串連 10과 四季）", "en": "Still Life (song; Four Seasons)", "ko": "봄여름가을겨울 — 春夏秋冬"} },
+  { cat: "自訂BIGBANG", word: "삐딱하게", rom: "ppittakage", pos: "adv", meaning: {"zh": "狂放／歪斜地（GD 歌名；唸 [삐따카게]）", "en": "Crooked (GD song; adv.)", "ko": "삐딱하게 [삐따카게] — 狂放／歪斜地"} },
+  { cat: "自訂BIGBANG", word: "무제", rom: "muje", pos: "n", meaning: {"zh": "無題（GD 歌名）", "en": "Untitled (GD song)", "ko": "무제 — 無題"} },
+  { cat: "自訂BIGBANG", word: "눈, 코, 입", rom: "nun, ko, ip", pos: "n", meaning: {"zh": "眼、鼻、口（太陽歌名）", "en": "Eyes, Nose, Lips (Taeyang song)", "ko": "눈, 코, 입 — 眼、鼻、口"} },
+  { cat: "自訂BIGBANG", word: "왕관봉", rom: "wanggwanbong", pos: "n", meaning: {"zh": "皇冠燈（BIGBANG 官方應援棒）", "en": "Crown lightstick (BIGBANG)", "ko": "왕관봉 — 皇冠燈"} },
+  { cat: "自訂BIGBANG", word: "응원봉", rom: "eungwonbong", pos: "n", meaning: {"zh": "應援棒／手燈", "en": "Lightstick / Cheering stick", "ko": "응원봉 — 應援棒"} },
+  { cat: "自訂BIGBANG", word: "콘서트", rom: "konseoteu", pos: "n", meaning: {"zh": "演唱會", "en": "Concert", "ko": "콘서트 — 演唱會"} },
+  { cat: "自訂BIGBANG", word: "공연", rom: "gongyeon", pos: "n", meaning: {"zh": "演出／公演", "en": "Performance / Show", "ko": "공연 — 演出／公演"} },
+  { cat: "自訂BIGBANG", word: "공연장", rom: "gongyeonjang", pos: "n", meaning: {"zh": "演出場地", "en": "Concert venue", "ko": "공연장 — 演出場地"} },
+  { cat: "自訂BIGBANG", word: "월드투어", rom: "woldeutueo", pos: "n", meaning: {"zh": "世界巡迴", "en": "World tour", "ko": "월드투어 — 世界巡迴"} },
+  { cat: "自訂BIGBANG", word: "팬미팅", rom: "paenmiting", pos: "n", meaning: {"zh": "粉絲見面會", "en": "Fan meeting", "ko": "팬미팅 — 粉絲見面會"} },
+  { cat: "自訂BIGBANG", word: "팬클럽", rom: "paenkeulleop", pos: "n", meaning: {"zh": "粉絲俱樂部", "en": "Fan club", "ko": "팬클럽 — 粉絲俱樂部"} },
+  { cat: "自訂BIGBANG", word: "전시회", rom: "jeonsihoe", pos: "n", meaning: {"zh": "展覽", "en": "Exhibition", "ko": "전시회 — 展覽"} },
+  { cat: "自訂BIGBANG", word: "팝업스토어", rom: "pabeopseutoeo", pos: "n", meaning: {"zh": "快閃店（唸 [파법스토어]）", "en": "Pop-up store", "ko": "팝업스토어 [파법스토어] — 快閃店"} },
+  { cat: "自訂BIGBANG", word: "굿즈", rom: "gutjeu", pos: "n", meaning: {"zh": "周邊商品（唸 [굳쯔]）", "en": "Official merchandise", "ko": "굿즈 [굳쯔] — 周邊商品"} },
+  { cat: "自訂BIGBANG", word: "포토카드", rom: "potokadeu", pos: "n", meaning: {"zh": "小卡（簡稱 포카）", "en": "Photocard (포카)", "ko": "포토카드 — 小卡"} },
+  { cat: "自訂BIGBANG", word: "앨범", rom: "aelbeom", pos: "n", meaning: {"zh": "專輯", "en": "Album", "ko": "앨범 — 專輯"} },
+  { cat: "自訂BIGBANG", word: "예매", rom: "yemae", pos: "n", meaning: {"zh": "預購／搶票", "en": "Advance ticket booking", "ko": "예매 — 預購／搶票"} },
+  { cat: "自訂BIGBANG", word: "매진", rom: "maejin", pos: "n", meaning: {"zh": "完售／售罄", "en": "Sold out", "ko": "매진 — 完售／售罄"} },
+  { cat: "自訂BIGBANG", word: "좌석", rom: "jwaseok", pos: "n", meaning: {"zh": "座位", "en": "Seat", "ko": "좌석 — 座位"} },
+  { cat: "自訂BIGBANG", word: "입장", rom: "ipjang", pos: "n", meaning: {"zh": "入場（唸 [입짱]）", "en": "Admission / Entry", "ko": "입장 [입짱] — 入場"} },
+  { cat: "自訂BIGBANG", word: "무대", rom: "mudae", pos: "n", meaning: {"zh": "舞台", "en": "Stage", "ko": "무대 — 舞台"} },
+  { cat: "自訂BIGBANG", word: "앙코르", rom: "angkoreu", pos: "n", meaning: {"zh": "安可（口語亦常說 앵콜）", "en": "Encore (coll. 앵콜)", "ko": "앙코르 — 安可"} },
+  { cat: "自訂BIGBANG", word: "떼창", rom: "ttechang", pos: "n", meaning: {"zh": "全場大合唱（演唱會用語）", "en": "Crowd sing-along", "ko": "떼창 — 全場大合唱"} },
+  { cat: "自訂BIGBANG", word: "최애", rom: "choeae", pos: "n", meaning: {"zh": "本命／最愛", "en": "Bias / Ultimate favorite", "ko": "최애 — 本命／最愛"} },
+  { cat: "自訂BIGBANG", word: "생일 카페", rom: "saengil kape", pos: "n", meaning: {"zh": "生日咖啡廳／生咖（簡稱 생카）", "en": "Birthday cafe event (생카)", "ko": "생일 카페 — 生日咖啡廳"} },
+  { cat: "自訂BIGBANG", word: "보고 싶었어요", rom: "bogo sipeosseoyo", pos: "other", meaning: {"zh": "我很想你／你們（唸 [보고 시퍼써요]）", "en": "I missed you", "ko": "보고 싶었어요 [보고 시퍼써요] — 我很想你／你們"} },
+  { cat: "自訂BIGBANG", word: "소리 질러", rom: "sori jilleo", pos: "other", meaning: {"zh": "尖叫聲！／叫出來！（舞台常用語）", "en": "Make some noise!", "ko": "소리 질러 — 尖叫聲！"} },
+  { cat: "自訂BIGBANG", word: "사랑해요", rom: "saranghaeyo", pos: "other", meaning: {"zh": "我愛你／愛你們", "en": "I love you", "ko": "사랑해요 — 我愛你"} },
 ];
