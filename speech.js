@@ -1,5 +1,5 @@
 // =====================================================
-// 韓語發音引擎（v15.5：全裝置開放 2 段語速切換 0.75x / 正常，過濾機械／卡通音，保留 Chromium 防截斷）
+// 韓語發音引擎（v15.10：全裝置開放 3 段語速 0.5x / 0.7x / 正常，加入記憶體備份避免 storage 被擋，過濾機械／卡通音）
 // =====================================================
 const STORAGE_DESKTOP_VOICE_KEY = 'hangul_quiz_desktop_voice_v1';
 const STORAGE_DESKTOP_RATE_KEY = 'hangul_quiz_desktop_rate_v1';
@@ -15,6 +15,7 @@ const KNOWN_KO_VOICE_RE = /sunhi|injoon|hyunsu|bongjin|gookmin|jimin|seohyeon|so
 
 let _pendingSpeakTimer = null;
 let _lastUtterRef = null;
+let _memorySpeechRate = null;
 
 function isMobileSpeechDevice() {
   const ua = navigator.userAgent || '';
@@ -35,7 +36,10 @@ function normalizeLangTag(lang) {
 
 function normalizeSpeechRate(val) {
   const n = parseFloat(val);
-  if (!isNaN(n) && n <= 0.8) return 0.75;
+  if (!isNaN(n)) {
+    if (n <= 0.6) return 0.5;
+    if (n <= 0.85) return 0.7;
+  }
   return 1;
 }
 
@@ -101,17 +105,25 @@ function setDesktopVoicePref(val) {
 }
 
 function getSpeechRatePref() {
+  if (_memorySpeechRate !== null) return _memorySpeechRate;
   try {
     const saved = localStorage.getItem(STORAGE_SPEECH_RATE_KEY);
-    if (saved !== null && saved !== '') return normalizeSpeechRate(saved);
+    if (saved !== null && saved !== '') {
+      _memorySpeechRate = normalizeSpeechRate(saved);
+      return _memorySpeechRate;
+    }
     const legacy = localStorage.getItem(STORAGE_DESKTOP_RATE_KEY);
-    if (legacy !== null && legacy !== '') return normalizeSpeechRate(legacy);
+    if (legacy !== null && legacy !== '') {
+      _memorySpeechRate = normalizeSpeechRate(legacy);
+      return _memorySpeechRate;
+    }
   } catch (e) {}
   return 1;
 }
 
 function setSpeechRatePref(val) {
   const rate = normalizeSpeechRate(val);
+  _memorySpeechRate = rate;
   try {
     localStorage.setItem(STORAGE_SPEECH_RATE_KEY, String(rate));
     localStorage.setItem(STORAGE_DESKTOP_RATE_KEY, String(rate));
@@ -192,7 +204,8 @@ function createUtterance(text, voice, rate, allowFallback) {
   } else {
     utter.lang = 'ko-KR';
   }
-  utter.rate = rate;
+  const safeRate = Math.min(2, Math.max(0.1, Number(rate) || 1));
+  utter.rate = safeRate;
   utter.pitch = 1.0;
 
   if (allowFallback && voice && !voice.localService) {
@@ -226,7 +239,7 @@ function speakKorean(text, rateOverride) {
     ? normalizeSpeechRate(rateOverride)
     : getSpeechRatePref();
 
-  // 手機與平板（iOS / iPadOS / Android）：保持 100% 同步（不使用 setTimeout），並套用使用者選擇的 0.75x / 正常 語速
+  // 手機與平板（iOS / iPadOS / Android）：保持 100% 同步（不使用 setTimeout），並套用使用者選擇的 0.5x / 0.7x / 正常 語速
   if (isMobileSpeechDevice()) {
     if (synth.paused) {
       try { synth.resume(); } catch (e) {}

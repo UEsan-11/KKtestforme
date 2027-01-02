@@ -2360,7 +2360,7 @@ select:focus, input:focus, textarea:focus { border-color: var(--blue); }
   color: var(--muted);
 }
 
-/* v15.5: Universal 2-option speech rate toggle (0.75x / Normal) */
+/* v15.10: Universal 3-option speech rate toggle (0.5x / 0.7x / Normal) */
 .desktop-audio-bar {
   justify-content: space-between;
   gap: 8px;
@@ -2422,7 +2422,13 @@ select:focus, input:focus, textarea:focus { border-color: var(--blue); }
   color: #fff;
 }
 
-.rate-btn.active[data-rate="0.75"] {
+.rate-btn.active[data-rate="0.5"] {
+  background: rgba(249, 115, 22, 0.24);
+  border-color: rgba(249, 115, 22, 0.78);
+  color: #fdba74;
+}
+
+.rate-btn.active[data-rate="0.7"] {
   background: var(--amber-soft);
   border-color: rgba(245, 158, 11, 0.65);
   color: #fde68a;
