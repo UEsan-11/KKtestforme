@@ -7,6 +7,8 @@ if (typeof RULE_CATEGORIES === 'undefined') {
   window.RULE_CATEGORIES = [];
   window.CORE_5_GUIDE = { zh: [], en: [], ko: [] };
   window.RULE_QUESTIONS = [];
+  window.GRAMMAR_GUIDE = { zh: [], en: [], ko: [] };
+  window.GRAMMAR_QUESTIONS = [];
 }
 if (typeof CONJUGATION_DATA === 'undefined') {
   window.CONJUGATION_LESSONS = [];
@@ -202,6 +204,11 @@ const conjGuidePatternSelect = document.getElementById('conjGuidePatternSelect')
 const conjGuideTip = document.getElementById('conjGuideTip');
 const conjGuideCount = document.getElementById('conjGuideCount');
 const conjGuideList = document.getElementById('conjGuideList');
+
+const grammarGuideWrapper = document.getElementById('grammarGuideWrapper');
+const grammarGuideToggleBtn = document.getElementById('grammarGuideToggleBtn');
+const grammarGuideBox = document.getElementById('grammarGuideBox');
+const grammarGuideArrow = document.getElementById('grammarGuideArrow');
 
 const conjFilterPanel = document.getElementById('conjFilterPanel');
 const conjLessonSelect = document.getElementById('conjLessonSelect');
@@ -967,6 +974,28 @@ function renderCore5Guide() {
   });
 }
 
+function renderGrammarGuide() {
+  if (!grammarGuideBox) return;
+  const list = (typeof GRAMMAR_GUIDE !== 'undefined' && GRAMMAR_GUIDE[currentLang]) || (typeof GRAMMAR_GUIDE !== 'undefined' && GRAMMAR_GUIDE.zh) || [];
+  grammarGuideBox.innerHTML = list.map(item => `
+    <div class="guide-item">
+      <h3>${escapeHtml(item.title)}</h3>
+      <div class="guide-formula">${escapeHtml(item.formula)}</div>
+      <div class="guide-examples">
+        ${(item.examples || []).map(obj => {
+          const label = typeof obj === 'string' ? obj : obj.ex;
+          const speakWord = typeof obj === 'string' ? obj.split('[')[0].trim() : (obj.speak || obj.ex);
+          return `<button type="button" class="guide-ex-btn" data-speak="${escapeHtml(speakWord)}">${escapeHtml(label)} 🔊</button>`;
+        }).join('')}
+      </div>
+    </div>
+  `).join('');
+
+  grammarGuideBox.querySelectorAll('.guide-ex-btn').forEach(btn => {
+    btn.addEventListener('click', () => speakKorean(btn.dataset.speak));
+  });
+}
+
 function renderConjugationGuide() {
   const dict = t();
   const rawList = (typeof CONJUGATION_DATA !== 'undefined' && Array.isArray(CONJUGATION_DATA))
@@ -1633,6 +1662,10 @@ function updateQuizHints() {
       }
       answerInput.placeholder = dict.conjInputPlaceholder;
       answerInput.setAttribute('lang', 'ko');
+    } else if (curQ && curQ.rule === 'grammar') {
+      document.getElementById('tQuestionHint').textContent = quizMode === 'listen_ko' ? dict.grammarHintListen : dict.grammarHintTyping;
+      answerInput.placeholder = dict.grammarInputPlaceholder;
+      answerInput.setAttribute('lang', 'ko');
     } else if (quizMode === 'listen_ko') {
       document.getElementById('tQuestionHint').textContent = dict.questionHintRulesListen;
       answerInput.placeholder = dict.inputPlaceholderRulesListen;
@@ -1693,6 +1726,7 @@ function applyTabUI() {
   vocabPoolGroup.style.display = 'none';
   rulesGuideWrapper.style.display = 'none';
   conjGuideWrapper.style.display = 'none';
+  if (grammarGuideWrapper) grammarGuideWrapper.style.display = 'none';
   vocabGuideWrapper.style.display = 'none';
   vocabImportWrapper.style.display = 'none';
 
@@ -1714,6 +1748,7 @@ function applyTabUI() {
     rulesPoolGroup.style.display = 'block';
     rulesGuideWrapper.style.display = 'block';
     conjGuideWrapper.style.display = 'block';
+    if (grammarGuideWrapper) grammarGuideWrapper.style.display = 'block';
     modeTypeKoBtn.style.display = 'none';
     modeListenKoBtn.style.display = 'block';
     modeListenKoBtn.classList.add('full-span');
@@ -1755,6 +1790,13 @@ function updateGuideToggleText() {
     ? dict.conjGuideToggleOpen
     : dict.conjGuideToggle(conjCount);
   conjGuideArrow.textContent = isConjOpen ? '▲' : '▼';
+
+  if (grammarGuideBox) {
+    const isGramOpen = grammarGuideBox.classList.contains('open');
+    const gramTextEl = document.getElementById('tGrammarGuideToggle');
+    if (gramTextEl) gramTextEl.textContent = isGramOpen ? dict.grammarGuideToggleOpen : dict.grammarGuideToggle;
+    if (grammarGuideArrow) grammarGuideArrow.textContent = isGramOpen ? '▲' : '▼';
+  }
 
   const isVocabOpen = vocabGuideBox.classList.contains('open');
   const totalWords = getAllVocabQuestions().length;
@@ -1833,6 +1875,7 @@ function applyLanguage(lang) {
   populateVocabSelect();
   renderCore5Guide();
   renderConjugationGuide();
+  renderGrammarGuide();
   renderVocabGuide();
   updateGuideToggleText();
 
@@ -1894,6 +1937,13 @@ function applyLanguage(lang) {
           qBaseSpeakBtn.textContent = dict.speakBaseWord(q.word);
           qBaseSpeakBtn.style.display = 'inline-block';
         }
+      } else if (q.rule === 'grammar') {
+        qFormBadge.textContent = `${dict.grammarBadgePrefix} · ${q.grammarTag || ''}`;
+        qFormBadge.className = 'q-form-badge grammar-badge';
+        qFormBadge.style.display = 'inline-block';
+        qBaseSpeakBtn.style.display = 'none';
+        const fullTxt = q.fullSentence ? ` | ${dict.grammarFullLabel}${q.fullSentence}` : '';
+        ruleNote.textContent = `${q.meaning[currentLang]}｜${q.note[currentLang]}${fullTxt}`;
       } else {
         qFormBadge.style.display = 'none';
         qBaseSpeakBtn.style.display = 'none';
@@ -2051,8 +2101,13 @@ function startQuiz(customList = null) {
       const selectedRule = ruleSelect.value;
       let pool = [];
       if (selectedRule === 'all') {
+        const gList = (typeof GRAMMAR_QUESTIONS !== 'undefined' && Array.isArray(GRAMMAR_QUESTIONS)) ? GRAMMAR_QUESTIONS : [];
         pool = RULE_QUESTIONS.map(item => ({ kind: 'rule', ...item }))
+          .concat(gList.map(item => ({ kind: 'rule', ...item })))
           .concat(buildConjugationQuestions('all', 'all', 'all'));
+      } else if (selectedRule === 'grammar') {
+        const gList = (typeof GRAMMAR_QUESTIONS !== 'undefined' && Array.isArray(GRAMMAR_QUESTIONS)) ? GRAMMAR_QUESTIONS : [];
+        pool = gList.map(item => ({ kind: 'rule', ...item }));
       } else if (selectedRule === 'conjugation') {
         pool = buildConjugationQuestions(
           conjLessonSelect.value || 'all',
@@ -2139,6 +2194,11 @@ function renderQuestion() {
         qFormBadge.style.display = 'inline-block';
         qBaseSpeakBtn.textContent = dict.speakBaseWord(q.word);
         qBaseSpeakBtn.style.display = 'inline-block';
+      } else if (q.rule === 'grammar') {
+        qFormBadge.textContent = `${dict.grammarBadgePrefix} · ${q.grammarTag || ''}`;
+        qFormBadge.className = 'q-form-badge grammar-badge';
+        qFormBadge.style.display = 'inline-block';
+        qBaseSpeakBtn.style.display = 'none';
       } else {
         qFormBadge.style.display = 'none';
         qBaseSpeakBtn.style.display = 'none';
@@ -2214,6 +2274,10 @@ function populateAnswerBox(q) {
       resultChar.textContent = formWord === q.pron ? formWord : `${formWord} [${q.pron}]`;
       const formsText = q.allForms ? ` | ${t().conjAllFormsLabel(q.allForms)}` : '';
       ruleNote.textContent = `${q.word}（${q.meaning[currentLang]}）｜${q.note[currentLang]}${formsText}`;
+    } else if (q.rule === 'grammar') {
+      resultChar.textContent = q.fullSentence || q.answer;
+      const altTxt = (Array.isArray(q.altAnswers) && q.altAnswers.length > 0) ? `（亦可：${q.altAnswers.join(' / ')}）` : '';
+      ruleNote.textContent = `${q.answer}${altTxt}｜${q.meaning[currentLang]}｜${q.note[currentLang]}`;
     } else if (quizMode === 'listen_ko') {
       resultChar.textContent = `${q.word} → [${q.pron}]`;
       ruleNote.textContent = `${q.meaning[currentLang]}｜${q.note[currentLang]}`;
@@ -2252,6 +2316,7 @@ function populateAnswerBox(q) {
 function getSpeakText(q) {
   if (q.kind === 'hangul') return q.combined;
   if (q.rule === 'conjugation' && q.answer) return q.answer;
+  if (q.rule === 'grammar' && q.fullSentence) return q.fullSentence;
   return q.word;
 }
 
@@ -2279,6 +2344,11 @@ function checkTypingAnswer(skipped = false) {
         const altAnsMatch = Array.isArray(q.altAnswers) && q.altAnswers.some(a => cleanInput === String(a).replace(/\s+/g, ''));
         const altPronMatch = Array.isArray(q.altProns) && q.altProns.some(p => cleanInput === String(p).replace(/\s+/g, ''));
         isCorrect = (cleanAns && cleanInput === cleanAns) || (cleanInput === cleanPron) || altAnsMatch || altPronMatch || (normalized === q.rom.toLowerCase());
+      } else if (q.rule === 'grammar') {
+        const altAnsMatch = Array.isArray(q.altAnswers) && q.altAnswers.some(a => cleanInput === String(a).replace(/\s+/g, ''));
+        const normFull = String(q.fullSentence || '').replace(/[\s?!.,~。？！，、]/g, '');
+        const normIn = String(rawInput || '').replace(/[\s?!.,~。？！，、]/g, '');
+        isCorrect = (cleanAns && cleanInput === cleanAns) || (cleanInput === cleanPron) || altAnsMatch || (normalized === q.rom.toLowerCase()) || (quizMode === 'listen_ko' && normFull && normIn === normFull);
       } else if (quizMode === 'listen_ko') {
         isCorrect = (cleanInput === cleanWord) || (cleanInput === cleanPron) || (normalized === q.rom.toLowerCase());
       } else {
@@ -2438,11 +2508,11 @@ function renderResultContent() {
 
       const row = document.createElement('div');
       row.className = 'wrong-item';
-      const targetDisplay = item.rule === 'conjugation' && item.answer
-        ? `${escapeHtml(item.answer)}${item.answer !== item.pron ? ` [${escapeHtml(item.pron)}]` : ''}`
+      const targetDisplay = (item.rule === 'conjugation' || item.rule === 'grammar') && item.answer
+        ? `${escapeHtml(item.answer)}${item.rule === 'grammar' && item.fullSentence ? ` · ${escapeHtml(item.fullSentence)}` : (item.answer !== item.pron ? ` [${escapeHtml(item.pron)}]` : '')}`
         : `[${escapeHtml(item.pron)}]`;
       const isConj = item.rule === 'conjugation' && item.answer;
-      const targetAudio = isConj ? item.answer : item.word;
+      const targetAudio = isConj ? item.answer : (item.rule === 'grammar' && item.fullSentence ? item.fullSentence : item.word);
       const btnsHtml = isConj
         ? `<div class="wrong-actions">
              <button type="button" class="mini-speak conj-base-speak" data-speak="${escapeHtml(item.word)}">${escapeHtml(dict.conjBaseSpeakShort)}</button>
@@ -2563,6 +2633,13 @@ conjGuideToggleBtn.addEventListener('click', () => {
   conjGuideBox.classList.toggle('open');
   updateGuideToggleText();
 });
+
+if (grammarGuideToggleBtn) {
+  grammarGuideToggleBtn.addEventListener('click', () => {
+    grammarGuideBox.classList.toggle('open');
+    updateGuideToggleText();
+  });
+}
 
 ruleSelect.addEventListener('change', updateConjFilterVisibility);
 conjLessonSelect.addEventListener('change', updateConjFilterVisibility);
